@@ -417,7 +417,7 @@ export function KilopixelLaunch({ still }: { still: boolean }) {
           </div>
           <StoreButtons stores={KILOPIXEL.stores} app="Kilopixel" className="kp-stores" />
           <p className="kp-note">
-            {KILOPIXEL.stores.android.state === 'beta' && (
+            {KILOPIXEL.stores.android?.state === 'beta' && (
               <>
                 <b>Android beta:</b>{' '}
                 <a href={KILOPIXEL.group} target="_blank" rel="noopener noreferrer">join the testers group</a>, then opt in.{' '}

@@ -2,6 +2,8 @@ import morseIcon from '../assets/current-work/morse-icon.png';
 import kilopixelIcon from '../assets/current-work/kilopixel-icon.png';
 import rhymepageIcon from '../assets/current-work/rhymepage-icon.png';
 import bitbounceIcon from '../assets/current-work/bitbounce-icon.png';
+import watchMatchIcon from '../assets/watch-match/icon.svg';
+import watchMatchFace from '../assets/watch-match/loops/sp-copper-track.webp';
 import kilopixelScreen from '../assets/kilopixel/app-classic.webp';
 import bitbounceScreen from '../assets/bitbounce/phone-edit.webp';
 import voxchainMark from '../assets/fun/side/voxchain-mark.svg';
@@ -20,10 +22,12 @@ import { GAMES } from './games';
  *   'live'    a public listing: the button uses "Get it on" / "Download on".
  * When Apple approves an app, set ios to { state: 'live', url: <App Store URL> }.
  * The URL is https://apps.apple.com/app/id<Apple ID>, where the Apple ID is
- * the number under App Information in App Store Connect. */
+ * the number under App Information in App Store Connect.
+ * An app with no Android version at all (Watch Match needs an Apple Watch)
+ * leaves `android` out: it shows the App Store alone and says why. */
 export type StoreState = 'soon' | 'review' | 'beta' | 'live';
 export interface StoreLink { state: StoreState; url?: string }
-export interface AppStores { ios: StoreLink; android: StoreLink }
+export interface AppStores { ios: StoreLink; android?: StoreLink }
 const stores = (s: AppStores) => s;
 
 export const MORSE = {
@@ -47,6 +51,19 @@ export const KILOPIXEL = {
     ios: { state: 'live', url: 'https://apps.apple.com/us/app/kilopixel/id6831792534' },
     android: { state: 'beta', url: 'https://play.google.com/apps/testing/com.arrangedgodly.kilopixel' },
     // https://play.google.com/store/apps/details?id=com.arrangedgodly.kilopixel
+  }),
+};
+
+/** Watch Match: scan your outfit, get the Apple Watch colors that match it, and a live face to wear them on.
+ *  iPhone and Apple Watch only, so there is no Android listing. */
+export const WATCH_MATCH = {
+  site: 'https://watch.arrangedgodly.com/',
+  icon: watchMatchIcon,
+  /** What it needs, said wherever its store button is, since there is no Google Play button beside it. */
+  needs: 'iPhone + Apple Watch',
+  stores: stores({
+    // At launch: { state: 'live', url: 'https://apps.apple.com/app/id<Apple ID>' }.
+    ios: { state: 'review' },
   }),
 };
 
@@ -115,6 +132,14 @@ const APP_ITEMS: OrbitItem[] = [
     stores: KILOPIXEL.stores, section: 'kilopixel',
     accent: '#ff6a1f',
     screen: { kind: 'phone', src: kilopixelScreen, w: 540, h: 1169 },
+  },
+  {
+    id: 'watch-match', ring: 'apps', name: 'Watch Match', icon: watchMatchIcon, status: 'iPhone & Apple Watch',
+    line: 'Scan your outfit. Get the Apple Watch colors that match it, by name, on a live face.',
+    stores: WATCH_MATCH.stores, section: 'watch-match',
+    // The laser that reads the outfit: the oranges are Kilopixel's and BitBounce's.
+    accent: '#b3e5ff',
+    screen: { kind: 'phone', src: watchMatchFace, w: 410, h: 502 },
   },
   {
     id: 'bitbounce', ring: 'apps', name: 'BitBounce', icon: bitbounceIcon, status: 'iPhone & iPad beta',

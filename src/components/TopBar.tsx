@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { CARTRIDGES, cartridgeById, type Cartridge } from '../data/cartridges';
 import { COUCH } from '../data/couch-os';
 import { gameById } from '../data/games';
 import { ORBIT_ITEMS, type OrbitItem } from '../data/site';
+import { wornFit } from '../data/watch-match';
 import { GurpyFace } from './GurpyFace';
 
 /* The top bar. Three tabs, however many projects there are: Apps, Games and Say hi.
@@ -17,7 +18,8 @@ import { GurpyFace } from './GurpyFace';
  * What is being viewed comes out of its folder as a chip beside it: the project on screen, or
  * whatever is open in the hero's phone. The chip wears its project (its icon, colours and type)
  * and does one small thing of the project's own. Morse's lamp sends M, Kilopixel arrives in hard
- * steps, BitBounce is a keycap with its four lanes stepping, RhymePage rehearses its name a word
+ * steps, Watch Match wears the outfit on its watch as a ribbon its laser reads, BitBounce is a
+ * keycap with its four lanes stepping, RhymePage rehearses its name a word
  * at a time, COUCH·OS changes channel, a game brings its two colours and its sprite, and a
  * cartridge plugs in.
  *
@@ -30,9 +32,20 @@ const GAMES = ORBIT_ITEMS.filter((i) => i.ring === 'games');
 
 type FolderId = 'apps' | 'games';
 
+/** The outfit on the Watch Match section's watch, as a ribbon of its colours by how much of the fit each is. */
+function WatchRibbon() {
+  const fit = useSyncExternalStore(wornFit.subscribe, wornFit.get);
+  return (
+    <span className="top-ribbon" aria-hidden="true">
+      {fit.outfit.map((c, i) => <i key={i} style={{ background: c.hex, flexGrow: Math.max(1, Math.round(c.weight * 100)) }} />)}
+    </span>
+  );
+}
+
 /** What a project adds to its own chip: its name set differently, or something after it. */
 const OWN: Record<string, { name?: ReactNode; extra?: ReactNode }> = {
   morse: { extra: <i className="top-lamp" aria-hidden="true" /> },
+  'watch-match': { name: <>Watch <em>Match</em></>, extra: <WatchRibbon /> },
   bitbounce: { extra: <span className="top-steps" aria-hidden="true"><i /><i /><i /><i /></span> },
   rhymepage: { name: <><b>Rhyme</b><b>Page</b></> },
 };

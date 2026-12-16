@@ -15,6 +15,7 @@ import { MoreWork } from './components/MoreWork';
 import { MorseLaunch } from './components/MorseLaunch';
 import { RhymePageCard } from './components/RhymePageCard';
 import { TopBar } from './components/TopBar';
+import { WatchMatchLaunch } from './components/WatchMatchLaunch';
 import { CARTRIDGES } from './data/cartridges';
 import { GAMES } from './data/games';
 import { GITHUB, EMAIL } from './data/site';
@@ -133,6 +134,7 @@ function App() {
         <Hero still={still} variant={hero} onPickGame={setGameId} onWatch={watch} onStage={setStaged} />
         <MorseLaunch />
         <KilopixelLaunch still={still} />
+        <WatchMatchLaunch still={still} />
         <BitBounceLaunch />
         <section className="world world-rp" id="rhymepage" aria-labelledby="rp-title">
           <RhymePageCard />

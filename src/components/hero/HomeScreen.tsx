@@ -5,6 +5,8 @@ import mimicArt from '../../assets/carts/mimic.png';
 import { COUCH } from '../../data/couch-os';
 import { GAME_HUBS, ORBIT_ITEMS, type OrbitItem } from '../../data/site';
 import type { SkyLook } from '../HeroSky';
+import type { Fit } from '../../vendor/watch-match/fitlab';
+import { Watch } from '../watch-match/Watch';
 import { ItemActions } from './ItemActions';
 import { LiveApp } from './LiveApps';
 import { BARS } from './lyrics';
@@ -18,8 +20,8 @@ import { BARS } from './lyrics';
  * Whatever is open takes over the page around the phone. The sky is dressed
  * for it (`lookFor`: its colours, and for some a whole restyling), and things
  * of its own climb out and hang around the handset: Morse's flashlight and
- * the marks it sends, the colours of Kilopixel's current look, BitBounce's
- * pads playing its beat, the words RhymePage is singing, a game's sprites.
+ * the marks it sends, the colours of Kilopixel's current look, the Apple
+ * Watch Watch Match pairs with, wearing the match, BitBounce's pads playing its beat, the words RhymePage is singing, a game's sprites.
  *
  * The phone leans toward the pointer (or a finger) and tips back as the page
  * scrolls. Until the visitor opens something, notifications drop in one at a
@@ -93,13 +95,18 @@ function boxIn(el: HTMLElement, screen: HTMLElement): Box {
   return { x, y, w: el.offsetWidth, h: el.offsetHeight };
 }
 
+/** Watch Match's two colours it matched, by name, beside the handset: side, gap, top. */
+const MATCH_SPOTS: Array<[Side, number, number]> = [['l', 4, 26], ['l', 9, 44]];
+
 /** How the sky dresses for an open item. */
-function lookFor(item: OrbitItem, palette: string[] | null): SkyLook {
+function lookFor(item: OrbitItem, palette: string[] | null, fit: Fit | null): SkyLook {
   const { id, accent } = item;
   // A game brings both its colours, and a pixel-art game a pixel sky.
   if (item.ring === 'games') return { id, accent, second: gameById(id).theme.b, pixel: item.pixel ? 0.5 : 0 };
   if (id === 'morse') return { id, accent, second: '#8a4a1c' };
   if (id === 'kilopixel') return { id, accent, pixel: 1, palette: palette ?? undefined };
+  // The laser that reads the outfit reads the sky too, and leaves it in the colours it matched.
+  if (id === 'watch-match') return { id, accent: fit?.faces[0]?.hex ?? accent, second: fit?.faces[1]?.hex ?? '#7c93d1', scan: true };
   if (id === 'bitbounce') return { id, accent, second: '#ffc400', grid: true };
   return { id, accent, second: '#1c8f7a', lines: true };
 }
@@ -144,6 +151,8 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
   /** The colours Kilopixel is drawing in, and how many looks it has rolled. */
   const [palette, setPalette] = useState<string[] | null>(null);
   const [rolls, setRolls] = useState(0);
+  /** The outfit Watch Match has matched, which the watch beside the phone wears. */
+  const [fit, setFit] = useState<Fit | null>(null);
   const tiltRef = useRef<HTMLDivElement>(null);
   const phoneRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
@@ -249,8 +258,8 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
 
   // The sky dresses for whatever is open.
   useEffect(() => {
-    onLook(open ? lookFor(open, palette) : null);
-  }, [open, palette, onLook]);
+    onLook(open ? lookFor(open, palette, fit) : null);
+  }, [open, palette, fit, onLook]);
 
   const launch = (item: OrbitItem, from: HTMLElement) => {
     const screen = screenRef.current;
@@ -293,6 +302,7 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
       setGlow(false);
       setPulses([]);
       setPalette(null);
+      setFit(null);
       onGlow(false);
       screen?.style.removeProperty('--away');
       landing.current = opener.current;
@@ -362,6 +372,10 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
     setRolls((n) => n + 1);
     onBeat();
   }, [onBeat]);
+  const matched = useCallback((f: Fit) => {
+    setFit(f);
+    phoneRef.current?.animate([{ scale: 1.016 }, { scale: 1 }], { duration: 360, easing: 'cubic-bezier(0.2, 1, 0.3, 1)' });
+  }, []);
 
   const floaters = open?.ring === 'games' ? gameById(open.id).floaters.slice(0, SPOTS.length) : [];
   const sound = open?.id === 'morse' || open?.id === 'bitbounce';
@@ -464,7 +478,7 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
                   data-kind={open.screen.kind}
                   style={{ ['--accent' as string]: open.accent } as CSSProperties}
                 >
-                  <LiveApp item={open} still={still} onGlow={lamp} onBeat={hit} onPalette={paint} />
+                  <LiveApp item={open} still={still} onGlow={lamp} onBeat={hit} onPalette={paint} onFit={matched} />
                   {/* The launch screen: the app's colour, its icon, its name, and a bar that fills its own way. */}
                   <div className="hs-splash" aria-hidden="true">
                     <i className="hs-splash-ring" />
@@ -525,6 +539,22 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
                 data-first={rolls === 1 || undefined}
                 style={{ ...spot(side, gap, top), '--s': `${size}%`, '--depth': depth, '--i': i, '--c': palette[(i * 5 + rolls) % palette.length] } as CSSProperties}
               />
+            ))}
+            {/* Watch Match: the Apple Watch it pairs with, wearing the match, and the two colours by name. */}
+            {open?.id === 'watch-match' && fit && (
+              <span className="hs-wm-pair" data-side="r" style={spot('r', 4, 14) as CSSProperties}>
+                <Watch face="dress" fit={fit} still={still} label="" className="hs-wm-watch" />
+              </span>
+            )}
+            {open?.id === 'watch-match' && fit?.faces.slice(0, 2).map((f, i) => (
+              <span
+                key={`${fit.id}-${i}`}
+                className="hs-wm-chip"
+                data-side={MATCH_SPOTS[i][0]}
+                style={{ ...spot(...MATCH_SPOTS[i]), '--c': f.hex, '--i': i } as CSSProperties}
+              >
+                <i />{f.name}<b>{f.match}%</b>
+              </span>
             ))}
             {open?.id === 'bitbounce' && PADS.map((p, i) => (
               <i
