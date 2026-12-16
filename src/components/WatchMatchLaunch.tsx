@@ -241,7 +241,6 @@ export function WatchMatchLaunch({ still }: { still: boolean }) {
   } as CSSProperties;
   const tags = scan.fit.outfit.slice(0, 3);
   const ys = scan.photo ? [0.24, 0.5, 0.76] : GARMENT_Y;
-  const ios = WATCH_MATCH.stores.ios;
   const faceName = loop ? loop.name : face === 'matrix' ? 'Dot Matrix' : 'Dress';
 
   return (
@@ -278,7 +277,6 @@ export function WatchMatchLaunch({ still }: { still: boolean }) {
             <p className="wm-needs"><AppleLogo className="wm-needs-logo" />{WATCH_MATCH.needs} only</p>
           </div>
           <p className="wm-note">
-            {ios.state === 'review' && 'In App Store review now. '}
             Free: unlimited matches, the Dress and Dot Matrix faces, and every showpiece.
             <span className="only-wide"> Pro unlocks all {COUNTS.faces} faces and the Studio, once, with no subscription.</span>{' '}
             <a href={WATCH_MATCH.site} target="_blank" rel="noopener noreferrer">See every face</a>.

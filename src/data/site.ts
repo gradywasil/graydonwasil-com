@@ -62,8 +62,10 @@ export const WATCH_MATCH = {
   /** What it needs, said wherever its store button is, since there is no Google Play button beside it. */
   needs: 'iPhone + Apple Watch',
   stores: stores({
-    // At launch: { state: 'live', url: 'https://apps.apple.com/app/id<Apple ID>' }.
-    ios: { state: 'review' },
+    // Live on the App Store. Its Apple ID was not public yet when this was built, so the button
+    // goes to the app's own site for now: replace the url with
+    // https://apps.apple.com/us/app/watch-match/id<Apple ID> (App Store Connect > App Information).
+    ios: { state: 'live', url: 'https://watch.arrangedgodly.com/' },
   }),
 };
 
