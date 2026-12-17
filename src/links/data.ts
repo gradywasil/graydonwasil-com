@@ -41,7 +41,7 @@ export interface GameLink extends Base {
   sprite: string | null;
   pixel: boolean;
   tag: string;
-  theme: { bg: string; a: string; b: string };
+  bg: string;
 }
 export interface CartLink extends Base {
   kind: 'cart';
@@ -74,18 +74,19 @@ const APPS: AppLink[] = ORBIT_ITEMS.filter((i) => i.ring === 'apps').map((i) => 
   accent: i.accent,
 }));
 
-const COUCH_ENTRY: GameLink = {
-  kind: 'game', shelf: 'games', id: 'couch-os', name: COUCH.name,
+const COUCH_ENTRY: RowLink = {
+  kind: 'row', shelf: 'games', id: 'couch-os', name: COUCH.name,
   line: 'Play on your TV with phones as controllers.',
-  href: COUCH.url, thumb: COUCH.icon, sprite: null, pixel: false, tag: 'TV party console',
-  tags: `couch os console tv party co-op versus phones controllers ${COUCH_TITLES.map((t) => t.name).join(' ')}`,
-  accent: COUCH.accent, theme: { bg: '#210f22', a: '#ff7995', b: '#ffcf58' },
+  href: COUCH.url, mark: COUCH.icon, label: 'TV',
+  tags: `couchos couch os console tv party co-op versus phones controllers ${COUCH_TITLES.map((t) => t.name).join(' ')}`,
+  accent: COUCH.accent,
 };
 
 // Brain Splitter leads, as it does in the arcade; the rest keep the catalog's order.
 const GAME_ENTRIES: GameLink[] = GAMES.map((g) => ({
   kind: 'game', shelf: 'games', id: g.id, name: g.title, line: g.hook.join(' '), href: g.url,
-  thumb: g.thumb.src, sprite: g.orbit?.src ?? null, pixel: !!g.orbit?.pixel, tag: g.tag, theme: g.theme,
+  thumb: g.id === 'brain-splitter' && g.logo ? g.logo.src : g.thumb.src,
+  sprite: g.orbit?.src ?? null, pixel: !!g.orbit?.pixel, tag: g.tag, bg: g.theme.bg,
   tags: `game play browser ${g.tag} ${g.kicker}`,
   accent: g.theme.a,
 }));
@@ -146,7 +147,7 @@ export const SHELVES: Array<{ id: Shelf; title: string; blurb: string }> = [
   { id: 'more', title: 'More', blurb: 'Music, side projects, me' },
 ];
 
-export const ENTRIES: Entry[] = [...APPS, ...GAME_ENTRIES, COUCH_ENTRY, ...CARTS, ...HUBS, ...SIDE, ...ME];
+export const ENTRIES: Entry[] = [...APPS, ...GAME_ENTRIES, ...CARTS, COUCH_ENTRY, ...HUBS, ...SIDE, ...ME];
 
 /** The header's quick links. */
 export const QUICK = [

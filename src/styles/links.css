@@ -16,15 +16,14 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(72px + env(safe-area-inset-top, 0px)); }
-html:has(.ln-bar[data-finding]) { scroll-padding-top: calc(124px + env(safe-area-inset-top, 0px)); }
+/* Safari manages the safe area. Changing toolbar insets must not resize the header or the sticky bar. */
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; scroll-padding-top: 73px; }
+html:has(.ln-bar[data-finding]) { scroll-padding-top: 125px; }
 body.links-body {
-  margin: 0; min-height: 100vh; min-height: 100dvh;
+  margin: 0;
   background: var(--night); color: var(--cream);
   font: 400 16px/1.5 var(--body);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
-  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
 }
 img { display: block; max-width: 100%; }
 a { color: inherit; }
@@ -47,7 +46,6 @@ input { caret-color: var(--ginger); }
 .sw { display: inline-block; white-space: nowrap; }
 .ch { display: inline-block; }
 
-.ln { position: relative; overflow-x: clip; min-height: 100vh; padding-bottom: env(safe-area-inset-bottom, 0px); }
 :where(.ln > :not(.ln-sky)) { position: relative; z-index: 1; }
 
 /* ------------------------------------------------------------------ sky */
@@ -62,12 +60,12 @@ input { caret-color: var(--ginger); }
 
 .ln-head {
   --stage: clamp(218px, 58vw, 250px);
-  padding: env(safe-area-inset-top, 0px) 14px 18px;
+  padding: 0 14px 18px;
   display: grid; justify-items: center; text-align: center; gap: 8px;
   background: var(--night);
 }
 .ln-landscape {
-  position: absolute; inset: 0 0 auto; height: calc(var(--stage) + env(safe-area-inset-top, 0px));
+  position: absolute; inset: 0 0 auto; height: var(--stage);
   background: url('../links/ridgeline.svg') center bottom / 672px 192px repeat-x,
     radial-gradient(ellipse at 50% 92%, #ffc477, transparent 50%),
     linear-gradient(#10132c 4%, #32265d 36%, #9e528a 64%, #ff9263 88%);
@@ -178,7 +176,7 @@ input { caret-color: var(--ginger); }
 
 .ln-bar {
   position: sticky; top: 0; z-index: 20;
-  width: 100%; margin-top: 14px; padding: calc(10px + env(safe-area-inset-top, 0px)) max(14px, calc(50% - 350px)) 10px;
+  width: 100%; margin-top: 14px; padding: 10px max(14px, calc(50% - 350px));
   /* Solid: Safari let the cards show through a frosted bar. */
   background: var(--night);
   box-shadow: 0 10px 24px rgb(0 0 0 / 0.35);
@@ -232,11 +230,13 @@ input { caret-color: var(--ginger); }
 /* -------------------------------------------------------------- shelves */
 
 .ln-list { grid-template-columns: minmax(0, 1fr); width: var(--col); margin: 0 auto; padding: 22px 0 10px; display: grid; gap: 30px; }
-.ln-bar[data-finding] ~ .ln-list { align-content: start; min-height: calc(100svh - 124px); }
+.ln-bar[data-finding] ~ .ln-list { align-content: start; min-height: calc(100svh - 125px); }
 .ln-shelf { grid-template-columns: minmax(0, 1fr); display: grid; gap: 12px; }
 .ln-shelf-head {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding-bottom: 8px; border-bottom: 1px solid rgb(255 255 255 / 0.1);
+}
+.ln-shelf-head h2 {
   font: 800 26px/1 var(--display-home); letter-spacing: -0.03em;
 }
 .ln-shelf-n {
@@ -247,7 +247,6 @@ input { caret-color: var(--ginger); }
 .ln-grid, .ln-group, .ln-group-items { grid-template-columns: minmax(0, 1fr); display: grid; gap: 12px; }
 .ln-group[data-kind='app'] .ln-group-items { gap: 18px; }
 .ln-grid { gap: 18px; }
-.ln-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .ln-shuffle {
   display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 14px;
   background: #ffcf6e; color: var(--night); border-radius: 12px; border: 0; box-shadow: 0 3px #ae572c;
@@ -255,8 +254,10 @@ input { caret-color: var(--ginger); }
 }
 .ln-shuffle:active { translate: 0 3px; box-shadow: none; }
 .ln-glyph-dice { width: 21px; rotate: -12deg; }
-.ln-group-head h3 { font: 600 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.ln-group[data-kind='game'] .ln-group-items { margin-top: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+.ln-group-head { font: 600 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.ln-group[data-kind='game'] .ln-group-items {
+  grid-template-columns: repeat(auto-fill, minmax(min(144px, (100% - 10px) / 2), 1fr)); gap: 14px 10px;
+}
 .ln-group[data-kind='cart'] .ln-group-items {
   display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
   /* Out to the screen's edges, so the shelf runs off them and says swipe. */
@@ -270,9 +271,6 @@ input { caret-color: var(--ginger); }
   .ln-group[data-kind='cart'] .ln-cart { flex-basis: calc((100% - 48px) / 5); }
 }
 .ln-group[data-kind='row'] .ln-group-items { gap: 8px; }
-@media (min-width: 560px) {
-  .ln-group[data-kind='game'] .ln-group-items { margin-top: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
 
 /* --------------------------------------------------------------- cards */
 
@@ -284,15 +282,15 @@ input { caret-color: var(--ginger); }
 .ln-card:active { scale: .975; }
 
 /* Postcard art up top, a perforated stub for downloads and demos. */
+.ln-app, .ln-game { --paper: #fff1d1; --button: #ffbe57; }
 .ln-app {
-  --paper: #fff1d1; --button: #ffbe57;
   display: grid; overflow: hidden; border: 3px solid var(--paper); background: var(--paper);
   color: var(--night); box-shadow: 0 5px #050716;
 }
-.ln-app[data-world='kilopixel'] { --paper: #ffe4dc; --button: #ff926d; }
-.ln-app[data-world='bitbounce'] { --paper: #ede5ff; --button: #c0a1ff; }
-.ln-app[data-world='rhymepage'] { --paper: #dcfff1; --button: #64ddbf; }
-.ln-app[data-lit] { box-shadow: 0 5px #050716, 0 0 0 2px var(--button), 0 10px 34px #050716; }
+.ln-app[data-world='kilopixel'], .ln-game:nth-child(4n + 2) { --paper: #ffe4dc; --button: #ff926d; }
+.ln-app[data-world='bitbounce'], .ln-game:nth-child(4n + 3) { --paper: #ede5ff; --button: #c0a1ff; }
+.ln-app[data-world='rhymepage'], .ln-game:nth-child(4n + 4) { --paper: #dcfff1; --button: #64ddbf; }
+.ln-app[data-lit], .ln-game[data-lit] { box-shadow: 0 5px #050716, 0 0 0 2px var(--button), 0 10px 34px #050716; }
 .ln-app-main { display: block; text-decoration: none; }
 .ln-app-main::after { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: 1; }
 .ln-app-main:focus-visible { outline: none; }
@@ -361,25 +359,37 @@ input { caret-color: var(--ginger); }
 /* ---------------------------------------------------------------- games */
 
 .ln-game {
-  display: grid; grid-template-rows: auto 1fr auto; gap: 5px; padding: 6px 6px 8px; border-radius: 14px;
-  box-shadow: 0 4px color-mix(in srgb, var(--a) 45%, var(--bg));
-  background: var(--bg); border: 2px solid color-mix(in srgb, var(--a) 45%, transparent); color: var(--a);
+  display: grid; grid-template-rows: auto 1fr auto; background: var(--paper); color: var(--night);
+  border: 3px solid var(--paper); border-radius: 14px; box-shadow: 0 4px #050716;
 }
-.ln-game[data-lit], .ln-game:hover { border-color: var(--a); box-shadow: 0 5px var(--a); }
-.ln-game-art { position: relative; display: block; overflow: hidden; border-radius: 11px; aspect-ratio: 16 / 10; background: rgb(0 0 0 / 0.3); }
-.ln-game-art img { width: 100%; height: 100%; object-fit: cover; transition: transform .24s ease-out; }
-.ln-game[data-lit] .ln-game-art img, .ln-game:hover .ln-game-art img { transform: scale(1.07); }
-.ln-game[data-key='couch-os'] .ln-game-art {
-  background: repeating-linear-gradient(-45deg, transparent 0 6px, #ffffff0a 6px 9px), linear-gradient(120deg, #663265, #2c244d);
+.ln-game-art {
+  height: clamp(58px, 16vw, 76px); overflow: hidden; border-radius: 10px 10px 4px 4px;
+  background: repeating-linear-gradient(-45deg, transparent 0 5px, #ffffff0d 5px 8px),
+    linear-gradient(100deg, var(--bg) 55%, color-mix(in srgb, var(--accent) 36%, var(--bg)));
 }
-.ln-game[data-key='couch-os'] .ln-game-art img { object-fit: contain; padding: 9%; }
-.ln-game-name { padding: 6px 5px 0; font: 400 13px/1.1 'Bungee', 'Arial Black', sans-serif; text-transform: uppercase; }
-.ln-game-tag .ln-glyph { width: 16px; flex: none; }
-.ln-game-tag { display: flex; align-items: center; justify-content: space-between; gap: 4px; border-top: 1px dashed currentColor; padding: 6px 4px 0; font: 500 10px/1.2 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--b); }
-/* A die-cut sticker comes off the edge of each game. */
+.ln-game-art img {
+  width: auto; height: 100%; max-width: 76%; object-fit: contain; object-position: left;
+  mask-image: linear-gradient(90deg, black 78%, transparent);
+}
+.ln-game[data-key='brain-splitter'] .ln-game-art img { width: 68%; padding: 5px; mask: none; }
+.ln-game-name {
+  align-self: center; padding: 6px 6px 5px; text-wrap: balance;
+  font: 800 clamp(15px, 4.2vw, 17px)/1.05 var(--display-home); letter-spacing: -.02em;
+}
+.ln-game-tag {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 3px;
+  padding: 3px 6px 1px; border-top: 1px dashed #16172a66;
+  font: 600 10px/1.2 var(--mono); text-transform: uppercase;
+}
+.ln-game-tag .ln-glyph { flex: none; width: 19px; padding: 2px; background: var(--button); border-radius: 50%; rotate: -45deg; }
+.ln-game-tag::before, .ln-game-tag::after {
+  content: ''; position: absolute; top: -5px; width: 9px; height: 9px; border-radius: 50%; background: var(--night);
+}
+.ln-game-tag::before { left: -7px; }
+.ln-game-tag::after { right: -7px; }
 .ln-game-sprite {
-  position: absolute; top: -10px; right: -2px; width: 42px; height: 42px; object-fit: contain;
-  scale: .84; rotate: 8deg; filter: drop-shadow(1px 1px 0 white) drop-shadow(-1px -1px 0 white) drop-shadow(0 3px 1px #08081f88);
+  position: absolute; top: 11px; right: 6%; width: 26%; height: clamp(36px, 11vw, 50px); object-fit: contain;
+  rotate: 8deg; filter: drop-shadow(1px 1px 0 white) drop-shadow(-1px -1px 0 white) drop-shadow(0 3px 1px #08081f88);
   transition: scale 0.3s var(--ease-pop), rotate 0.3s var(--ease-pop);
 }
 .ln-game-sprite[data-px] { image-rendering: pixelated; }
@@ -441,7 +451,7 @@ input { caret-color: var(--ginger); }
 /* ---------------------------------------------------------- empty, foot */
 
 .ln-empty { display: grid; justify-items: center; gap: 14px; padding: 40px 0; color: var(--muted); text-align: center; overflow-wrap: anywhere; }
-.ln-foot { width: var(--col); margin: 0 auto; padding: 18px 0 calc(36px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 16px; justify-items: center; text-align: center; }
+.ln-foot { width: var(--col); margin: 0 auto; padding: 18px 0 36px; display: grid; gap: 16px; justify-items: center; text-align: center; }
 .ln-home {
   display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; padding: 12px 20px;
   background: var(--ginger); color: #1a0d03; border: 3px solid #1a0d03; border-radius: 14px; box-shadow: 0 5px 0 #1a0d03;
@@ -510,7 +520,7 @@ input { caret-color: var(--ginger); }
   .ln-game[data-in] { animation: ln-fan .32s var(--ease-pop) backwards; }
   .ln-game[data-in]:nth-child(even) { animation-delay: 45ms; }
   .ln-game[data-in]:nth-child(3n) { animation-delay: 80ms; }
-  .ln-game[data-lit] .ln-game-sprite { animation: ln-stamp .28s var(--ease-pop); }
+  .ln-game[data-lit] .ln-game-sprite { animation: ln-stamp .28s var(--ease-pop), ln-bob 1.6s .28s ease-in-out infinite; }
   .ln-cart[data-in] .ln-cart-shell { animation: ln-float 3.2s ease-in-out infinite; }
   .ln-cart[data-in]:nth-child(2n) .ln-cart-shell { animation-delay: -1.1s; }
   .ln-cart[data-in]:nth-child(3n) .ln-cart-shell { animation-delay: -2.2s; }

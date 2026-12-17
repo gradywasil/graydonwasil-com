@@ -249,35 +249,29 @@ export function LinksPage() {
         {SHELVES.map((s) => {
           const items = shown.filter((e) => e.shelf === s.id);
           if (!items.length) return null;
+          const sections = groups(items);
+          const games = sections.find((g) => g.kind === 'game')?.items;
+          if (games && deal.length) games.sort((a, b) => deal.indexOf(a.id) - deal.indexOf(b.id));
           return (
             <section key={`${s.id}-${filter}`} className="ln-shelf" data-shelf={s.id} aria-labelledby={`ln-${s.id}`}>
-              <h2 className="ln-shelf-head" id={`ln-${s.id}`}>
-                <span>{s.title}<b className="ln-shelf-n">{items.length}</b></span>
-                <small>{s.blurb}</small>
-              </h2>
-              <div className={`ln-grid ln-grid-${s.id}`}>
-                {groups(items).map((g) => {
-                  const games = g.kind === 'game';
-                  if (games && deal.length) g.items.sort((a, b) => deal.indexOf(a.id) - deal.indexOf(b.id));
-                  return (
-                    <div key={g.kind} className="ln-group" data-kind={g.kind}>
-                      {g.label && (
-                        <div className="ln-group-head">
-                          <h3>{g.label}</h3>
-                          {games && g.items.length > 1 && (
-                            <button type="button" className="ln-shuffle" onClick={() => setDeal(shuffled(g.items))}>
-                              <Glyph name="dice" /> Shuffle
-                            </button>
-                          )}
-                        </div>
-                      )}
-                      {games && <span className="sr-only" role="status">{deal.length ? `First game: ${g.items[0].name}` : ''}</span>}
-                      <div className="ln-group-items" key={games ? deal[0] : g.kind}>
-                        {g.items.map(card)}
-                      </div>
+              <div className="ln-shelf-head">
+                <h2 id={`ln-${s.id}`}>{s.title}<b className="ln-shelf-n">{items.length}</b></h2>
+                {games && games.length > 1 ? (
+                  <button type="button" className="ln-shuffle" onClick={() => setDeal(shuffled(games))} aria-label="Shuffle arcade games">
+                    <Glyph name="dice" /> Shuffle
+                  </button>
+                ) : <small>{s.blurb}</small>}
+              </div>
+              <div className="ln-grid">
+                {sections.map((g) => (
+                  <div key={g.kind} className="ln-group" data-kind={g.kind}>
+                    {g.label && <h3 className="ln-group-head">{g.label}</h3>}
+                    {g.kind === 'game' && <span className="sr-only" role="status">{deal.length ? `First game: ${g.items[0].name}` : ''}</span>}
+                    <div className="ln-group-items" key={g.kind === 'game' ? deal[0] : g.kind}>
+                      {g.items.map(card)}
                     </div>
-                  );
-                })}
+                  </div>
+                ))}
               </div>
             </section>
           );
@@ -306,7 +300,7 @@ export function LinksPage() {
 /** A shelf's items, gathered by kind so games sit in a grid and carts on their own row. */
 function groups(items: Entry[]) {
   const order: Array<[Entry['kind'], string]> = [
-    ['app', ''], ['game', 'Browser arcade'], ['cart', 'Game Boy Color · tap to play'], ['row', ''],
+    ['app', ''], ['game', ''], ['cart', 'Game Boy Color · tap to play'], ['row', ''],
   ];
   return order
     .map(([kind, label]) => ({ kind, label, items: items.filter((e) => e.kind === kind) }))
@@ -384,7 +378,7 @@ function GameTile({ e, lit, hover }: { e: GameLink; lit: boolean; hover: Record<
   return (
     <a
       className="ln-card ln-game" href={e.href} data-key={e.id} data-lit={lit || undefined}
-      style={css({ '--bg': e.theme.bg, '--a': e.theme.a, '--b': e.theme.b, '--accent': e.accent })} {...hover}
+      style={css({ '--bg': e.bg, '--accent': e.accent })} {...hover}
     >
       <span className="ln-game-art">
         <img src={e.thumb} alt="" width="240" height="150" loading="lazy" decoding="async" />
