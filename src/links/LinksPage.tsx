@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { GurpyFace } from '../components/GurpyFace';
+import { RidgeLife, ShelfMark } from './Life';
 import { Postcard } from './Postcard';
 import { Split } from '../components/Split';
 import { AppleLogo, PlayLogo } from '../components/StoreButtons';
@@ -156,7 +157,7 @@ export function LinksPage() {
     <div className="ln" style={css({ '--sky': accent })} onPointerDown={still ? undefined : punch}>
       <div className="ln-sky" aria-hidden="true" />
       <header className="ln-head">
-        <div className="ln-landscape" aria-hidden="true" />
+        <div className="ln-landscape" aria-hidden="true"><RidgeLife /></div>
         <div className="ln-hero">
           <ul className="ln-orbit" aria-label="Jump to">
             {ORBITERS.map((o, i) => (
@@ -255,7 +256,7 @@ export function LinksPage() {
           return (
             <section key={`${s.id}-${filter}`} className="ln-shelf" data-shelf={s.id} aria-labelledby={`ln-${s.id}`}>
               <div className="ln-shelf-head">
-                <h2 id={`ln-${s.id}`}>{s.title}<b className="ln-shelf-n">{items.length}</b></h2>
+                <h2 id={`ln-${s.id}`}><ShelfMark shelf={s.id} />{s.title}<b className="ln-shelf-n">{items.length}</b></h2>
                 {games && games.length > 1 ? (
                   <button type="button" className="ln-shuffle" onClick={() => setDeal(shuffled(games))} aria-label="Shuffle arcade games">
                     <Glyph name="dice" /> Shuffle
