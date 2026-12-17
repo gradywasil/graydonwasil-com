@@ -16,7 +16,9 @@ const LEGACY: Array<[RegExp, string]> = [
   [/^\/(about|contact)\/?$/, 'hello'],
 ];
 const path = window.location.pathname;
-if (path !== '/') {
+// Other names people might type for the links page (its real home is /links/, a page of its own).
+if (/^\/(link|bio|linktree|linkinbio)\/?$/i.test(path)) window.location.replace('/links/');
+else if (path !== '/') {
   const hit = LEGACY.find(([re]) => re.test(path));
   history.replaceState(null, '', hit ? `/#${hit[1]}` : '/');
 }

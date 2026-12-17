@@ -19,6 +19,8 @@ This repository powers [graydonwasil.com](https://graydonwasil.com): one scrolli
 | **More** (`#more`) | VOXCHAIN and CarsDB as logo tiles, Arranged Godly as its dream-device console, plus a drawer holding the 16 browser experiments. |
 | **Hello** (`#hello`) | A short about, a photo, and the contact form. |
 
+**Links** (`/links/`) is a page of its own for social profiles: a fast, filterable directory of every app, game, cartridge and project, built from the same data as the main page, with the hero's sky behind it. `/link`, `/bio` and `/linktree` redirect to it. Its code is in `src/links/` and `links/index.html`; what is pinned at the top is `PINNED` in `src/links/data.ts`.
+
 A small Gurpy follows you into the corner once the hero scrolls away and comments on each section. Type `gurpy` anywhere outside a text field for a surprise.
 
 ![The Morse section mid-signal](docs/images/morse-launch.jpg)
