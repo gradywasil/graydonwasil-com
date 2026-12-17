@@ -136,7 +136,7 @@ input { caret-color: var(--spark); }
   position: sticky; top: 0; z-index: 20;
   display: flex; gap: 8px; align-items: center;
   width: 100%; margin-top: 22px; padding: calc(10px + env(safe-area-inset-top, 0px)) max(14px, calc(50% - 350px)) 10px;
-  background: rgb(14 17 36 / 0.72);
+  background: rgb(14 17 36 / 0.97);
   -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
   border-bottom: 1px solid rgb(255 255 255 / 0.08);
 }
@@ -165,7 +165,7 @@ input { caret-color: var(--spark); }
 .ln-find .ln-glyph { position: absolute; left: 11px; width: 15px; height: 15px; color: var(--muted); pointer-events: none; }
 .ln-find input {
   width: 100%; min-width: 0; height: 36px; padding: 0 12px 0 32px; border: 0; background: none; outline: none;
-  font: 500 15px/1 var(--body);
+  font: 500 16px/1 var(--body);
 }
 .ln-find input::placeholder { color: var(--muted); }
 .ln-find input::-webkit-search-cancel-button { filter: invert(1) opacity(0.6); }
@@ -181,10 +181,15 @@ input { caret-color: var(--spark); }
 }
 .ln-shelf-head small { font: 500 12px/1 var(--mono); color: var(--muted); letter-spacing: 0.02em; }
 .ln-grid, .ln-group, .ln-group-items { display: grid; gap: 12px; }
+.ln-group[data-kind='app'] .ln-group-items { gap: 18px; }
 .ln-grid { gap: 18px; }
 .ln-group-head { font: 600 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 .ln-group[data-kind='game'] .ln-group-items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.ln-group[data-kind='cart'] .ln-group-items { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.ln-group[data-kind='cart'] .ln-group-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 10px; }
+.ln-group[data-kind='cart'] .ln-cart { width: calc((100% - 20px) / 3); }
+@media (min-width: 560px) {
+  .ln-group[data-kind='cart'] .ln-cart { width: calc((100% - 40px) / 5); }
+}
 .ln-group[data-kind='row'] .ln-group-items { gap: 8px; }
 @media (min-width: 560px) {
   .ln-group[data-kind='game'] .ln-group-items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -232,10 +237,11 @@ input { caret-color: var(--spark); }
 .ln-app-name { font: 800 26px/1 var(--display-home); letter-spacing: -0.02em; color: var(--accent); }
 .ln-app-status { font: 500 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
 .ln-app-line { grid-column: 1 / -1; font-size: 15px; line-height: 1.45; color: var(--ink); opacity: 0.92; }
-.ln-app-acts { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; }
+.ln-app-acts { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ln-store + .ln-store + .ln-act, .ln-act:only-child { grid-column: 1 / -1; }
 
 .ln-store {
-  display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 10px 0 10px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 40px; padding: 0 10px 0 10px;
   border-radius: 11px; background: #000; color: #fff; border: 1px solid #6f6f6f;
   font: 700 13px/1 var(--body); text-decoration: none; white-space: nowrap;
   transition: transform 0.15s var(--ease-pop), border-color 0.15s;
@@ -255,7 +261,7 @@ a.ln-store:active { transform: scale(0.95); }
   box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 75%, transparent); opacity: 0.5;
 }
 .ln-act {
-  display: inline-flex; align-items: center; min-height: 40px; padding: 0 13px; border-radius: 11px;
+  display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 13px; border-radius: 11px;
   border: 1.5px solid color-mix(in srgb, var(--accent) 65%, transparent); color: var(--accent);
   font: 700 13px/1 var(--body); text-decoration: none;
   transition: transform 0.15s var(--ease-pop), background-color 0.15s;
@@ -367,7 +373,7 @@ a.ln-store:active { transform: scale(0.95); }
 .ln-game-tag { padding: 0 5px; font: 500 10px/1.2 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--b); }
 /* The game's own sprite, perched on its corner, hopping while lit. */
 .ln-game-sprite {
-  position: absolute; top: -12px; right: -8px; width: 46px; height: 46px; object-fit: contain;
+  position: absolute; top: -10px; right: -2px; width: 42px; height: 42px; object-fit: contain;
   scale: 0.78; rotate: 8deg;
   transition: scale 0.3s var(--ease-pop), rotate 0.3s var(--ease-pop);
 }
@@ -437,11 +443,18 @@ a.ln-store:active { transform: scale(0.95); }
 .ln-foot p { font: 500 12px/1 var(--mono); color: var(--muted); }
 
 @media (max-width: 400px) {
+  .ln-store { gap: 5px; padding: 0 8px; font-size: 12.5px; }
+  .ln-store-logo { width: 15px; height: 15px; }
+  .ln-store-state { padding: 3px 4px; }
   .ln-bar { gap: 6px; padding-inline: 10px; }
   .ln-chip { padding: 0 10px; font-size: 13px; }
   .ln-chip-n { display: none; }
-  .ln-find { flex-basis: 88px; }
-  .ln-find:focus-within { flex-basis: 170px; }
+  /* The find box folds to its glass until it is used, so the four chips fit whole. */
+  .ln-chips { flex: 1 1 auto; }
+  .ln-find { flex: 0 0 40px; }
+  .ln-find:focus-within, .ln-find[data-filled] { flex-basis: 150px; }
+  .ln-find input::placeholder { color: transparent; }
+  .ln-find .ln-glyph { left: 12px; }
   .ln-app-name { font-size: 24px; }
   .ln-row { grid-template-columns: 42px 1fr 16px; }
   .ln-row-label { display: none; }
@@ -503,3 +516,14 @@ a.ln-store:active { transform: scale(0.95); }
 @keyframes ln-word { 0% { color: #4be38f; } 11.1%, 100% { color: #6f8f7b; } }
 @keyframes ln-laser { 0% { opacity: 0; translate: 0 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; translate: calc(640px) 0; } }
 @keyframes ln-hop { 50% { translate: 0 -5px; } }
+
+/* The narrowest phones: one store to a row. */
+@media (max-width: 370px) {
+  .ln-app-acts { grid-template-columns: minmax(0, 1fr); }
+  .ln-head { padding-top: calc(24px + env(safe-area-inset-top, 0px)); }
+  .ln-quick { gap: 7px; }
+  .ln-quick-btn { font-size: 11px; }
+  .ln-tagline { font-size: 15px; }
+  .ln-home { font-size: 15px; }
+  .ln-chip { padding: 0 9px; }
+}

@@ -168,7 +168,7 @@ export function LinksPage() {
             </button>
           ))}
         </div>
-        <label className="ln-find">
+        <label className="ln-find" data-filled={query ? '' : undefined}>
           <Glyph name="find" />
           <span className="sr-only">Find a project</span>
           <input

@@ -206,6 +206,7 @@ One idea per screen (the last block of `site.css`). Each idea is the visual, one
 - **BitBounce:** headline, devices, one line and the four steps, stores; the groovebox is its own screen: Play and the readout, the five keys in a row, the grid, one line of hint.
 - **COUCH·OS:** the wordmark, headline and one line, then the TV and its ◀ ▶ under it like a remote, the title and its tags; the open button comes last. The library rail is the desktop's.
 - **Games:** headline and the splash (no description); the reel and hubs are their own screen.
+- **Links page:** the filter bar is opaque, so nothing shows through it; under 400px wide the find box folds to its magnifier (it opens when tapped and stays open while it holds a search), so All, Apps, Games and More fit whole at 320px. Its text is 16px, so iOS does not zoom in on focus. An app's store pills sit two to a row with Try it here under them (one to a row under 370px); cartridges go three to a row.
 - The three sections before a zigzag edge keep 60px of bottom padding, so Gurpy has room to look over it without touching anything.
 
 ## Don'ts
