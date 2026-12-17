@@ -1,23 +1,18 @@
-import { useDeferredValue, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { GurpyFace } from '../components/GurpyFace';
-import { HeroSky, type SkyLook } from '../components/HeroSky';
+import { Postcard } from './Postcard';
 import { Split } from '../components/Split';
 import { AppleLogo, PlayLogo } from '../components/StoreButtons';
 import type { StoreLink } from '../data/site';
-import { CODE } from '../lib/morse';
 import {
-  COUNTS, ENTRIES, HOME, ORBITERS, PINNED, QUICK, SHELVES, ticker,
-  type AppLink, type CartLink, type CouchLink, type Entry, type GameLink, type RowLink, type Shelf,
+  ENTRIES, HOME, ORBITERS, QUICK, SHELVES, ticker,
+  type AppLink, type CartLink, type Entry, type GameLink, type RowLink, type Shelf,
 } from './data';
 
-/* graydonwasil.com/links: the link-in-bio page. A fast directory of everything, in one column,
- * with the main site's night sky behind it. Shelves (All, Apps, Games, More) and type-to-find
- * narrow it at once; every card wears its own product's world; whatever is in the middle of the
- * screen (or under the pointer) lights up and dresses the sky the way the hero phone does. */
-
-const HOME_LOOK: SkyLook = { id: 'home', accent: '#ffa552', second: '#8f9cff' };
 type Filter = 'all' | Shelf;
+const FILTERS = [{ id: 'all', title: 'All' }, ...SHELVES] as const;
+const updates = ticker();
 
 /** Which phone this is, so its own store leads and glows. */
 function platform(): 'ios' | 'android' | null {
@@ -31,36 +26,52 @@ const MINE = platform();
 const css = (vars: Record<string, string | number>) => vars as CSSProperties;
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const haystack = new Map(ENTRIES.map((e) => [e.id, norm(`${e.name} ${e.line} ${e.tags}`)]));
-const accentOf = (e: Entry) => e.look.accent;
+
+// A fresh first card on every deal, even when a search only leaves two choices.
+function shuffled(items: Entry[]) {
+  const ids = items.map((e) => e.id);
+  for (let i = ids.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+  }
+  if (ids[0] === items[0].id) ids.push(ids.shift()!);
+  return ids;
+}
+
+// Punch a star out of the ticket at the contact point. Native links never wait for it.
+function punch(event: ReactPointerEvent) {
+  const hit = (event.target as Element).closest('a, button');
+  if (!hit || event.button !== 0) return;
+  const star = document.createElement('i');
+  star.className = 'ln-punch';
+  star.style.left = event.clientX + 'px';
+  star.style.top = event.clientY + 'px';
+  star.style.color = getComputedStyle(hit).getPropertyValue('--accent') || '#ffa552';
+  document.body.append(star);
+  star.onanimationend = () => star.remove();
+}
 
 export function LinksPage() {
   const [still] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
-  const q = useDeferredValue(query);
   const [lit, setLit] = useState<string | null>(null);
   const [hover, setHover] = useState<string | null>(null);
-  const [finding, setFinding] = useState(false);
-  const [launch, setLaunch] = useState<string | null>(null);
+  const [findOpen, setFindOpen] = useState(false);
+  const [deal, setDeal] = useState<string[]>([]);
+  const trigger = useRef<HTMLButtonElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const root = useRef<HTMLDivElement>(null);
-  const chips = useRef<HTMLDivElement>(null);
-  const glow = useRef<HTMLSpanElement>(null);
   const progress = useRef<HTMLSpanElement>(null);
 
-  const words = norm(q).split(/\s+/).filter(Boolean);
+  const words = norm(query).split(/\s+/).filter(Boolean);
   const narrowed = filter !== 'all' || words.length > 0;
   const shown = ENTRIES.filter((e) =>
     (filter === 'all' || e.shelf === filter) && words.every((w) => haystack.get(e.id)!.includes(w)));
-  const pinned = narrowed ? null : ENTRIES.find((e) => e.id === PINNED.id) ?? null;
   const keys = shown.map((e) => e.id).join(',');
-  const findOpen = finding || query !== '';
-
   const active = hover ?? lit;
-  const look = ENTRIES.find((e) => e.id === active)?.look ?? HOME_LOOK;
+  const accent = shown.find((e) => e.id === active)?.accent ?? '#ffa552';
 
-  // Whatever crosses the middle of the screen is lit: on a phone, scrolling walks the sky through every world.
   useEffect(() => {
     const el = list.current;
     if (!el || !('IntersectionObserver' in window)) return;
@@ -69,44 +80,18 @@ export function LinksPage() {
     }, { rootMargin: '-44% 0px -50% 0px' });
     el.querySelectorAll('[data-key]').forEach((c) => io.observe(c));
     return () => io.disconnect();
-  }, [keys, filter]);
+  }, [keys, filter, deal]);
 
-  // Cards make their entrance, each in its own world's way, whenever they come on screen (and again
-  // on every later visit). They are only ever hidden while off screen.
+  // Deal a card just before it comes into view. Its text stays visible throughout.
   useEffect(() => {
     const el = list.current;
-    const page = root.current;
-    if (still || !el || !page || !('IntersectionObserver' in window)) return;
-    page.setAttribute('data-reveal', '');
+    if (still || !el || !('IntersectionObserver' in window)) return;
     const io = new IntersectionObserver((entries) => {
-      let n = 0;
-      for (const e of entries) {
-        const t = e.target as HTMLElement;
-        if (e.isIntersecting) {
-          if (t.hasAttribute('data-in')) continue;
-          t.style.setProperty('--d', `${Math.min(n++, 6) * 70}ms`);
-          t.setAttribute('data-in', '');
-        } else t.removeAttribute('data-in');
-      }
-    }, { rootMargin: '0px 0px -4% 0px' });
-    el.querySelectorAll('.ln-card, .ln-shelf-head, .ln-group-head').forEach((c) => io.observe(c));
+      for (const e of entries) e.target.toggleAttribute('data-in', e.isIntersecting);
+    }, { rootMargin: '36px' });
+    el.querySelectorAll('.ln-card').forEach((c) => io.observe(c));
     return () => io.disconnect();
-  }, [keys, filter, still]);
-
-  // The highlight slides to the chosen chip.
-  useLayoutEffect(() => {
-    const place = () => {
-      const on = chips.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
-      if (!on || !glow.current) return;
-      glow.current.style.setProperty('--x', `${on.offsetLeft}px`);
-      glow.current.style.setProperty('--w', `${on.offsetWidth}px`);
-    };
-    place();
-    const ro = new ResizeObserver(place);
-    if (chips.current) ro.observe(chips.current);
-    void document.fonts?.ready.then(place);
-    return () => ro.disconnect();
-  }, [filter]);
+  }, [keys, filter, still, deal]);
 
   // A line under the bar fills as the page is read, in the colour of what is lit.
   useEffect(() => {
@@ -121,39 +106,20 @@ export function LinksPage() {
     window.addEventListener('scroll', on, { passive: true });
     window.addEventListener('resize', on);
     return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', on); window.removeEventListener('resize', on); };
-  }, []);
-
-  // Opening something launches it, the way the hero phone opens an app: the card swells, the
-  // screen flashes in its colour, then the page goes.
-  useEffect(() => {
-    if (still) return;
-    const onClick = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const a = (e.target as Element | null)?.closest<HTMLAnchorElement>('.ln-list a[href], .ln-quick a[href], .ln-home');
-      if (!a || a.protocol === 'mailto:') return;
-      e.preventDefault();
-      const card = a.closest<HTMLElement>('.ln-card');
-      card?.setAttribute('data-launch', '');
-      setLaunch((card && getComputedStyle(card).getPropertyValue('--spark').trim()) || '#ffa552');
-      window.setTimeout(() => window.location.assign(a.href), 320);
-    };
-    // Coming back with the Back button finds the page as it was left: put it back.
-    const onShow = (e: PageTransitionEvent) => {
-      if (!e.persisted) return;
-      setLaunch(null);
-      document.querySelectorAll('[data-launch]').forEach((n) => n.removeAttribute('data-launch'));
-    };
-    document.addEventListener('click', onClick);
-    window.addEventListener('pageshow', onShow);
-    return () => { document.removeEventListener('click', onClick); window.removeEventListener('pageshow', onShow); };
-  }, [still]);
+  }, [keys, findOpen]);
 
   const openFind = () => {
-    // Synchronously, so the phone's keyboard comes up with the tap.
-    flushSync(() => setFinding(true));
-    search.current?.focus();
+    // Focus within the tap so iOS opens the keyboard.
+    flushSync(() => setFindOpen(true));
+    search.current?.focus({ preventScroll: true });
+    list.current?.scrollIntoView();
   };
-  const closeFind = () => { setFinding(false); setQuery(''); search.current?.blur(); };
+  const closeFind = () => {
+    setFindOpen(false);
+    setQuery('');
+    setDeal([]);
+    trigger.current?.focus({ preventScroll: true });
+  };
 
   // "/" finds, the way it does on most directories.
   useEffect(() => {
@@ -161,58 +127,22 @@ export function LinksPage() {
       const t = e.target as HTMLElement;
       if (e.key !== '/' || t.closest('input, textarea')) return;
       e.preventDefault();
-      flushSync(() => setFinding(true));
-      search.current?.focus();
+      openFind();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // Cards lean toward a mouse.
-  useEffect(() => {
-    if (still) return;
-    let leaning: HTMLElement | null = null;
-    const settle = () => { leaning?.style.removeProperty('--rx'); leaning?.style.removeProperty('--ry'); leaning = null; };
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
-      const el = (e.target as Element | null)?.closest<HTMLElement>('[data-tilt]') ?? null;
-      if (el !== leaning) settle();
-      if (!el) return;
-      leaning = el;
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--rx', (((e.clientY - r.top) / r.height - 0.5) * -6).toFixed(2));
-      el.style.setProperty('--ry', (((e.clientX - r.left) / r.width - 0.5) * 8).toFixed(2));
-    };
-    document.addEventListener('pointermove', onMove, { passive: true });
-    return () => { settle(); document.removeEventListener('pointermove', onMove); };
-  }, [still]);
-
-  const pick = (f: Filter) => {
-    setFilter(f);
-    // Bring the top of the list up under the bar, so the change is seen.
-    const top = list.current?.getBoundingClientRect().top ?? 0;
-    if (top < 0 || top > window.innerHeight * 0.6) list.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
-  };
-
   /** From the orbit: show everything, then bring that card to the middle of the screen. */
   const jump = (id: string) => {
-    flushSync(() => { setFilter('all'); setQuery(''); setFinding(false); });
-    document.querySelector(`[data-key="${id}"]`)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+    flushSync(() => { setFilter('all'); setQuery(''); setFindOpen(false); setDeal([]); });
+    const target = list.current?.querySelector<HTMLElement>(`[data-key="${id}"]`);
+    (target?.querySelector('a') ?? target)?.focus({ preventScroll: true });
+    target?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
   };
 
-  /** Enter in the find box opens the first match, through its own card, so it launches like a tap. */
-  const openFirst = () => {
-    const card = shown[0] && document.querySelector<HTMLElement>(`[data-key="${shown[0].id}"]`);
-    const a = card?.matches('a') ? card : card?.querySelector<HTMLAnchorElement>('a.ln-app-main');
-    (a as HTMLElement | null | undefined)?.click();
-  };
-
-  const counts: Record<Filter, number> = {
-    all: ENTRIES.length,
-    apps: ENTRIES.filter((e) => e.shelf === 'apps').length,
-    games: ENTRIES.filter((e) => e.shelf === 'games').length,
-    more: ENTRIES.filter((e) => e.shelf === 'more').length,
-  };
+  // Follow the rendered order, including a shuffled deck.
+  const openFirst = () => list.current?.querySelector<HTMLAnchorElement>('a[href]')?.click();
 
   const hoverProps = (e: Entry) => ({
     onPointerEnter: (ev: ReactPointerEvent) => { if (ev.pointerType === 'mouse') setHover(e.id); },
@@ -223,28 +153,24 @@ export function LinksPage() {
   const card = (e: Entry) => <Card key={e.id} entry={e} lit={active === e.id} hover={hoverProps(e)} />;
 
   return (
-    <div className="ln" ref={root} style={css({ '--sky': look.accent })}>
-      <div className="ln-sky" aria-hidden="true">
-        <span className="hero-focus" />
-        <HeroSky look={look} still={still} />
-      </div>
-      <div className="ln-flash" aria-hidden="true" data-on={launch ? '' : undefined} style={css({ '--flash': launch ?? 'transparent' })} />
-
+    <div className="ln" style={css({ '--sky': accent })} onPointerDown={still ? undefined : punch}>
+      <div className="ln-sky" aria-hidden="true" />
       <header className="ln-head">
+        <div className="ln-landscape" aria-hidden="true" />
         <div className="ln-hero">
           <ul className="ln-orbit" aria-label="Jump to">
             {ORBITERS.map((o, i) => (
               <li key={o.id} style={css({ '--a': `${(i * 360) / ORBITERS.length}deg`, '--i': i })}>
                 <button
                   type="button" className="ln-orbiter" onClick={() => jump(o.id)} aria-label={`Jump to ${o.name}`}
-                  data-spark="" data-round={o.round || undefined} data-on={active === o.id || undefined}
+                  data-round={o.round || undefined} data-on={active === o.id || undefined}
                 >
                   <img src={o.src} alt="" width="40" height="40" data-px={o.pixel || undefined} />
                 </button>
               </li>
             ))}
           </ul>
-          <a className="ln-avatar" href={HOME} aria-label="Graydon Wasil, the full site" data-spark="">
+          <a className="ln-avatar" href={HOME} aria-label="Graydon Wasil, the full site">
             <span className="ln-ring" />
             <GurpyFace still={still} className="ln-gurpy" />
           </a>
@@ -254,14 +180,9 @@ export function LinksPage() {
           <span aria-hidden="true"><Split text="Graydon Wasil" /></span>
         </h1>
         <p className="ln-tagline">I build software you’ll want to <em>play with.</em></p>
-        <p className="ln-counts">
-          <span><b>{COUNTS.apps}</b> apps</span>
-          <span><b>{COUNTS.games}</b> games</span>
-          <span>iPhone · Android · Web</span>
-        </p>
         <nav className="ln-quick" aria-label="Quick links">
           {QUICK.map((l, i) => (
-            <a key={l.id} href={l.href} className="ln-quick-btn" data-spark="" style={css({ '--i': i })}>
+            <a key={l.id} href={l.href} className="ln-quick-btn" style={css({ '--i': i })}>
               <Glyph name={l.id} />
               <span>{l.label}</span>
             </a>
@@ -272,44 +193,50 @@ export function LinksPage() {
       <div className="ln-ticker" aria-hidden="true">
         <div className="ln-ticker-run">
           {[0, 1].map((n) => (
-            <span key={n}>{ticker().map((t, i) => <span key={i}><i />{t}</span>)}</span>
+            <span key={n}>{updates.map((t) => <span key={t}><i />{t}</span>)}</span>
           ))}
         </div>
       </div>
 
       <div className="ln-bar" role="search" data-finding={findOpen || undefined}>
         <div className="ln-bar-row">
-          <div className="ln-chips" role="group" aria-label="Show" ref={chips}>
-            <span className="ln-chip-glow" ref={glow} aria-hidden="true" />
-            {(['all', ...SHELVES.map((s) => s.id)] as Filter[]).map((f) => (
+          <div className="ln-chips" role="group" aria-label="Show" style={css({ '--tab': FILTERS.findIndex((f) => f.id === filter) })}>
+            <span className="ln-chip-glow" aria-hidden="true" />
+            {FILTERS.map(({ id, title }) => (
               <button
-                key={f} type="button" className="ln-chip" aria-pressed={filter === f} data-spark=""
-                onClick={() => pick(f)}
+                key={id} type="button" className="ln-chip" aria-pressed={filter === id}
+                onClick={() => {
+                  // A shorter shelf can cancel an in-flight scroll in Safari.
+                  flushSync(() => setFilter(id));
+                  list.current?.scrollIntoView();
+                }}
               >
-                {f === 'all' ? 'All' : SHELVES.find((s) => s.id === f)!.title}
-                <span className="ln-chip-n">{counts[f]}</span>
+                {title}
               </button>
             ))}
           </div>
           <button
-            type="button" className="ln-find-btn" aria-expanded={findOpen} aria-controls="ln-find-row"
-            aria-label={findOpen ? 'Close search' : 'Search'} data-spark=""
+            ref={trigger} type="button" className="ln-find-btn" aria-expanded={findOpen} aria-controls="ln-find-row"
+            aria-label={findOpen ? 'Close search' : 'Search'}
             onClick={() => (findOpen ? closeFind() : openFind())}
           >
             <Glyph name={findOpen ? 'close' : 'find'} />
           </button>
         </div>
-        <div className="ln-find-row" id="ln-find-row" inert={!findOpen}>
+        <div id="ln-find-row" hidden={!findOpen}>
           <label className="ln-find">
             <Glyph name="find" />
             <span className="sr-only">Find a project</span>
             <input
               ref={search} type="search" placeholder="Find an app, a game, anything…" value={query} autoComplete="off" spellCheck={false}
-              enterKeyHint="go" onChange={(e) => setQuery(e.target.value)}
+              enterKeyHint="go" onChange={(e) => {
+                setQuery(e.target.value);
+                setDeal([]);
+                list.current?.scrollIntoView();
+              }}
               onKeyDown={(e) => {
                 if (e.key === 'Escape') closeFind();
-                // Enter goes straight to the first match: type "morse", press Enter, you're there.
-                if (e.key === 'Enter') openFirst();
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing) openFirst();
               }}
             />
           </label>
@@ -319,14 +246,8 @@ export function LinksPage() {
       <p className="sr-only" aria-live="polite">{narrowed ? `${shown.length} shown` : ''}</p>
 
       <main className="ln-list" ref={list}>
-        {pinned && (
-          <section className="ln-shelf ln-pinned" aria-label={PINNED.label}>
-            <span className="ln-pin">{PINNED.label}</span>
-            {card(pinned)}
-          </section>
-        )}
         {SHELVES.map((s) => {
-          const items = shown.filter((e) => e.shelf === s.id && e !== pinned);
+          const items = shown.filter((e) => e.shelf === s.id);
           if (!items.length) return null;
           return (
             <section key={`${s.id}-${filter}`} className="ln-shelf" data-shelf={s.id} aria-labelledby={`ln-${s.id}`}>
@@ -335,12 +256,28 @@ export function LinksPage() {
                 <small>{s.blurb}</small>
               </h2>
               <div className={`ln-grid ln-grid-${s.id}`}>
-                {groups(items).map((g) => (
-                  <div key={g.kind} className="ln-group" data-kind={g.kind}>
-                    {g.label && <h3 className="ln-group-head">{g.label}</h3>}
-                    <div className="ln-group-items">{g.items.map((e) => card(e))}</div>
-                  </div>
-                ))}
+                {groups(items).map((g) => {
+                  const games = g.kind === 'game';
+                  if (games && deal.length) g.items.sort((a, b) => deal.indexOf(a.id) - deal.indexOf(b.id));
+                  return (
+                    <div key={g.kind} className="ln-group" data-kind={g.kind}>
+                      {g.label && (
+                        <div className="ln-group-head">
+                          <h3>{g.label}</h3>
+                          {games && g.items.length > 1 && (
+                            <button type="button" className="ln-shuffle" onClick={() => setDeal(shuffled(g.items))}>
+                              <Glyph name="dice" /> Shuffle
+                            </button>
+                          )}
+                        </div>
+                      )}
+                      {games && <span className="sr-only" role="status">{deal.length ? `First game: ${g.items[0].name}` : ''}</span>}
+                      <div className="ln-group-items" key={games ? deal[0] : g.kind}>
+                        {g.items.map(card)}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </section>
           );
@@ -356,7 +293,7 @@ export function LinksPage() {
       </main>
 
       <footer className="ln-foot">
-        <a className="ln-home" href={HOME} data-spark="">
+        <a className="ln-home" href={HOME}>
           <span>Play with all of it on the full site</span>
           <Glyph name="arrow" />
         </a>
@@ -369,7 +306,7 @@ export function LinksPage() {
 /** A shelf's items, gathered by kind so games sit in a grid and carts on their own row. */
 function groups(items: Entry[]) {
   const order: Array<[Entry['kind'], string]> = [
-    ['app', ''], ['couch', ''], ['game', 'Browser games'], ['cart', 'Game Boy Color · plays on my site'], ['row', ''],
+    ['app', ''], ['game', 'Browser arcade'], ['cart', 'Game Boy Color · tap to play'], ['row', ''],
   ];
   return order
     .map(([kind, label]) => ({ kind, label, items: items.filter((e) => e.kind === kind) }))
@@ -385,7 +322,6 @@ interface CardProps {
 function Card({ entry, lit, hover }: CardProps) {
   switch (entry.kind) {
     case 'app': return <AppCard e={entry} lit={lit} hover={hover} />;
-    case 'couch': return <CouchCard e={entry} lit={lit} hover={hover} />;
     case 'game': return <GameTile e={entry} lit={lit} hover={hover} />;
     case 'cart': return <CartTile e={entry} lit={lit} hover={hover} />;
     default: return <Row e={entry} lit={lit} hover={hover} />;
@@ -397,24 +333,27 @@ function AppCard({ e, lit, hover }: { e: AppLink; lit: boolean; hover: Record<st
   const order: Array<'ios' | 'android'> = MINE === 'android' ? ['android', 'ios'] : ['ios', 'android'];
   return (
     <article
-      className="ln-card ln-app" data-world={e.id} data-key={e.id} data-lit={lit || undefined} data-tilt=""
-      style={css({ '--accent': accentOf(e), '--spark': accentOf(e) })} {...hover}
+      className="ln-card ln-app" data-world={e.id} data-key={e.id} data-lit={lit || undefined}
+      style={css({ '--accent': e.accent })} {...hover}
     >
-      <a className="ln-app-main" href={e.href} data-spark="">
-        <img className="ln-app-icon" src={e.icon} alt="" width="64" height="64" />
-        <span className="ln-app-text">
-          <span className="ln-app-name">{e.name}</span>
-          <span className="ln-app-status">{e.status}</span>
+      <a className="ln-app-main" href={e.href}>
+        <span className="ln-banner">
+          <Postcard id={e.id} />
+          <img className="ln-app-icon" src={e.icon} alt="" width="50" height="50" />
+          <span className="ln-app-text">
+            <span className="ln-app-name">{e.name}</span>
+            <span className="ln-app-status">{e.status}</span>
+          </span>
+          <Glyph name="arrow" />
         </span>
         <span className="ln-app-line">{e.line}</span>
       </a>
       <div className="ln-app-acts">
         {s && order.map((p) => s[p] && <Store key={p} platform={p} link={s[p]!} app={e.name} />)}
-        <a className="ln-act" href={e.demo} data-spark="">
-          Try it here
+        <a className="ln-act" href={e.demo}>
+          Try the demo <Glyph name="arrow" />
         </a>
       </div>
-      <Motif id={e.id} name={e.name} />
     </article>
   );
 }
@@ -432,68 +371,11 @@ function Store({ platform: p, link, app }: { platform: 'ios' | 'android'; link: 
       <span className="ln-store-state">{soon ? 'Soon' : STATE[link.state]}</span>
     </>
   );
-  const mine = MINE === p || undefined;
-  if (soon) return <span className="ln-store" data-soon="" data-mine={mine} aria-label={`${app} on ${name}: coming soon`}>{body}</span>;
+  if (soon) return <span className="ln-store" data-soon="" aria-label={`${app} on ${name}: coming soon`}>{body}</span>;
   return (
-    <a className="ln-store" href={link.url} data-mine={mine} data-spark=""
+    <a className="ln-store" href={link.url} data-mine={MINE === p || undefined}
       aria-label={`${link.state === 'beta' ? 'Join the beta of' : 'Get'} ${app} on ${name}`}>
       {body}
-    </a>
-  );
-}
-
-/** Each app's world, in one strip along the card's foot, doing the app's one thing while lit. */
-function Motif({ id, name }: { id: string; name: string }) {
-  let body: ReactNode = null;
-  if (id === 'morse') {
-    // The app's name, sent in Morse, lit symbol by symbol.
-    let n = 0;
-    body = [...name.toUpperCase()].map((ch, i) => (
-      <span key={i} className="ln-mo-letter">
-        {[...(CODE[ch] ?? '')].map((sym, j) => <i key={j} data-sym={sym === '-' ? 'dah' : 'dit'} style={css({ '--n': n++ })} />)}
-      </span>
-    ));
-  } else if (id === 'kilopixel') {
-    body = Array.from({ length: 24 }, (_, i) => <i key={i} style={css({ '--n': i })} />);
-  } else if (id === 'bitbounce') {
-    const lanes = [[0, 4, 8, 11, 12], [2, 6, 10, 14], [0, 7, 8], [3, 5, 13, 15]];
-    body = lanes.map((on, l) => (
-      <span key={l} className="ln-bb-lane">
-        {Array.from({ length: 16 }, (_, i) => <i key={i} data-on={on.includes(i) || undefined} style={css({ '--n': i })} />)}
-      </span>
-    ));
-  } else if (id === 'rhymepage') {
-    body = ['write', 'the', 'words,', 'sync', 'the', 'track,', 'hit', 'the', 'line'].map((w, i) => (
-      <b key={i} style={css({ '--n': i })}>{w}</b>
-    ));
-  } else if (id === 'watch-match') {
-    body = ['#9fc9e8', '#e9e2d0', '#2c3e66', '#c75a3a', '#f1efe9'].map((c, i) => <i key={i} style={css({ '--c': c })} />);
-  }
-  return <div className="ln-motif" data-motif={id} aria-hidden="true">{body}</div>;
-}
-
-function CouchCard({ e, lit, hover }: { e: CouchLink; lit: boolean; hover: Record<string, unknown> }) {
-  return (
-    <a
-      className="ln-card ln-couch" href={e.href} data-key={e.id} data-lit={lit || undefined} data-tilt="" data-spark=""
-      style={css({ '--accent': accentOf(e), '--spark': accentOf(e) })} {...hover}
-    >
-      <span className="ln-couch-bars" aria-hidden="true"><i /><i /><i /><i /></span>
-      <span className="ln-couch-top">
-        <img src={e.icon} alt="" width="44" height="44" />
-        <span className="ln-couch-title">
-          <span className="ln-couch-name">COUCH<b>·</b>OS</span>
-          <span className="ln-couch-kind">Living-room party console</span>
-        </span>
-      </span>
-      <span className="ln-couch-line">{e.line}</span>
-      <span className="ln-couch-reel" aria-hidden="true">
-        <span className="ln-couch-run">
-          {[0, 1].map((n) => e.covers.map((c) => (
-            <img key={`${n}-${c.id}`} src={c.src} alt="" width="140" height="81" loading="lazy" decoding="async" style={css({ '--c': c.colour })} />
-          )))}
-        </span>
-      </span>
     </a>
   );
 }
@@ -501,15 +383,15 @@ function CouchCard({ e, lit, hover }: { e: CouchLink; lit: boolean; hover: Recor
 function GameTile({ e, lit, hover }: { e: GameLink; lit: boolean; hover: Record<string, unknown> }) {
   return (
     <a
-      className="ln-card ln-game" href={e.href} data-key={e.id} data-lit={lit || undefined} data-tilt="" data-spark=""
-      style={css({ '--bg': e.theme.bg, '--a': e.theme.a, '--b': e.theme.b, '--spark': e.theme.a })} {...hover}
+      className="ln-card ln-game" href={e.href} data-key={e.id} data-lit={lit || undefined}
+      style={css({ '--bg': e.theme.bg, '--a': e.theme.a, '--b': e.theme.b, '--accent': e.accent })} {...hover}
     >
       <span className="ln-game-art">
         <img src={e.thumb} alt="" width="240" height="150" loading="lazy" decoding="async" />
       </span>
       {e.sprite && <img className="ln-game-sprite" src={e.sprite} alt="" width="56" height="56" loading="lazy" data-px={e.pixel || undefined} />}
       <span className="ln-game-name">{e.name}</span>
-      <span className="ln-game-tag">{e.tag}</span>
+      <span className="ln-game-tag">{e.tag}<Glyph name="arrow" /></span>
     </a>
   );
 }
@@ -517,8 +399,8 @@ function GameTile({ e, lit, hover }: { e: GameLink; lit: boolean; hover: Record<
 function CartTile({ e, lit, hover }: { e: CartLink; lit: boolean; hover: Record<string, unknown> }) {
   return (
     <a
-      className="ln-card ln-cart" href={e.href} data-key={e.id} data-lit={lit || undefined} data-spark=""
-      style={css({ '--c': e.colour, '--ink': e.ink, '--spark': e.colour })} aria-label={`${e.name}, a Game Boy Color ${e.genre.toLowerCase()}: play it on graydonwasil.com`}
+      className="ln-card ln-cart" href={e.href} data-key={e.id} data-lit={lit || undefined}
+      style={css({ '--c': e.colour, '--accent': e.colour })} aria-label={`${e.name}, a Game Boy Color ${e.genre.toLowerCase()}: play it on graydonwasil.com`}
       {...hover}
     >
       <span className="ln-cart-shell">
@@ -535,8 +417,8 @@ function CartTile({ e, lit, hover }: { e: CartLink; lit: boolean; hover: Record<
 function Row({ e, lit, hover }: { e: RowLink; lit: boolean; hover: Record<string, unknown> }) {
   return (
     <a
-      className="ln-card ln-row" href={e.href} data-key={e.id} data-lit={lit || undefined} data-tilt="" data-spark=""
-      data-row={e.id} style={css({ '--accent': accentOf(e), '--spark': accentOf(e) })} {...hover}
+      className="ln-card ln-row" href={e.href} data-key={e.id} data-lit={lit || undefined}
+      data-row={e.id} style={css({ '--accent': e.accent })} {...hover}
     >
       <span className="ln-row-mark">
         {typeof e.mark === 'string' ? <img src={e.mark} alt="" loading="lazy" /> : <Glyph name={e.mark.glyph} />}
@@ -555,6 +437,8 @@ function Row({ e, lit, hover }: { e: RowLink; lit: boolean; hover: Record<string
 function Glyph({ name }: { name: string }) {
   const p = { className: `ln-glyph ln-glyph-${name}`, viewBox: '0 0 24 24', 'aria-hidden': true, focusable: false } as const;
   switch (name) {
+    case 'dice':
+      return <svg {...p}><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M8 8h.01M12 12h.01M16 16h.01" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>;
     case 'github':
       return (
         <svg {...p}>
