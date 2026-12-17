@@ -13,6 +13,7 @@ import { EXPERIMENTS } from '../data/experiments';
 
 /** The main site: the page's own links into it are absolute, so they work wherever /links is opened. */
 export const HOME = 'https://graydonwasil.com/';
+export const TIKTOK = 'https://www.tiktok.com/@gurpydev';
 
 export type Shelf = 'apps' | 'games' | 'more';
 
@@ -59,7 +60,7 @@ export interface CartLink extends Base {
 export interface RowLink extends Base {
   kind: 'row';
   /** An image, or one of the page's own glyphs. */
-  mark: string | { glyph: 'github' | 'play' | 'mail' | 'lab' | 'hub' };
+  mark: string | { glyph: 'github' | 'tiktok' | 'play' | 'mail' | 'lab' | 'hub' };
   label: string;
 }
 export type Entry = AppLink | GameLink | CouchLink | CartLink | RowLink;
@@ -141,6 +142,11 @@ const ME: RowLink[] = [
     look: { id: 'reel', accent: '#ff4f4f', second: '#ffa552' },
   },
   {
+    kind: 'row', shelf: 'more', id: 'tiktok', name: 'TikTok', line: '@gurpydev',
+    href: TIKTOK, mark: { glyph: 'tiktok' }, label: 'Follow', tags: 'tiktok social video follow gurpydev',
+    look: { id: 'tiktok', accent: '#25f4ee', second: '#fe2c55' },
+  },
+  {
     kind: 'row', shelf: 'more', id: 'github', name: 'GitHub', line: 'Where my code lives.',
     href: GITHUB, mark: { glyph: 'github' }, label: 'Code', tags: 'code source github open',
     look: { id: 'github', accent: '#cfd6ff', second: '#8f9cff' },
@@ -168,7 +174,7 @@ export const PINNED = { id: 'couch-os', label: 'Next up' };
 export const QUICK = [
   { id: 'site', label: 'Full site', href: HOME },
   { id: 'github', label: 'GitHub', href: GITHUB },
-  { id: 'reel', label: 'Reel', href: INTRO.url },
+  { id: 'tiktok', label: 'TikTok', href: TIKTOK },
   { id: 'mail', label: 'Email', href: `mailto:${EMAIL}` },
 ] as const;
 
