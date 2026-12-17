@@ -193,4 +193,10 @@ export function ticker(): string[] {
   return out;
 }
 
+/** What circles Gurpy in the header: the apps, then a few game sprites. Tapping one jumps to its card. */
+export const ORBITERS = [
+  ...APPS.map((a) => ({ id: a.id, name: a.name, src: a.icon, pixel: false, round: true })),
+  ...GAME_ENTRIES.filter((g) => g.sprite).slice(0, 4).map((g) => ({ id: g.id, name: g.name, src: g.sprite!, pixel: g.pixel, round: false })),
+];
+
 export const COUNTS = { apps: APPS.length, games: GAMES.length + CARTS.length + 1 };
