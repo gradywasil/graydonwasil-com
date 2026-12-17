@@ -288,7 +288,7 @@ export function LinksPage() {
 
       <footer className="ln-foot">
         <a className="ln-home" href={HOME}>
-          <span>Play with all of it on the full site</span>
+          <span>Explore the full site</span>
           <Glyph name="arrow" />
         </a>
         <p>Graydon Wasil · <a href={HOME}>graydonwasil.com</a></p>
@@ -412,7 +412,7 @@ function Row({ e, lit, hover }: { e: RowLink; lit: boolean; hover: Record<string
   return (
     <a
       className="ln-card ln-row" href={e.href} data-key={e.id} data-lit={lit || undefined}
-      data-row={e.id} style={css({ '--accent': e.accent })} {...hover}
+      style={css({ '--accent': e.accent })} {...hover}
     >
       <span className="ln-row-mark">
         {typeof e.mark === 'string' ? <img src={e.mark} alt="" loading="lazy" /> : <Glyph name={e.mark.glyph} />}
@@ -421,8 +421,7 @@ function Row({ e, lit, hover }: { e: RowLink; lit: boolean; hover: Record<string
         <span className="ln-row-name">{e.name}</span>
         <span className="ln-row-line">{e.line}</span>
       </span>
-      <span className="ln-row-label">{e.label}</span>
-      <Glyph name="arrow" />
+      <span className="ln-row-stub"><Glyph name="arrow" />{e.label}</span>
     </a>
   );
 }
@@ -445,14 +444,12 @@ function Glyph({ name }: { name: string }) {
           <path fill="currentColor" d="M12.53.02C13.84 0 15.14.01 16.44 0c.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07Z" />
         </svg>
       );
-    case 'play':
-      return <svg {...p}><rect x="2.5" y="5" width="19" height="14" rx="4" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M10 9v6l5-3Z" fill="currentColor" /></svg>;
+    case 'music':
+      return <svg {...p} fill="currentColor"><path d="M7 5 21 2v14h-2V7L9 9v9H7Z" /><ellipse cx="5.5" cy="18" rx="3.5" ry="3" /><ellipse cx="17.5" cy="16" rx="3.5" ry="3" /></svg>;
     case 'mail':
       return <svg {...p}><rect x="3" y="5.5" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>;
     case 'site':
       return <svg {...p}><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M10.5 18.5h3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>;
-    case 'lab':
-      return <svg {...p}><path d="M9 3h6M10 3v6l-5.5 9.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /><path d="M7.5 15h9" stroke="currentColor" strokeWidth="2" /></svg>;
     case 'hub':
       return <svg {...p}><rect x="3" y="3" width="8" height="8" rx="2" fill="currentColor" /><rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" opacity=".6" /><rect x="3" y="13" width="8" height="8" rx="2" fill="currentColor" opacity=".6" /><rect x="13" y="13" width="8" height="8" rx="2" fill="currentColor" /></svg>;
     case 'find':

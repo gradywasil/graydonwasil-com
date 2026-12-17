@@ -2,10 +2,9 @@ import { CARTRIDGES } from '../data/cartridges';
 import { COUCH, COUCH_TITLES } from '../data/couch-os';
 import { GAMES, gameById } from '../data/games';
 import {
-  BITBOUNCE, EMAIL, GAME_HUBS, GITHUB, INTRO, KILOPIXEL, MORSE, ORBIT_ITEMS, RHYMEPAGE, SIDE_PROJECTS,
+  BITBOUNCE, EMAIL, GAME_HUBS, GITHUB, KILOPIXEL, MORSE, ORBIT_ITEMS, RHYMEPAGE, SIDE_PROJECTS,
   type AppStores,
 } from '../data/site';
-import { EXPERIMENTS } from '../data/experiments';
 
 /* Everything the links page lists, built from the same data as the main site, so a new app,
  * game or store state shows up here without touching this page. */
@@ -52,7 +51,7 @@ export interface CartLink extends Base {
 export interface RowLink extends Base {
   kind: 'row';
   /** An image, or one of the page's own glyphs. */
-  mark: string | { glyph: 'github' | 'tiktok' | 'play' | 'mail' | 'lab' | 'hub' };
+  mark: string | { glyph: 'github' | 'tiktok' | 'mail' | 'music' | 'hub' };
   label: string;
 }
 export type Entry = AppLink | GameLink | CartLink | RowLink;
@@ -107,35 +106,24 @@ const HUBS: RowLink[] = GAME_HUBS.map((h) => ({
 
 const SIDE: RowLink[] = SIDE_PROJECTS.map((p) => ({
   kind: 'row', shelf: 'more', id: p.id, name: p.title, line: p.line, href: p.url,
-  mark: 'mark' in p ? p.mark : p.image, label: p.id === 'arranged-godly' ? 'Music' : 'Web',
+  mark: p.id === 'arranged-godly' ? { glyph: 'music' } : p.mark, label: p.id === 'arranged-godly' ? 'Music' : 'Web',
   tags: p.id === 'arranged-godly' ? 'music max for live ableton songs' : 'web project',
   accent: p.id === 'voxchain' ? '#ff7a1a' : p.id === 'carsdb' ? '#e8383d' : '#c38bff',
 }));
 
 const ME: RowLink[] = [
   {
-    kind: 'row', shelf: 'more', id: 'experiments', name: `${EXPERIMENTS.length} browser experiments`,
-    line: 'Small toys and tools: a harmonograph, a terrarium, a typography matcher and more.',
-    href: `${HOME}#more`, mark: { glyph: 'lab' }, label: 'Lab', tags: 'experiments toys tools',
-    accent: '#8f9cff',
-  },
-  {
-    kind: 'row', shelf: 'more', id: 'reel', name: INTRO.title, line: `The ${INTRO.length} reel: who I am and what I make.`,
-    href: INTRO.url, mark: INTRO.thumb, label: 'Video', tags: 'youtube video reel about intro',
-    accent: '#ff4f4f',
-  },
-  {
     kind: 'row', shelf: 'more', id: 'tiktok', name: 'TikTok', line: '@gurpydev',
     href: TIKTOK, mark: { glyph: 'tiktok' }, label: 'Follow', tags: 'tiktok social video follow gurpydev',
     accent: '#25f4ee',
   },
   {
-    kind: 'row', shelf: 'more', id: 'github', name: 'GitHub', line: 'Where my code lives.',
+    kind: 'row', shelf: 'more', id: 'github', name: 'GitHub', line: '@gradywasil',
     href: GITHUB, mark: { glyph: 'github' }, label: 'Code', tags: 'code source github open',
     accent: '#cfd6ff',
   },
   {
-    kind: 'row', shelf: 'more', id: 'hello', name: 'Say hi', line: 'Work, feedback, or a bug you found.',
+    kind: 'row', shelf: 'more', id: 'hello', name: 'Say hi', line: EMAIL,
     href: `mailto:${EMAIL}`, mark: { glyph: 'mail' }, label: 'Email', tags: 'email contact hire work message',
     accent: '#ffa552',
   },
@@ -144,7 +132,7 @@ const ME: RowLink[] = [
 export const SHELVES: Array<{ id: Shelf; title: string; blurb: string }> = [
   { id: 'apps', title: 'Apps', blurb: 'On my phone, and yours' },
   { id: 'games', title: 'Games', blurb: 'Play one right now' },
-  { id: 'more', title: 'More', blurb: 'Music, side projects, me' },
+  { id: 'more', title: 'More', blurb: 'Projects & contact' },
 ];
 
 export const ENTRIES: Entry[] = [...APPS, ...GAME_ENTRIES, ...CARTS, COUCH_ENTRY, ...HUBS, ...SIDE, ...ME];
