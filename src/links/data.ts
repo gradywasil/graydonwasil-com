@@ -51,10 +51,17 @@ export interface CartLink extends Base {
 export interface RowLink extends Base {
   kind: 'row';
   /** An image, or one of the page's own glyphs. */
-  mark: string | { glyph: 'github' | 'tiktok' | 'mail' | 'music' | 'hub' };
+  mark: string | { glyph: 'music' | 'hub' };
   label: string;
 }
-export type Entry = AppLink | GameLink | CartLink | RowLink;
+/** A way to reach Graydon: one of the coloured keys at the foot of the page. */
+export interface ContactLink extends Base {
+  kind: 'contact';
+  glyph: 'github' | 'tiktok' | 'mail';
+  /** What the key says under its name. */
+  handle: string;
+}
+export type Entry = AppLink | GameLink | CartLink | RowLink | ContactLink;
 
 /** Each app's own site. An app that is not listed here links to its section on the main site. */
 const SITES: Record<string, string> = {
@@ -111,21 +118,19 @@ const SIDE: RowLink[] = SIDE_PROJECTS.map((p) => ({
   accent: p.id === 'voxchain' ? '#ff7a1a' : p.id === 'carsdb' ? '#e8383d' : '#c38bff',
 }));
 
-const ME: RowLink[] = [
+// Contact comes last, after the work: the keys close the More shelf at the foot of the page.
+const CONTACT: ContactLink[] = [
   {
-    kind: 'row', shelf: 'more', id: 'tiktok', name: 'TikTok', line: '@gurpydev',
-    href: TIKTOK, mark: { glyph: 'tiktok' }, label: 'Follow', tags: 'tiktok social video follow gurpydev',
-    accent: '#25f4ee',
+    kind: 'contact', shelf: 'more', id: 'github', name: 'GitHub', handle: '@gradywasil', line: '@gradywasil',
+    href: GITHUB, glyph: 'github', tags: 'code source github open contact', accent: '#bbb0ff',
   },
   {
-    kind: 'row', shelf: 'more', id: 'github', name: 'GitHub', line: '@gradywasil',
-    href: GITHUB, mark: { glyph: 'github' }, label: 'Code', tags: 'code source github open',
-    accent: '#cfd6ff',
+    kind: 'contact', shelf: 'more', id: 'tiktok', name: 'TikTok', handle: '@gurpydev', line: '@gurpydev',
+    href: TIKTOK, glyph: 'tiktok', tags: 'tiktok social video follow gurpydev contact', accent: '#68e6d7',
   },
   {
-    kind: 'row', shelf: 'more', id: 'hello', name: 'Say hi', line: EMAIL,
-    href: `mailto:${EMAIL}`, mark: { glyph: 'mail' }, label: 'Email', tags: 'email contact hire work message',
-    accent: '#ffa552',
+    kind: 'contact', shelf: 'more', id: 'hello', name: 'Email', handle: 'Say hi', line: EMAIL,
+    href: `mailto:${EMAIL}`, glyph: 'mail', tags: 'email contact hire work message say hi', accent: '#ff93b3',
   },
 ];
 
@@ -135,15 +140,7 @@ export const SHELVES: Array<{ id: Shelf; title: string; blurb: string }> = [
   { id: 'more', title: 'More', blurb: 'Projects & contact' },
 ];
 
-export const ENTRIES: Entry[] = [...APPS, ...GAME_ENTRIES, ...CARTS, COUCH_ENTRY, ...HUBS, ...SIDE, ...ME];
-
-/** The header's quick links. */
-export const QUICK = [
-  { id: 'site', label: 'Full site', href: HOME },
-  { id: 'github', label: 'GitHub', href: GITHUB },
-  { id: 'tiktok', label: 'TikTok', href: TIKTOK },
-  { id: 'mail', label: 'Email', href: `mailto:${EMAIL}` },
-] as const;
+export const ENTRIES: Entry[] = [...APPS, ...GAME_ENTRIES, ...CARTS, COUCH_ENTRY, ...HUBS, ...SIDE, ...CONTACT];
 
 /** The status ticker, from the store states, so it never claims more than the buttons do. */
 export function ticker(): string[] {

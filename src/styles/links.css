@@ -16,9 +16,10 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-/* Safari manages the safe area. Changing toolbar insets must not resize the header or the sticky bar. */
-html { --bar-height: 73px; -webkit-text-size-adjust: 100%; overflow-x: clip; scroll-padding-top: var(--bar-height); }
-html:has(.ln-bar[data-finding]) { --bar-height: 125px; }
+/* Safari manages the safe area: changing toolbar insets must not resize the header or the dock.
+   --dock is how much of the screen's foot the dock covers. */
+html { --dock: 82px; -webkit-text-size-adjust: 100%; overflow-x: clip; scroll-padding: 12px 0 var(--dock); }
+html:has(.ln-dock[data-finding]) { --dock: 134px; }
 body.links-body {
   margin: 0;
   background: var(--night); color: var(--cream);
@@ -46,6 +47,9 @@ input { caret-color: var(--ginger); }
 .sw { display: inline-block; white-space: nowrap; }
 .ch { display: inline-block; }
 
+/* The tilted ticker's corners poke past the screen's edges; clip them here so the page never
+   grows wider than the screen. (Clip makes no scroll box, and the fixed sky and dock ignore it.) */
+.ln { overflow-x: clip; }
 :where(.ln > :not(.ln-sky)) { position: relative; z-index: 1; }
 
 /* ------------------------------------------------------------------ sky */
@@ -104,7 +108,7 @@ input { caret-color: var(--ginger); }
 .ln-orbiter:active { scale: 0.9; }
 .ln-avatar {
   position: relative; display: grid; place-items: center; width: 100px; height: 100px; background: var(--night);
-  border-radius: 50%; text-decoration: none;
+  border-radius: 50%;
 }
 /* A ring in every app's colour, turning. */
 .ln-ring {
@@ -120,7 +124,6 @@ input { caret-color: var(--ginger); }
   transition: box-shadow 0.5s;
 }
 .ln-gurpy { position: relative; width: 82px; height: 82px; image-rendering: pixelated; margin-top: 2px; }
-.ln-avatar:hover .ln-gurpy { scale: 1.06; }
 .ln-name {
   position: relative; font: 800 clamp(40px, 12vw, 58px)/1 var(--display-home); letter-spacing: -0.045em;
   text-wrap: balance;
@@ -133,21 +136,6 @@ input { caret-color: var(--ginger); }
   text-decoration-thickness: 2px; text-underline-offset: 5px;
 }
 
-.ln-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; max-width: 380px; margin-top: 10px; }
-.ln-quick-btn {
-  --accent: #ffad5f;
-  display: grid; justify-items: center; gap: 5px; padding: 9px 2px; border-radius: 13px;
-  background: var(--accent); color: var(--night); border: 2px solid var(--night);
-  box-shadow: inset 0 3px #ffffff60, 0 4px color-mix(in srgb, var(--accent) 58%, #171633), 0 6px #070916;
-  font: 800 13px/1 var(--body); text-decoration: none; transition: translate 140ms var(--ease-pop);
-}
-.ln-quick-btn:nth-child(2) { --accent: #bbb0ff; }
-.ln-quick-btn:nth-child(3) { --accent: #68e6d7; }
-.ln-quick-btn:nth-child(4) { --accent: #ff93b3; }
-.ln-quick-btn .ln-glyph { width: 22px; height: 22px; }
-.ln-quick-btn:is(:hover, :focus-visible) { translate: 0 -3px; }
-.ln-quick .ln-quick-btn:active { translate: 0 4px; box-shadow: inset 0 3px #0002; }
-
 @media (min-width: 720px) {
   .ln-head {
     grid-template-columns: var(--stage) 394px; justify-content: center; align-content: center;
@@ -159,11 +147,10 @@ input { caret-color: var(--ginger); }
     content: ''; position: absolute; inset: 0; pointer-events: none;
     background: radial-gradient(ellipse 340px 155px at calc(50% + 140px) 40%, #181534ee 15%, transparent 100%);
   }
-  .ln-tagline, .ln-quick { position: relative; }
-  .ln-hero { grid-row: 1 / 4; }
+  .ln-tagline { position: relative; }
+  .ln-hero { grid-row: 1 / 3; }
   .ln-name { align-self: end; text-shadow: 0 4px 0 #321b45; }
-  .ln-tagline { align-self: center; color: white; text-shadow: 0 1px 4px var(--night); }
-  .ln-quick { align-self: start; }
+  .ln-tagline { align-self: start; color: white; text-shadow: 0 1px 4px var(--night); }
 }
 
 /* --------------------------------------------------------------- ticker */
@@ -179,21 +166,27 @@ input { caret-color: var(--ginger); }
 .ln-ticker-run > span > span { display: inline-flex; align-items: center; gap: 12px; padding: 9px 12px; white-space: nowrap; }
 .ln-ticker-run i { width: 6px; height: 6px; background: #1a0d03; rotate: 45deg; }
 
-/* ------------------------------------------------------------- the bar */
+/* ------------------------------------------------------------ the dock */
 
-.ln-bar {
-  position: sticky; top: 0; z-index: 20;
-  width: 100%; margin-top: 14px; padding: 10px max(14px, calc(50% - 350px));
-  /* Solid: Safari let the cards show through a frosted bar. */
-  background: var(--night);
-  box-shadow: 0 10px 24px rgb(0 0 0 / 0.35);
-  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+/* Pinned to the foot of the screen like a phone's tab bar: the shelves as one capsule, search as a
+   circle beside it. Both are solid (Safari let cards show through a frosted bar), and the page
+   fades out beneath them. Only the controls take touches; the fade lets them through. */
+.ln-dock {
+  position: fixed; inset: auto 0 0; z-index: 20;
+  display: grid; gap: 8px; padding: 18px max(14px, calc(50% - 350px)) 12px;
+  pointer-events: none; transform: translateY(calc(var(--lift, 0px) * -1));
 }
-.ln-bar-row { display: flex; gap: 8px; align-items: center; }
+.ln-dock::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(rgb(14 17 36 / 0), rgb(14 17 36 / 0.9) 45%, var(--night));
+}
+.ln-dock > * { pointer-events: auto; }
+.ln-dock-row { display: flex; gap: 8px; align-items: center; }
 /* The shelves as one segmented control, its highlight sliding to the chosen one. */
 .ln-chips {
   position: relative; display: flex; flex: 1 1 auto; min-width: 0; padding: 3px;
-  border-radius: 999px; background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 999px; background: #1c2145; border: 1px solid rgb(255 255 255 / 0.14);
+  box-shadow: 0 12px 26px rgb(3 4 14 / 0.6), 0 3px #050716;
 }
 .ln-chip-glow {
   position: absolute; inset: 3px auto 3px 3px; width: calc((100% - 6px) / 4); translate: calc(var(--tab) * 100%) 0;
@@ -211,26 +204,29 @@ input { caret-color: var(--ginger); }
 .ln-chip[aria-pressed='true'] { color: var(--night); }
 .ln-empty .ln-chip { flex: none; min-height: 44px; padding: 0 16px; background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.16); }
 .ln-find-btn {
-  display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; cursor: pointer;
-  border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.14); background: rgb(255 255 255 / 0.06); color: var(--cream);
+  display: grid; place-items: center; flex: none; width: 52px; height: 52px; padding: 0; cursor: pointer;
+  border-radius: 50%; border: 1px solid rgb(255 255 255 / 0.14); background: #1c2145; color: var(--cream);
+  box-shadow: 0 12px 26px rgb(3 4 14 / 0.6), 0 3px #050716;
   transition: scale 0.18s var(--ease-pop), background-color 0.2s, border-color 0.2s;
 }
-.ln-find-btn .ln-glyph { width: 18px; height: 18px; }
+.ln-find-btn .ln-glyph { width: 20px; height: 20px; }
 .ln-find-btn:active { scale: 0.9; }
 .ln-find-btn[aria-expanded='true'] { background: var(--ginger); border-color: var(--ginger); color: #1a0d03; }
-/* Search gets its own row under the chips: it opens there and never covers them. */
+/* Search opens on its own row above the shelves, so the button that opened it stays under the
+   thumb and the field never covers the chips. */
 .ln-find { position: relative; display: flex; align-items: center; }
-.ln-find .ln-glyph { position: absolute; left: 15px; top: 23px; width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
+.ln-find .ln-glyph { position: absolute; left: 17px; top: 50%; translate: 0 -50%; width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
 .ln-find input {
-  width: 100%; min-width: 0; height: 44px; margin-top: 8px; padding: 0 14px 0 40px; outline: none;
-  border-radius: 14px; border: 1px solid var(--ginger); background: rgb(0 0 0 / 0.3);
+  width: 100%; min-width: 0; height: 46px; padding: 0 16px 0 42px; outline: none;
+  border-radius: 999px; border: 1px solid var(--ginger); background: #1c2145;
+  box-shadow: 0 10px 24px rgb(3 4 14 / 0.6);
   font: 500 16px/1 var(--body);
 }
 .ln-find input::placeholder { color: var(--muted); }
 .ln-find input::-webkit-search-cancel-button { display: none; }
-/* How far down the page you are, in the colour of what is lit. */
+/* How far down the page you are, in the colour of what is lit: a line along the capsule's foot. */
 .ln-progress {
-  position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; transform-origin: 0 50%;
+  position: absolute; left: 24px; right: 24px; bottom: 0; height: 2px; border-radius: 2px; transform-origin: 0 50%;
   transform: scaleX(var(--p, 0)); background: var(--sky, var(--ginger)); transition: background-color 0.5s;
 }
 
@@ -239,8 +235,8 @@ input { caret-color: var(--ginger); }
 .ln-list {
   display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 30px;
   width: var(--col); margin: 0 auto; padding: 22px 0 10px;
-  /* Even the shortest shelf plus the 138px footer must let the bar scroll to the top. */
-  min-height: calc(100svh - var(--bar-height) - 138px);
+  /* Even the shortest shelf, with the footer under it, must be able to scroll to the top. */
+  min-height: calc(100svh - 150px - var(--dock));
 }
 .ln-shelf { grid-template-columns: minmax(0, 1fr); display: grid; gap: 12px; }
 .ln-shelf-head {
@@ -456,10 +452,28 @@ input { caret-color: var(--ginger); }
 .ln-row-stub::before { top: -8px; }
 .ln-row-stub::after { bottom: -8px; }
 
+/* ----------------------------------------------------------------- keys */
+
+/* How to reach him, after the work: the coloured keys that used to open the page. */
+.ln-group[data-kind='contact'] .ln-group-items { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 10px; }
+.ln-key {
+  display: grid; justify-items: center; align-content: center; gap: 5px; min-height: 88px; padding: 12px 4px 11px;
+  border-radius: 14px; background: var(--accent); color: var(--night); border: 2px solid var(--night);
+  box-shadow: inset 0 3px #ffffff60, 0 4px color-mix(in srgb, var(--accent) 58%, #171633), 0 6px #070916;
+  text-align: center;
+}
+.ln-key .ln-glyph { width: 24px; height: 24px; }
+.ln-key-name { font: 800 17px/1 var(--display-home); letter-spacing: -0.02em; }
+.ln-key-line { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 10.5px/1.2 var(--mono); opacity: 0.78; }
+.ln-key:is(:hover, :focus-visible) { translate: 0 -3px; }
+.ln-key:active { translate: 0 4px; scale: 1; box-shadow: inset 0 3px #0002; }
+.ln-key:nth-child(2) { --wig: 1.34s; }
+.ln-key:nth-child(3) { --wig: 1.48s; }
+
 /* ---------------------------------------------------------- empty, foot */
 
 .ln-empty { display: grid; justify-items: center; gap: 14px; padding: 40px 0; color: var(--muted); text-align: center; overflow-wrap: anywhere; }
-.ln-foot { width: var(--col); margin: 0 auto; padding: 18px 0 36px; display: grid; gap: 16px; justify-items: center; text-align: center; }
+.ln-foot { width: var(--col); margin: 0 auto; padding: 18px 0 calc(36px + var(--dock)); display: grid; gap: 16px; justify-items: center; text-align: center; }
 .ln-home {
   display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; padding: 12px 20px;
   background: var(--ginger); color: #1a0d03; border: 3px solid #1a0d03; border-radius: 14px; box-shadow: 0 5px 0 #1a0d03;
@@ -475,8 +489,8 @@ input { caret-color: var(--ginger); }
   .ln-store { gap: 5px; padding: 0 8px; font-size: 12.5px; }
   .ln-store-logo { width: 15px; height: 15px; }
   .ln-store-state { padding: 3px 4px; }
-  .ln-bar { padding-inline: 10px; }
-  .ln-bar-row { gap: 6px; }
+  .ln-dock { padding-inline: 10px; }
+  .ln-dock-row { gap: 6px; }
   .ln-chip { padding: 0 4px; font-size: 13.5px; }
   .ln-app-status { font-size: 10px; }
 }
@@ -499,15 +513,18 @@ input { caret-color: var(--ginger); }
   }
   .ln-tagline { animation: ln-rise 0.3s 0.18s ease-out backwards; }
   .ln-tagline em { display: inline-block; animation: ln-tada 5s 3s ease-in-out infinite; }
-  .ln-quick-btn { animation: ln-pop 0.28s calc(0.2s + var(--i) * 32ms) var(--ease-pop) backwards; }
-  .ln-quick-btn .ln-glyph { animation: ln-wiggle 6s calc(3.2s + var(--i) * 140ms) ease-in-out infinite; }
   .ln-ticker-run { animation: ln-run 46s linear infinite; }
   .ln-ticker { animation: ln-rise 0.3s 0.25s ease-out backwards; }
+  /* The dock comes up from the foot of the screen once the header has landed. */
+  .ln-dock { animation: ln-dock-in 0.42s 0.34s var(--ease-pop) backwards; }
   .ln-chip-glow { transition: translate 0.22s var(--ease-pop), box-shadow 0.2s; }
   .ln-chip[aria-pressed='true'] { animation: ln-press 0.35s var(--ease-pop); }
   .ln-find { animation: ln-rise 0.22s ease-out; }
-  .ln-quick-btn:is(:hover, :focus-visible) .ln-glyph { animation: ln-stamp .32s var(--ease-pop); }
   .ln-card[data-in] { animation: ln-deal .29s var(--ease-pop); }
+  /* The contact keys wiggle now and then, and stamp as they cross the middle. */
+  .ln-key[data-in] .ln-glyph { animation: ln-wiggle 6s var(--wig, 1.2s) ease-in-out infinite; }
+  .ln-key[data-in][data-lit] .ln-glyph { animation: ln-stamp .36s var(--ease-pop), ln-wiggle 6s var(--wig, 1.2s) ease-in-out infinite; }
+  .ln-key:is(:hover, :focus-visible) .ln-glyph { animation: ln-stamp .32s var(--ease-pop); }
   .ln-card:nth-child(even) { --turn: 2deg; }
   .ln-app[data-in] .ln-app-icon, .ln-row[data-lit] .ln-row-mark { animation: ln-stamp .36s var(--ease-pop); }
   .ln-card .ln-glyph-arrow { transition: transform .2s var(--ease-pop); }
@@ -576,6 +593,7 @@ input { caret-color: var(--ginger); }
 @keyframes ln-tada { 0%, 12%, 100% { scale: 1; rotate: 0deg; } 3% { scale: 1.12; rotate: -4deg; } 6% { scale: 1.12; rotate: 4deg; } 9% { scale: 1.06; rotate: -2deg; } }
 @keyframes ln-wiggle { 0%, 9%, 100% { rotate: 0deg; } 2% { rotate: -16deg; } 4.5% { rotate: 13deg; } 7% { rotate: -6deg; } }
 @keyframes ln-rise { from { opacity: 0; translate: 0 14px; } }
+@keyframes ln-dock-in { from { translate: 0 120%; } }
 @keyframes ln-run { to { transform: translateX(-50%); } }
 @keyframes ln-press { 40% { scale: 1.1; } }
 @keyframes ln-bob { 50% { translate: 0 -4px; } }
@@ -622,7 +640,6 @@ input { caret-color: var(--ginger); }
 /* The narrowest phones: one store to a row. */
 @media (max-width: 370px) {
   .ln-app-acts { grid-template-columns: minmax(0, 1fr); }
-  .ln-quick { gap: 7px; }
   .ln-row { gap: 9px; grid-template-columns: auto minmax(0, 1fr) 52px; }
   .ln-app-icon { width: 42px; height: 42px; }
   .ln-banner .ln-glyph { width: 22px; top: 5px; right: 5px; }
