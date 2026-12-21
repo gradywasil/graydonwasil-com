@@ -24,6 +24,8 @@ const SPARKY = [
   '.chunky-btn', 'a.store-btn', 'a.store-pill', '.morse-send', '.kp-btn', '.kp-play', '.bb-key', '.splash-play',
   '.rp-btn', '.orbit-item', '.orbit-card-go', '.top-tab', '.top-now', '.game-hub', '.bb-lane-name', '.kp-skin', '.kp-shutter', '.hs-icon', '.hs-note', '.hs-back', '.hs-kp-roll', '.ws-go', '.wm-btn', '.wm-pill', '.wm-tile', '.wm-shutter', '.hs-wm-next',
   '.cl-btn', '.cl-pill', 'button.cl-orb', 'button.cl-copy', 'button.cl-chip', '.cl-i-btn', '.hs-cl-next',
+  // Anything else that asks for them (the links page marks its links this way).
+  '[data-spark]',
 ].join(',');
 
 /** What arrives on scroll, and how (the `data-rv` kinds in site.css). */

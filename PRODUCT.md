@@ -30,7 +30,7 @@ Morse and Kilopixel are his first two apps. As of 10 November 2026 Kilopixel and
 
 ## Operating Context
 
-Visitors arrive on desktop or mobile and scroll one page with anchored sections (`#top`, `#morse`, `#kilopixel`, `#bitbounce`, `#rhymepage`, `#couch-os`, `#games`, `#carts`, `#more`, `#hello`). A link can also name one thing in a section: `#games/<game id>` puts that game up in the arcade and `#carts/<cartridge id>` stands that cartridge in the console; picking either on the page writes its link into the address. `#cartridges`, the section's old name, still works and becomes `#carts`. Old deck URLs (`/games`, `/projects/*`, `/experiments`, `/about`, `/contact`) redirect to the matching section.
+Visitors arrive on desktop or mobile and scroll one page with anchored sections (`#top`, `#morse`, `#kilopixel`, `#bitbounce`, `#rhymepage`, `#couch-os`, `#games`, `#carts`, `#more`, `#hello`). A link can also name one thing in a section: `#games/<game id>` puts that game up in the arcade and `#carts/<cartridge id>` stands that cartridge in the console; picking either on the page writes its link into the address. `#cartridges`, the section's old name, still works and becomes `#carts`. Old deck URLs (`/games`, `/projects/*`, `/experiments`, `/about`, `/contact`) redirect to the matching section. `/links/` is a separate link-in-bio page for social profiles: people arriving from a bio want to find one thing fast, so it is a directory (shelves and a find box) that still carries the site's sky, worlds and sparks.
 
 The site does not require an account. A visitor can contact Graydon through the contact form; when no form endpoint is configured, the site hands the prepared message to the visitor's email client instead of claiming it was delivered.
 
