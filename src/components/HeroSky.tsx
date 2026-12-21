@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react';
  * colours of whatever is picked or open (`SkyLook`), ripples once when that
  * changes, and can be restyled outright by what is open: cut into dithered
  * pixels in a palette, laid out as a groovebox's step grid, ruled like a
- * lyric sheet, read by a laser, or lit by a lamp. Those patterns keep clear of the copy.
+ * lyric sheet, read by a laser, talked over by a waveform, or lit by a lamp. Those patterns keep clear of the copy.
  * Without WebGL the CSS sky behind this canvas stays as it was. */
 
 /** How the sky is dressed for whatever is picked or open in the hero. */
@@ -27,6 +27,8 @@ export interface SkyLook {
   lines?: boolean;
   /** A line of laser light reading the sky from the top down, as Watch Match's reads an outfit. */
   scan?: boolean;
+  /** A waveform across the sky by the phone, as loud as this (0 to 1): Cufflink's watch listening. */
+  wave?: number;
 }
 
 const VERT = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }';
@@ -55,6 +57,8 @@ uniform float uGrid;
 uniform float uStep;
 uniform float uLines;
 uniform float uScan;
+uniform float uWave;
+uniform float uLoud;
 uniform float uWall;
 uniform float uCeil;
 
@@ -189,6 +193,19 @@ void main() {
     col += (LASER * line * 0.8 + mix(uAccent, uSecond, smoothstep(-0.6, 0.6, uv.x)) * trail * 0.16) * near * uScan;
   }
 
+  if (uWave > 0.01) {
+    /* Cufflink's waveform: rounded bars across the sky through the phone, in the island's colour,
+       each its own pace. Barely breathing until the watch listens, then talking. */
+    float col16 = floor(css.x / 14.0);
+    float f = fract(css.x / 14.0);
+    float h = hash(vec2(col16, 7.0));
+    float talk = 0.5 + 0.5 * sin(uTime * (5.0 + 7.0 * h) + h * 40.0);
+    float tall = (10.0 + 150.0 * uLoud * (0.25 + 0.75 * talk) * (0.4 + 0.6 * hash(vec2(col16, 3.0)))) * uPx;
+    float dy = abs(frag.y - uFocus.y);
+    float bar = (1.0 - smoothstep(0.32, 0.42, abs(f - 0.5))) * (1.0 - smoothstep(tall - uPx, tall + uPx, dy));
+    col += uAccent * bar * (0.08 + 0.12 * uLoud) * near * uWave;
+  }
+
   /* Stars sit behind the copy too, but quieter there. */
   float calm = mix(0.55, 1.0, smoothstep(-0.9, -0.2, uv.x)) * (0.75 + 0.7 * cloud);
   vec2 s1 = starLayer(css + uMouse * 5.0, 27.0, 0.6, 1.5, 11.0);
@@ -268,9 +285,9 @@ export function HeroSky({ look, still, beat = 0, glow = false }: {
   const ref = useRef<HTMLCanvasElement>(null);
   const live = useRef({
     accent: rgb(look.accent), second: rgb(look.second ?? PERI), pulse: 0, pixel: 0, glow: 0,
-    pal: skyPalette([PERI]), palMix: 0, grid: 0, lines: 0, scan: 0, restep: false, draw: () => {},
+    pal: skyPalette([PERI]), palMix: 0, grid: 0, lines: 0, scan: 0, wave: 0, loud: 0, restep: false, draw: () => {},
   });
-  const { id, accent, second = PERI, pixel = 0, grid = false, lines = false, scan = false } = look;
+  const { id, accent, second = PERI, pixel = 0, grid = false, lines = false, scan = false, wave } = look;
   const palette = look.palette?.join(',') ?? '';
 
   useEffect(() => {
@@ -290,9 +307,11 @@ export function HeroSky({ look, still, beat = 0, glow = false }: {
     state.grid = grid ? 1 : 0;
     state.lines = lines ? 1 : 0;
     state.scan = scan ? 1 : 0;
+    state.wave = wave === undefined ? 0 : 1;
+    state.loud = wave ?? 0;
     state.glow = glow ? 1 : 0;
     state.draw();
-  }, [pixel, palette, grid, lines, scan, glow]);
+  }, [pixel, palette, grid, lines, scan, wave, glow]);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -321,7 +340,7 @@ export function HeroSky({ look, still, beat = 0, glow = false }: {
     const u = Object.fromEntries(
       [
         'uRes', 'uTime', 'uMouse', 'uAccent', 'uFocus', 'uSpan', 'uPulse', 'uPx', 'uPixel', 'uGlow', 'uSecond',
-        'uPal0', 'uPal1', 'uPal2', 'uPal3', 'uPalMix', 'uLamp', 'uBeam', 'uGrid', 'uStep', 'uLines', 'uScan', 'uWall', 'uCeil',
+        'uPal0', 'uPal1', 'uPal2', 'uPal3', 'uPalMix', 'uLamp', 'uBeam', 'uGrid', 'uStep', 'uLines', 'uScan', 'uWave', 'uLoud', 'uWall', 'uCeil',
       ].map((n) => [n, gl.getUniformLocation(prog, n)]),
     );
 
@@ -346,6 +365,8 @@ export function HeroSky({ look, still, beat = 0, glow = false }: {
     let grid = 0;
     let lines = 0;
     let scan = 0;
+    let wave = 0;
+    let loud = 0;
     let step = 0;
     let time = 40;
 
@@ -407,6 +428,8 @@ export function HeroSky({ look, still, beat = 0, glow = false }: {
       gl.uniform1f(u.uStep, step);
       gl.uniform1f(u.uLines, lines);
       gl.uniform1f(u.uScan, scan);
+      gl.uniform1f(u.uWave, wave);
+      gl.uniform1f(u.uLoud, loud);
       gl.uniform1f(u.uWall, wall);
       gl.uniform1f(u.uCeil, ceil);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -423,7 +446,7 @@ export function HeroSky({ look, still, beat = 0, glow = false }: {
         shown.splice(0, 3, ...state.accent);
         shown2.splice(0, 3, ...state.second);
         pal.splice(0, 12, ...state.pal);
-        pixel = state.pixel; glow = state.glow; palMix = state.palMix; grid = state.grid; lines = state.lines; scan = 0;
+        pixel = state.pixel; glow = state.glow; palMix = state.palMix; grid = state.grid; lines = state.lines; scan = 0; wave = state.wave; loud = state.loud;
         aim();
         paint();
       };
@@ -463,6 +486,8 @@ export function HeroSky({ look, still, beat = 0, glow = false }: {
       grid += (state.grid - grid) * Math.min(1, dt * 3.5);
       lines += (state.lines - lines) * Math.min(1, dt * 3.5);
       scan += (state.scan - scan) * Math.min(1, dt * 3.5);
+      wave += (state.wave - wave) * Math.min(1, dt * 3.5);
+      loud += (state.loud - loud) * Math.min(1, dt * 5);
       // The playhead walks the grid in eighth notes at the demo's 118 BPM.
       if (state.restep) { step = 0; state.restep = false; }
       if (grid > 0.01) step += dt * (118 / 60) * 2;

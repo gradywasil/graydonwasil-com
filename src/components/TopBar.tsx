@@ -18,7 +18,8 @@ import { GurpyFace } from './GurpyFace';
  * What is being viewed comes out of its folder as a chip beside it: the project on screen, or
  * whatever is open in the hero's phone. The chip wears its project (its icon, colours and type)
  * and does one small thing of the project's own. Morse's lamp sends M, Kilopixel arrives in hard
- * steps, Watch Match wears the outfit on its watch as a ribbon its laser reads, BitBounce is a
+ * steps, Watch Match wears the outfit on its watch as a ribbon its laser reads, Cufflink is
+ * black like the island and its little waveform goes red, blue, then mint, BitBounce is a
  * keycap with its four lanes stepping, RhymePage rehearses its name a word
  * at a time, COUCH·OS changes channel, a game brings its two colours and its sprite, and a
  * cartridge plugs in.
@@ -46,6 +47,7 @@ function WatchRibbon() {
 const OWN: Record<string, { name?: ReactNode; extra?: ReactNode }> = {
   morse: { extra: <i className="top-lamp" aria-hidden="true" /> },
   'watch-match': { name: <>Watch <em>Match</em></>, extra: <WatchRibbon /> },
+  cufflink: { extra: <span className="top-cl" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></span> },
   bitbounce: { extra: <span className="top-steps" aria-hidden="true"><i /><i /><i /><i /></span> },
   rhymepage: { name: <><b>Rhyme</b><b>Page</b></> },
 };

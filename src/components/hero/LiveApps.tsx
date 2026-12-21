@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import flowerSrc from '../../assets/kilopixel/flower.webp';
 import { gameById } from '../../data/games';
 import type { OrbitItem } from '../../data/site';
@@ -11,14 +11,21 @@ import { FITS } from '../../data/watch-match';
 import type { Fit } from '../../vendor/watch-match/fitlab';
 import { FlatLay } from '../watch-match/FlatLay';
 import { GARMENT_Y } from '../watch-match/shared';
+import { PHRASES, type Stage } from '../../data/cufflink';
+import { History } from '../cufflink/History';
+import { useRelay } from '../cufflink/useRelay';
 
 /* What runs inside the hero's phone when an item is opened. Each one is the
  * real thing where it can be: Morse is the app's own interface sending a
  * message, Kilopixel is the app's engine rolling its looks over a photo,
- * Watch Match is the app's color engine reading outfits, BitBounce is the
- * app's screen keeping its beat, RhymePage rehearses its bars, and a game is
- * its own art. What they do is passed outward (`onGlow`, `onBeat`,
- * `onPalette`, `onFit`) so the phone and the sky can join in. */
+ * Watch Match is the app's color engine reading outfits, Cufflink is the
+ * app's History screen taking down what is said into the watch, BitBounce is
+ * the app's screen keeping its beat, RhymePage rehearses its bars, and a game
+ * is its own art. What they do is passed outward (`onGlow`, `onBeat`,
+ * `onPalette`, `onFit`, `onRelay`) so the phone and the sky can join in. */
+
+/** Where Cufflink's relay is: what the phone's island, the watch beside it and the sky show. */
+export interface RelayState { stage: Stage; secs: number; heard: string }
 
 export interface LiveProps {
   item: OrbitItem;
@@ -31,6 +38,8 @@ export interface LiveProps {
   onPalette: (colours: string[]) => void;
   /** The outfit Watch Match has just matched, once its laser has read it. */
   onFit?: (fit: Fit) => void;
+  /** Cufflink's relay: listening, writing it down, or landed. */
+  onRelay?: (r: RelayState) => void;
 }
 
 /* ------------------------------------------------------------------ Morse */
@@ -224,6 +233,42 @@ function WatchMatchLive({ still, onFit }: LiveProps) {
   );
 }
 
+/* --------------------------------------------------------------- Cufflink */
+
+/** It starts listening once the launch screen has cleared, and the next sample comes this long after one lands. */
+const CL_LAUNCH_MS = 1000;
+const CL_NEXT_MS = 2600;
+
+function CufflinkLive({ still, onRelay }: LiveProps) {
+  const relay = useRelay(still);
+  const { stage, take, heard, secs, say, stop } = relay;
+  const at = take.phrase ? PHRASES.indexOf(take.phrase) : 0;
+  const next = useCallback(() => say(PHRASES[(at + 1) % PHRASES.length]), [say, at]);
+
+  // The phone's island, the watch beside it and the sky follow the relay.
+  useEffect(() => { onRelay?.({ stage, secs, heard }); }, [stage, secs, heard, onRelay]);
+
+  // The samples are said into the watch in turn.
+  useEffect(() => {
+    if (still || stage !== 'ready') return;
+    const t = window.setTimeout(next, take.n === 0 ? CL_LAUNCH_MS : CL_NEXT_MS);
+    return () => clearTimeout(t);
+  }, [still, stage, take.n, next]);
+
+  return (
+    <div className="hs-app-shot hs-cl">
+      <History relay={relay} style="tidy" />
+      <button
+        type="button"
+        className="hs-cl-next"
+        onClick={() => (stage === 'rec' ? stop() : next())}
+        aria-label={stage === 'rec' ? 'Stop and send it to the iPhone' : 'Say the next sample into the watch'}
+      />
+      <p className="hs-cl-hint" aria-hidden="true">{stage === 'rec' ? 'Tap to send' : 'Tap to talk'}</p>
+    </div>
+  );
+}
+
 /* -------------------------------------------------------------- BitBounce */
 
 // Two beats at the demo's 118 BPM.
@@ -302,6 +347,7 @@ export function LiveApp(props: LiveProps) {
   if (id === 'morse') return <MorseLive {...props} />;
   if (id === 'kilopixel') return <KilopixelLive {...props} />;
   if (id === 'watch-match') return <WatchMatchLive {...props} />;
+  if (id === 'cufflink') return <CufflinkLive {...props} />;
   if (id === 'bitbounce') return <BitBounceLive {...props} />;
   return <RhymeLive {...props} />;
 }

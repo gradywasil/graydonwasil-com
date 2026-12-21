@@ -4,6 +4,8 @@ import rhymepageIcon from '../assets/current-work/rhymepage-icon.png';
 import bitbounceIcon from '../assets/current-work/bitbounce-icon.png';
 import watchMatchIcon from '../assets/watch-match/icon.svg';
 import watchMatchFace from '../assets/watch-match/loops/sp-copper-track.webp';
+import cufflinkIcon from '../assets/cufflink/icon.svg';
+import cufflinkScreen from '../assets/cufflink/screen.svg';
 import kilopixelScreen from '../assets/kilopixel/app-classic.webp';
 import bitbounceScreen from '../assets/bitbounce/phone-edit.webp';
 import voxchainMark from '../assets/fun/side/voxchain-mark.svg';
@@ -23,8 +25,8 @@ import { GAMES } from './games';
  * When Apple approves an app, set ios to { state: 'live', url: <App Store URL> }.
  * The URL is https://apps.apple.com/app/id<Apple ID>, where the Apple ID is
  * the number under App Information in App Store Connect.
- * An app with no Android version at all (Watch Match needs an Apple Watch)
- * leaves `android` out: it shows the App Store alone and says why. */
+ * An app with no Android version at all (Watch Match and Cufflink need an
+ * Apple Watch) leaves `android` out: it shows the App Store alone and says why. */
 export type StoreState = 'soon' | 'review' | 'beta' | 'live';
 export interface StoreLink { state: StoreState; url?: string }
 export interface AppStores { ios: StoreLink; android?: StoreLink }
@@ -66,6 +68,21 @@ export const WATCH_MATCH = {
     // goes to the app's own site for now: replace the url with
     // https://apps.apple.com/us/app/watch-match/id<Apple ID> (App Store Connect > App Information).
     ios: { state: 'live', url: 'https://watch.arrangedgodly.com/' },
+  }),
+};
+
+/** Cufflink: talk into your Apple Watch and the words show up on your iPhone as text, ready to paste.
+ *  iPhone and Apple Watch only, so there is no Android listing. */
+export const CUFFLINK = {
+  site: 'https://cufflink.arrangedgodly.com/',
+  icon: cufflinkIcon,
+  /** What it needs, said wherever its store button is, since there is no Google Play button beside it. */
+  needs: 'iPhone + Apple Watch',
+  stores: stores({
+    // Its App Store record is "Cufflink: Watch to Clipboard", Apple ID 6850020846 (cufflink's
+    // TestFlight/README.md). Built for after its launch: until Apple approves it, set this to
+    // { state: 'review' } so the button says "Coming soon" and is not a link.
+    ios: { state: 'live', url: 'https://apps.apple.com/us/app/id6850020846' },
   }),
 };
 
@@ -142,6 +159,14 @@ const APP_ITEMS: OrbitItem[] = [
     // The laser that reads the outfit: the oranges are Kilopixel's and BitBounce's.
     accent: '#b3e5ff',
     screen: { kind: 'phone', src: watchMatchFace, w: 410, h: 502 },
+  },
+  {
+    id: 'cufflink', ring: 'apps', name: 'Cufflink', icon: cufflinkIcon, status: 'iPhone & Apple Watch',
+    line: 'Talk into your Apple Watch. The words land on your iPhone as text, ready to paste.',
+    stores: CUFFLINK.stores, section: 'cufflink',
+    // The app's mint: what glows when the text is ready to copy.
+    accent: '#3cf2a8',
+    screen: { kind: 'phone', src: cufflinkScreen, w: 540, h: 1169 },
   },
   {
     id: 'bitbounce', ring: 'apps', name: 'BitBounce', icon: bitbounceIcon, status: 'iPhone & iPad beta',

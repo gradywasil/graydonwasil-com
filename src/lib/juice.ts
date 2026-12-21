@@ -23,12 +23,13 @@ const CREAM = '#f6efe3';
 const SPARKY = [
   '.chunky-btn', 'a.store-btn', 'a.store-pill', '.morse-send', '.kp-btn', '.kp-play', '.bb-key', '.splash-play',
   '.rp-btn', '.orbit-item', '.orbit-card-go', '.top-tab', '.top-now', '.game-hub', '.bb-lane-name', '.kp-skin', '.kp-shutter', '.hs-icon', '.hs-note', '.hs-back', '.hs-kp-roll', '.ws-go', '.wm-btn', '.wm-pill', '.wm-tile', '.wm-shutter', '.hs-wm-next',
+  '.cl-btn', '.cl-pill', 'button.cl-orb', 'button.cl-copy', 'button.cl-chip', '.cl-i-btn', '.hs-cl-next',
 ].join(',');
 
 /** What arrives on scroll, and how (the `data-rv` kinds in site.css). */
 const REVEALS: Array<[string, string]> = [
-  ['.morse-lede, .morse-demo, .morse-note, .kp-brand, .kp-lede, .kp-note, .wm-brand, .wm-lede, .wm-note, .wm-collection-head, .bb-desc, .bb-note, .games-lede, .more-head p, .hello-title, .hello-me p, .footer > *', 'rise'],
-  ['.world .store-row > *, .kp-stats li, .wm-stats li, .wm-needs, .bb-steps li, .game-hub', 'pop'],
+  ['.morse-lede, .morse-demo, .morse-note, .kp-brand, .kp-lede, .kp-note, .wm-brand, .wm-lede, .wm-note, .wm-collection-head, .cl-brand, .cl-lede, .cl-note, .bb-desc, .bb-note, .games-lede, .more-head p, .hello-title, .hello-me p, .footer > *', 'rise'],
+  ['.world .store-row > *, .kp-stats li, .wm-stats li, .wm-needs, .cl-badges li, .cl-needs, .bb-steps li, .game-hub', 'pop'],
   ['.wm-rail li', 'deal'],
   ['.more-tile', 'deal'],
   ['.bb-lane-name, .bb-cell', 'key'],

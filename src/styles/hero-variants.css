@@ -651,9 +651,16 @@
  * its launch screen wiped away by its laser; then the app's color engine reads the four sample
  * fits (the same flat lay and tags as its section), says what it matched, and the Apple Watch it
  * pairs with hangs beside the handset wearing the match, its two colours named next to it. */
-.hs-dock { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.hs-dock .hs-tile { width: 14.5cqw; }
-.hs-dock .hs-name { font-size: clamp(8px, 2.9cqw, 11px); padding: 0; }
+/* Six apps share the dock (Cufflink joined), so it is a size smaller again and its names tighter. */
+.hs-dock { grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0 3cqw; }
+.hs-dock .hs-tile { width: 12.4cqw; }
+.hs-dock .hs-name { font-size: clamp(7px, 2.45cqw, 10px); letter-spacing: -0.02em; padding: 0; }
+/* On a small handset six names do not fit under six icons: the dock goes without, as a real one does,
+ * and its icons take the room. (Each one still says its name to a screen reader.) */
+@container (max-width: 290px) {
+  .hs-dock .hs-name { display: none; }
+  .hs-dock .hs-tile { width: 13.4cqw; }
+}
 
 .hs-wm { background: radial-gradient(90% 55% at 50% 30%, #121318, #000 70%); color: #faf9f6; font-family: var(--wm-sans); }
 .hs-wm-tag {
