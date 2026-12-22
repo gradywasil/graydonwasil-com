@@ -1,19 +1,31 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import flowerSrc from '../../assets/kilopixel/flower.webp';
 import { gameById } from '../../data/games';
-import type { OrbitItem } from '../../data/site';
+import { SHOW_WATCH_MATCH, type OrbitItem } from '../../data/site';
 import { letters, schedule } from '../../lib/morse';
 import { tapeGroups } from '../../lib/morse-tape';
 import { SenderScreen, type SenderView } from '../MorsePhones';
 import { BARS } from './lyrics';
 import type { Settings } from '../../vendor/kilopixel/renderer';
+import { FITS } from '../../data/watch-match';
+import type { Fit } from '../../vendor/watch-match/fitlab';
+import { FlatLay } from '../watch-match/FlatLay';
+import { GARMENT_Y } from '../watch-match/shared';
+import { PHRASES, type Stage } from '../../data/cufflink';
+import { History } from '../cufflink/History';
+import { useRelay } from '../cufflink/useRelay';
 
 /* What runs inside the hero's phone when an item is opened. Each one is the
  * real thing where it can be: Morse is the app's own interface sending a
  * message, Kilopixel is the app's engine rolling its looks over a photo,
- * BitBounce is the app's screen keeping its beat, RhymePage rehearses its
- * bars, and a game is its own art. What they do is passed outward (`onGlow`,
- * `onBeat`, `onPalette`) so the phone and the sky can join in. */
+ * Watch Match is the app's color engine reading outfits, Cufflink is the
+ * app's History screen taking down what is said into the watch, BitBounce is
+ * the app's screen keeping its beat, RhymePage rehearses its bars, and a game
+ * is its own art. What they do is passed outward (`onGlow`, `onBeat`,
+ * `onPalette`, `onFit`, `onRelay`) so the phone and the sky can join in. */
+
+/** Where Cufflink's relay is: what the phone's island, the watch beside it and the sky show. */
+export interface RelayState { stage: Stage; secs: number; heard: string }
 
 export interface LiveProps {
   item: OrbitItem;
@@ -24,6 +36,10 @@ export interface LiveProps {
   onBeat: () => void;
   /** The colours the app is drawing in right now (Kilopixel's look). */
   onPalette: (colours: string[]) => void;
+  /** The outfit Watch Match has just matched, once its laser has read it. */
+  onFit?: (fit: Fit) => void;
+  /** Cufflink's relay: listening, writing it down, or landed. */
+  onRelay?: (r: RelayState) => void;
 }
 
 /* ------------------------------------------------------------------ Morse */
@@ -158,6 +174,101 @@ function KilopixelLive({ item, still, onPalette }: LiveProps) {
   );
 }
 
+/* ------------------------------------------------------------ Watch Match */
+
+/** The laser reads a fit in this long, the match lands after it, and the next fit comes this often. */
+const WM_SCAN_MS = 1000;
+const WM_MATCH_MS = 1250;
+const WM_NEXT_MS = 3600;
+/** It starts reading once the launch screen has cleared. */
+const WM_LAUNCH_MS = 1000;
+
+function WatchMatchLive({ still, onFit }: LiveProps) {
+  const [at, setAt] = useState(0);
+  const [n, setN] = useState(0);
+  const [matched, setMatched] = useState<Fit | null>(null);
+  const next = useRef(() => {});
+  const fit = FITS[at];
+  // Held still, a fit is matched as soon as it is shown.
+  const worn = still ? fit : matched;
+
+  // Each fit is read, then matched; the match goes out to the watch beside the phone and the sky.
+  useEffect(() => {
+    if (still) { onFit?.(fit); return; }
+    const t = window.setTimeout(() => { setMatched(fit); onFit?.(fit); }, (n === 0 ? WM_LAUNCH_MS : 0) + WM_MATCH_MS);
+    return () => clearTimeout(t);
+  }, [fit, n, still, onFit]);
+
+  useEffect(() => {
+    next.current = () => { setAt((a) => (a + 1) % FITS.length); setN((x) => x + 1); };
+    if (still) return;
+    const t = window.setInterval(() => next.current(), WM_NEXT_MS);
+    return () => clearInterval(t);
+  }, [still, n]);
+
+  const delay = n === 0 && !still ? WM_LAUNCH_MS : 0;
+  return (
+    <div className="hs-app-shot hs-wm">
+      <p className="hs-wm-tag" aria-hidden="true"><i />Live color engine</p>
+      <p className="hs-wm-title" key={`t${n}`}>{fit.title}</p>
+      <div className="hs-wm-card">
+        <FlatLay fit={fit} key={fit.id} />
+        <div className="wm-read" key={n} aria-hidden="true" style={{ '--scan': `${WM_SCAN_MS}ms` } as CSSProperties}>
+          <i className="wm-laser" style={{ animationDelay: `${delay}ms` }} />
+          {fit.outfit.slice(0, 3).map((c, i) => (
+            <span key={i} className="wm-tag" style={{ '--c': c.hex, '--y': `${GARMENT_Y[i] * 100}%`, '--d': `${delay + Math.round(GARMENT_Y[i] * WM_SCAN_MS)}ms` } as CSSProperties}>
+              <i />{c.name}
+            </span>
+          ))}
+        </div>
+      </div>
+      <div className="hs-wm-out" key={worn ? `${worn.id}-${n}` : 'none'}>
+        {worn?.faces.slice(0, 2).map((f, i) => (
+          <p key={i} style={{ '--c': f.hex, '--i': i } as CSSProperties}><i />{f.name}<b>{f.match}%</b></p>
+        ))}
+      </div>
+      <button type="button" className="hs-wm-next" onClick={() => next.current()} aria-label={`Read the next outfit (now ${fit.title})`} />
+      <p className="hs-wm-hint" aria-hidden="true">Tap for the next fit</p>
+    </div>
+  );
+}
+
+/* --------------------------------------------------------------- Cufflink */
+
+/** It starts listening once the launch screen has cleared, and the next sample comes this long after one lands. */
+const CL_LAUNCH_MS = 1000;
+const CL_NEXT_MS = 2600;
+
+function CufflinkLive({ still, onRelay }: LiveProps) {
+  const relay = useRelay(still);
+  const { stage, take, heard, secs, say, stop } = relay;
+  const at = take.phrase ? PHRASES.indexOf(take.phrase) : 0;
+  const next = useCallback(() => say(PHRASES[(at + 1) % PHRASES.length]), [say, at]);
+
+  // The phone's island, the watch beside it and the sky follow the relay.
+  useEffect(() => { onRelay?.({ stage, secs, heard }); }, [stage, secs, heard, onRelay]);
+
+  // The samples are said into the watch in turn.
+  useEffect(() => {
+    if (still || stage !== 'ready') return;
+    const t = window.setTimeout(next, take.n === 0 ? CL_LAUNCH_MS : CL_NEXT_MS);
+    return () => clearTimeout(t);
+  }, [still, stage, take.n, next]);
+
+  return (
+    <div className="hs-app-shot hs-cl">
+      <History relay={relay} style="tidy" />
+      <button
+        type="button"
+        className="hs-cl-next"
+        onClick={() => (stage === 'rec' ? stop() : next())}
+        aria-label={stage === 'rec' ? 'Stop and send it to the iPhone' : 'Say the next sample into the watch'}
+      />
+      <p className="hs-cl-hint" aria-hidden="true">{stage === 'rec' ? 'Tap to send' : 'Tap to talk'}</p>
+    </div>
+  );
+}
+
 /* -------------------------------------------------------------- BitBounce */
 
 // Two beats at the demo's 118 BPM.
@@ -235,6 +346,8 @@ export function LiveApp(props: LiveProps) {
   if (ring === 'games') return <GameLive {...props} />;
   if (id === 'morse') return <MorseLive {...props} />;
   if (id === 'kilopixel') return <KilopixelLive {...props} />;
+  if (SHOW_WATCH_MATCH && id === 'watch-match') return <WatchMatchLive {...props} />;
+  if (id === 'cufflink') return <CufflinkLive {...props} />;
   if (id === 'bitbounce') return <BitBounceLive {...props} />;
   return <RhymeLive {...props} />;
 }

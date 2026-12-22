@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { ORBIT_ITEMS } from '../data/site';
+import { Fragment, useCallback, useEffect, useState } from 'react';
+import { ORBIT_ITEMS, type OrbitItem } from '../data/site';
 import { GurpyFace } from './GurpyFace';
 import { HeroSky, type SkyLook } from './HeroSky';
 import { WatchIntro } from './IntroVideo';
@@ -17,6 +17,20 @@ import { WorldStack } from './hero/WorldStack';
  * orbit and change what is in its middle, two replace the orbit outright. */
 
 const TOUR_MS = 4200;
+
+/** "A, B and C": the apps as links to their sections. */
+function AppLinks({ apps }: { apps: OrbitItem[] }) {
+  return apps.map((a, i) => (
+    <Fragment key={a.id}>
+      {i > 0 && (i === apps.length - 1 ? ' and ' : ', ')}
+      <a href={`#${a.section}`}>{a.name}</a>
+    </Fragment>
+  ));
+}
+/** Which apps are out on the App Store and which are in beta, from their store states (src/data/site.ts). */
+const STORE_APPS = ORBIT_ITEMS.filter((i) => i.ring === 'apps' && i.stores);
+const OUT = STORE_APPS.filter((a) => a.stores!.ios.state === 'live');
+const BETA = STORE_APPS.filter((a) => a.stores!.ios.state === 'beta');
 const HOME_LOOK: SkyLook = { accent: '#8f9cff', id: 'home' };
 
 export function Hero({ still, variant, onPickGame, onWatch, onStage }: {
@@ -96,8 +110,8 @@ export function Hero({ still, variant, onPickGame, onWatch, onStage }: {
         </h1>
         <p className="hero-lede">
           Apps for iPhone and Android, browser games, and the occasional weird experiment.{' '}
-          <a href="#morse">Morse</a> and <a href="#kilopixel">Kilopixel</a> are out now on the App&nbsp;Store,
-          and <a href="#bitbounce">BitBounce</a> is in beta.
+          <AppLinks apps={OUT} /> {OUT.length === 1 ? 'is' : 'are'} out now on the App&nbsp;Store
+          {BETA.length > 0 && <>, and <AppLinks apps={BETA} /> {BETA.length === 1 ? 'is' : 'are'} in beta</>}.
         </p>
         <div className="hero-ctas">
           <a className="chunky-btn chunky-ginger" href="#morse">Meet the apps <span aria-hidden="true">&darr;</span></a>

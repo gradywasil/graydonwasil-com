@@ -182,7 +182,7 @@ export function MorseLaunch() {
 
           <StoreButtons stores={MORSE.stores} app="Morse" className="morse-stores" />
           <p className="morse-note">
-            {MORSE.stores.android.state === 'beta' && (
+            {MORSE.stores.android?.state === 'beta' && (
               <>
                 <b>Android beta:</b>{' '}
                 <a href={MORSE.group} target="_blank" rel="noopener noreferrer">join the testers group</a>, then opt in.{' '}

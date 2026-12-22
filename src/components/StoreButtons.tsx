@@ -6,7 +6,8 @@ import type { AppStores, StoreLink } from '../data/site';
  *   review  "Coming soon to the App Store", not a link
  *   beta    "Join the beta on Google Play" / "Test it on TestFlight"
  *   live    "Download on the App Store" / "Get it on Google Play"
- * These are drawn to sit together as a pair. When a listing goes public it
+ * An app with no Android version (no `android` in its stores) gets the App
+ * Store alone. These are drawn to sit together as a pair. When a listing goes public it
  * is fine to keep them, or to swap in Apple's and Google's official badges. */
 
 type Platform = 'ios' | 'android';
@@ -107,7 +108,7 @@ export function StoreButtons({ stores, app, pill, className }: {
   return (
     <div className={`store-row ${className ?? ''}`} role="group" aria-label={`Get ${app}`}>
       <StoreButton platform="ios" link={stores.ios} pill={pill} />
-      <StoreButton platform="android" link={stores.android} pill={pill} />
+      {stores.android && <StoreButton platform="android" link={stores.android} pill={pill} />}
     </div>
   );
 }

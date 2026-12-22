@@ -1,0 +1,580 @@
+{
+ "fits": [
+  {
+   "faces": [
+    {
+     "alts": [
+      "Pollen",
+      "Yellow"
+     ],
+     "fallback": "Yellow",
+     "fit": "Spot on",
+     "hex": "#C29E75",
+     "match": 89,
+     "name": "Camel",
+     "role": "Main color",
+     "season": "Fall 2026",
+     "source": "watchOS 27 color",
+     "standard": false
+    },
+    {
+     "alts": [
+      "Chambray Blue",
+      "Blue"
+     ],
+     "fallback": "Blue",
+     "fit": "Spot on",
+     "hex": "#7C93D1",
+     "match": 97,
+     "name": "Wildflower Blue",
+     "role": "Second color",
+     "season": "Fall 2026",
+     "source": "watchOS 27 color",
+     "standard": false
+    }
+   ],
+   "id": "coastal",
+   "line": "Navy overshirt · Cream chinos · Rust sneakers",
+   "mode": "Complementary",
+   "note": "Camel sits opposite your Navy on the color wheel, so each makes the other stand out.",
+   "outfit": [
+    {
+     "hex": "#1E3056",
+     "name": "Navy",
+     "weight": 0.5
+    },
+    {
+     "hex": "#E6DEC8",
+     "name": "Cream",
+     "weight": 0.38
+    },
+    {
+     "hex": "#D96A32",
+     "name": "Orange",
+     "weight": 0.12
+    }
+   ],
+   "score": 93,
+   "title": "Coastal Classic"
+  },
+  {
+   "faces": [
+    {
+     "alts": [
+      "Camel",
+      "Light Umber"
+     ],
+     "fit": "Spot on",
+     "hex": "#FF9500",
+     "match": 87,
+     "name": "Orange",
+     "role": "Main color",
+     "season": "Standard",
+     "source": "Standard color",
+     "standard": true
+    },
+    {
+     "alts": [
+      "Flamingo",
+      "Camellia"
+     ],
+     "fit": "Spot on",
+     "hex": "#FF5E8A",
+     "match": 89,
+     "name": "Pink",
+     "role": "Second color",
+     "season": "Standard",
+     "source": "Standard color",
+     "standard": true
+    }
+   ],
+   "id": "street",
+   "line": "Olive jacket · Charcoal cargos · Rust beanie",
+   "mode": "Analogous",
+   "note": "Orange and Pink sit on either side of your Forest Green on the color wheel.",
+   "outfit": [
+    {
+     "hex": "#415442",
+     "name": "Forest Green",
+     "weight": 0.48
+    },
+    {
+     "hex": "#2C2E33",
+     "name": "Charcoal",
+     "weight": 0.4
+    },
+    {
+     "hex": "#C95232",
+     "name": "Red",
+     "weight": 0.12
+    }
+   ],
+   "score": 88,
+   "title": "Earth Streetwear"
+  },
+  {
+   "faces": [
+    {
+     "alts": [
+      "Mint",
+      "Soft Mint"
+     ],
+     "fallback": "Mint",
+     "fit": "Spot on",
+     "hex": "#388E5C",
+     "match": 87,
+     "name": "Clover",
+     "role": "Main color",
+     "season": "Fall 2021",
+     "source": "Fall 2021 color",
+     "standard": false
+    },
+    {
+     "alts": [
+      "Azure",
+      "Ocean Blue"
+     ],
+     "fit": "Spot on",
+     "hex": "#74C6F7",
+     "match": 84,
+     "name": "Light Blue",
+     "role": "Second color",
+     "season": "Standard",
+     "source": "Standard color",
+     "standard": true
+    }
+   ],
+   "id": "evening",
+   "line": "Burgundy knit · Slate wool trousers",
+   "mode": "Split",
+   "note": "Clover and Light Blue flank the opposite of your Burgundy. Contrast without a clash.",
+   "outfit": [
+    {
+     "hex": "#6E2334",
+     "name": "Burgundy",
+     "weight": 0.55
+    },
+    {
+     "hex": "#49505C",
+     "name": "Slate Gray",
+     "weight": 0.45
+    }
+   ],
+   "score": 84,
+   "title": "Evening Edit"
+  },
+  {
+   "faces": [
+    {
+     "alts": [
+      "Camellia",
+      "Orange"
+     ],
+     "fit": "Close match",
+     "hex": "#FF3B30",
+     "match": 81,
+     "name": "Red",
+     "role": "Main color",
+     "season": "Standard",
+     "source": "Standard color",
+     "standard": true
+    },
+    {
+     "alts": [
+      "Limestone",
+      "Pebble"
+     ],
+     "fit": "Spot on",
+     "hex": "#E5DDD0",
+     "match": 99,
+     "name": "Starlight",
+     "role": "Second color",
+     "season": "Standard",
+     "source": "Standard color",
+     "standard": true
+    }
+   ],
+   "id": "mono",
+   "line": "Matte black tee · Graphite denim",
+   "mode": "Neutral & Pop",
+   "note": "Your outfit is mostly neutral, so Red adds the color.",
+   "outfit": [
+    {
+     "hex": "#17181B",
+     "name": "Black",
+     "weight": 0.6
+    },
+    {
+     "hex": "#31343A",
+     "name": "Charcoal",
+     "weight": 0.4
+    }
+   ],
+   "score": 90,
+   "title": "All-Black Minimal"
+  }
+ ],
+ "app": {
+  "counts": {
+   "bezels": 11,
+   "complications": 27,
+   "faceColors": 53,
+   "faces": 31,
+   "finishes": 22,
+   "fonts": 27,
+   "gradients": 5,
+   "hands": 14,
+   "inks": 12,
+   "kits": 62,
+   "markers": 14,
+   "nightLooks": 5,
+   "patterns": 10,
+   "recipes": 20,
+   "ringSources": 8,
+   "seasons": 7,
+   "shadows": 5,
+   "standardColors": 14
+  },
+  "kits": [
+   "Extrude",
+   "Neon Glow",
+   "Risograph",
+   "Echo",
+   "Speed",
+   "Two-Tone",
+   "Outline Minutes",
+   "Editorial Mix",
+   "Glass Minutes",
+   "Swiss",
+   "Hairline",
+   "Didone",
+   "Glass Serif",
+   "Brushed",
+   "Polished",
+   "Neon",
+   "Iridescent",
+   "Smoked",
+   "Poster",
+   "Outline",
+   "Terminal",
+   "Quiet",
+   "Instrument",
+   "Glass Tiles",
+   "Frosted",
+   "Signal",
+   "Outfit Tiles",
+   "Neon",
+   "Ticker",
+   "Editorial",
+   "Bold",
+   "Low-key",
+   "Rave",
+   "Heartbeat",
+   "Hologram",
+   "Glitch",
+   "Acid Dials",
+   "Day Ring",
+   "Hour Glow",
+   "Charge",
+   "Pinstripe",
+   "Dusk Fade",
+   "Op Art",
+   "Still",
+   "Sapphire",
+   "Gallery",
+   "Deep Texture",
+   "Caustic",
+   "Night Sky",
+   "Aurora",
+   "Wireframe",
+   "Hyperspace",
+   "Kaleidoscope",
+   "Wormhole",
+   "Liquid Light",
+   "Stealth",
+   "Balanced",
+   "Big Time",
+   "Bold",
+   "Slim",
+   "Minimal",
+   "Data"
+  ],
+  "showpieces": [
+   {
+    "free": true,
+    "id": "sp-lightspeed",
+    "name": "Lightspeed",
+    "recipe": "Gradient · Hyperspace · Techno type with a long shadow",
+    "style": "Gradient"
+   },
+   {
+    "free": true,
+    "id": "sp-amber-signal",
+    "name": "Amber Signal",
+    "recipe": "Dot Matrix · Square dots · Pixel type readouts",
+    "style": "Dot Matrix"
+   },
+   {
+    "free": true,
+    "id": "sp-copper-track",
+    "name": "Copper Track",
+    "recipe": "Dress · Openwork hands · Glass ring dials",
+    "style": "Dress"
+   },
+   {
+    "free": true,
+    "id": "sp-glass-hive",
+    "name": "Glass Hive",
+    "recipe": "Pixel · Liquid silk hexes · Glass type",
+    "style": "Pixel"
+   },
+   {
+    "free": true,
+    "id": "sp-night-words",
+    "name": "Night Words",
+    "recipe": "Word Clock · Starfield · Glowing words",
+    "style": "Word Clock"
+   },
+   {
+    "free": true,
+    "id": "sp-snow-globe",
+    "name": "Snow Globe",
+    "recipe": "Gradient · Snowfall · Hour ring",
+    "style": "Gradient"
+   },
+   {
+    "free": true,
+    "id": "sp-sea-glass",
+    "name": "Sea Glass",
+    "recipe": "Gradient · Outline minutes · Inner frame",
+    "style": "Gradient"
+   },
+   {
+    "free": true,
+    "id": "sp-low-tide",
+    "name": "Low Tide",
+    "recipe": "Tide · Rising water · Bubbles",
+    "style": "Tide"
+   }
+  ],
+  "styles": [
+   {
+    "blurb": "Polished baton markers and faceted hands. The classic dress watch.",
+    "free": true,
+    "id": "sunray",
+    "kind": "Analog",
+    "title": "Dress"
+   },
+   {
+    "blurb": "Tachymeter bezel, recessed tri-compax subdials and arrow-tip sweep.",
+    "free": false,
+    "id": "chronograph",
+    "kind": "Analog",
+    "title": "Chrono"
+   },
+   {
+    "blurb": "Two-tone 24-hour day/night bezel in your outfit colors with a fourth GMT hand.",
+    "free": false,
+    "id": "gmt",
+    "kind": "Analog",
+    "title": "GMT"
+   },
+   {
+    "blurb": "Decompression dive bezel with luminous plots and high-contrast hands.",
+    "free": false,
+    "id": "diver",
+    "kind": "Analog",
+    "title": "Diver"
+   },
+   {
+    "blurb": "Open-heart mechanical dial with live spinning gears and oscillating balance wheel.",
+    "free": false,
+    "id": "skeleton",
+    "kind": "Living",
+    "title": "Tourbillon"
+   },
+   {
+    "blurb": "Half Roman, half Arabic horology dial framed in a precision minute track.",
+    "free": false,
+    "id": "california",
+    "kind": "Analog",
+    "title": "California"
+   },
+   {
+    "blurb": "1930s crosshair sector quadrants with metallic concentric chapter rings.",
+    "free": false,
+    "id": "sector",
+    "kind": "Analog",
+    "title": "Sector"
+   },
+   {
+    "blurb": "Roman numerals, a railway minute track and Breguet hands.",
+    "free": false,
+    "id": "heritage",
+    "kind": "Analog",
+    "title": "Heritage"
+   },
+   {
+    "blurb": "Big Arabic numerals and luminous sword hands, made to read at a glance.",
+    "free": false,
+    "id": "field",
+    "kind": "Analog",
+    "title": "Field"
+   },
+   {
+    "blurb": "Twelve minimal numerals and slim baton hands. Pure proportion.",
+    "free": false,
+    "id": "bauhaus",
+    "kind": "Analog",
+    "title": "Bauhaus"
+   },
+   {
+    "blurb": "Triangle at 12, oversized Arabic numerals and luminous sword hands, built to read in a cockpit.",
+    "free": false,
+    "id": "pilot",
+    "kind": "Analog",
+    "title": "Pilot"
+   },
+   {
+    "blurb": "Bold numerals on a railway track with spade hands. Pocket-watch legibility.",
+    "free": false,
+    "id": "railroad",
+    "kind": "Analog",
+    "title": "Railroad"
+   },
+   {
+    "blurb": "A central minute hand, an hour dial at 12 and seconds at 6.",
+    "free": false,
+    "id": "regulator",
+    "kind": "Analog",
+    "title": "Regulator"
+   },
+   {
+    "blurb": "A large moonphase window under a starry sky, with dress hands.",
+    "free": false,
+    "id": "moonWatch",
+    "kind": "Analog",
+    "title": "Lunar"
+   },
+   {
+    "blurb": "Analog hands over recessed digital displays.",
+    "free": false,
+    "id": "chronoDigital",
+    "kind": "Analog",
+    "title": "Ana-Digi"
+   },
+   {
+    "blurb": "Oversized stretched digits with a live liquid color wave rising every second.",
+    "free": false,
+    "id": "kinetic",
+    "kind": "Living",
+    "title": "Kinetic"
+   },
+   {
+    "blurb": "80s digital chronograph with 7-segment LCD digits and day-of-week grid.",
+    "free": false,
+    "id": "retroLCD",
+    "kind": "Digital",
+    "title": "Retro LCD"
+   },
+   {
+    "blurb": "Glowing concentric planetary arcs orbiting smoothly around your outfit palette.",
+    "free": false,
+    "id": "orbital",
+    "kind": "Living",
+    "title": "Orbital"
+   },
+   {
+    "blurb": "Crisp circular LED dot-matrix time with a live animated spectrum bar.",
+    "free": true,
+    "id": "matrix",
+    "kind": "Living",
+    "title": "Dot Matrix"
+   },
+   {
+    "blurb": "A generative mosaic in your outfit colors: moiré, kaleidoscope, op-art, stained glass.",
+    "free": false,
+    "id": "pixel",
+    "kind": "Living",
+    "title": "Pixel"
+   },
+   {
+    "blurb": "Editorial digital time over a tailor's swatch card of today's colors.",
+    "free": false,
+    "id": "atelier",
+    "kind": "Digital",
+    "title": "Atelier"
+   },
+   {
+    "blurb": "Oversized stacked hour and minute with an outfit color selvedge.",
+    "free": false,
+    "id": "stack",
+    "kind": "Digital",
+    "title": "Stack"
+   },
+   {
+    "blurb": "Split-flap cards in your outfit colors that fold over every minute.",
+    "free": false,
+    "id": "flip",
+    "kind": "Digital",
+    "title": "Flip"
+   },
+   {
+    "blurb": "Spells the time out in words on a letter grid, lit in your colors.",
+    "free": false,
+    "id": "wordClock",
+    "kind": "Digital",
+    "title": "Word Clock"
+   },
+   {
+    "blurb": "Giant overlapping hour and minute numerals in your outfit colors, like a fashion poster.",
+    "free": false,
+    "id": "poster",
+    "kind": "Living",
+    "title": "Poster"
+   },
+   {
+    "blurb": "A living mesh of your outfit colors drifting behind clean type.",
+    "free": false,
+    "id": "gradient",
+    "kind": "Living",
+    "title": "Gradient"
+   },
+   {
+    "blurb": "A living silk horizon splitting your outfit colors with an orbiting celestial disc and crisp editorial time.",
+    "free": false,
+    "id": "solstice",
+    "kind": "Living",
+    "title": "Solstice"
+   },
+   {
+    "blurb": "Swiss architectural hairline grid framing oversized numerals, live seconds and precision readouts.",
+    "free": false,
+    "id": "monolith",
+    "kind": "Digital",
+    "title": "Monolith"
+   },
+   {
+    "blurb": "Translucent architectural glass facets and silk ribbons refracting your outfit palette in slow motion.",
+    "free": false,
+    "id": "prism",
+    "kind": "Living",
+    "title": "Prism"
+   },
+   {
+    "blurb": "Full-screen living visuals: wormholes, mandalas, lava, hyperspace and moiré, with the time split, glowing or cut through them.",
+    "free": false,
+    "id": "trip",
+    "kind": "Living",
+    "title": "Trip"
+   },
+   {
+    "blurb": "Each minute fills the screen second by second in the next outfit color: rising liquid, a pour, an ink bloom, a sweep, sand or sixty cells.",
+    "free": false,
+    "id": "tide",
+    "kind": "Living",
+    "title": "Tide"
+   }
+  ]
+ }
+}

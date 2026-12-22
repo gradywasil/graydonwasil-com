@@ -3,10 +3,14 @@ import { gameById } from '../../data/games';
 import gurpySrc from '../../assets/fun/gurpy.png';
 import mimicArt from '../../assets/carts/mimic.png';
 import { COUCH } from '../../data/couch-os';
-import { GAME_HUBS, ORBIT_ITEMS, type OrbitItem } from '../../data/site';
+import { GAME_HUBS, ORBIT_ITEMS, SHOW_WATCH_MATCH, type OrbitItem } from '../../data/site';
 import type { SkyLook } from '../HeroSky';
+import type { Fit } from '../../vendor/watch-match/fitlab';
+import { Watch } from '../watch-match/Watch';
+import { clock as clStamp, EMERALD, STAGE_COLOR } from '../../data/cufflink';
+import { CopyIcon, CuffWatch, Mark } from '../cufflink/parts';
 import { ItemActions } from './ItemActions';
-import { LiveApp } from './LiveApps';
+import { LiveApp, type RelayState } from './LiveApps';
 import { BARS } from './lyrics';
 
 /* The hero's stage: a phone whose home screen is the work. The four apps sit
@@ -18,8 +22,11 @@ import { BARS } from './lyrics';
  * Whatever is open takes over the page around the phone. The sky is dressed
  * for it (`lookFor`: its colours, and for some a whole restyling), and things
  * of its own climb out and hang around the handset: Morse's flashlight and
- * the marks it sends, the colours of Kilopixel's current look, BitBounce's
- * pads playing its beat, the words RhymePage is singing, a game's sprites.
+ * the marks it sends, the colours of Kilopixel's current look, the Apple
+ * Watch Watch Match pairs with, wearing the match, the Apple Watch Cufflink is
+ * listening on and the words being said into it (while the phone's own island
+ * goes red, blue, then mint), BitBounce's pads playing its beat, the words
+ * RhymePage is singing, a game's sprites.
  *
  * The phone leans toward the pointer (or a finger) and tips back as the page
  * scrolls. Until the visitor opens something, notifications drop in one at a
@@ -93,13 +100,20 @@ function boxIn(el: HTMLElement, screen: HTMLElement): Box {
   return { x, y, w: el.offsetWidth, h: el.offsetHeight };
 }
 
+/** Watch Match's two colours it matched, by name, beside the handset: side, gap, top. */
+const MATCH_SPOTS: Array<[Side, number, number]> = [['l', 4, 26], ['l', 9, 44]];
+
 /** How the sky dresses for an open item. */
-function lookFor(item: OrbitItem, palette: string[] | null): SkyLook {
+function lookFor(item: OrbitItem, palette: string[] | null, fit: Fit | null, relay: RelayState['stage'] | null): SkyLook {
   const { id, accent } = item;
   // A game brings both its colours, and a pixel-art game a pixel sky.
   if (item.ring === 'games') return { id, accent, second: gameById(id).theme.b, pixel: item.pixel ? 0.5 : 0 };
   if (id === 'morse') return { id, accent, second: '#8a4a1c' };
   if (id === 'kilopixel') return { id, accent, pixel: 1, palette: palette ?? undefined };
+  // The laser that reads the outfit reads the sky too, and leaves it in the colours it matched.
+  if (id === 'watch-match') return { id, accent: fit?.faces[0]?.hex ?? accent, second: fit?.faces[1]?.hex ?? '#7c93d1', scan: true };
+  // Cufflink's island colours the sky, and a waveform in it talks while the watch listens.
+  if (id === 'cufflink') return { id, accent: relay ? STAGE_COLOR[relay] : accent, second: EMERALD, wave: relay === 'rec' ? 1 : 0.3 };
   if (id === 'bitbounce') return { id, accent, second: '#ffc400', grid: true };
   return { id, accent, second: '#1c8f7a', lines: true };
 }
@@ -144,6 +158,11 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
   /** The colours Kilopixel is drawing in, and how many looks it has rolled. */
   const [palette, setPalette] = useState<string[] | null>(null);
   const [rolls, setRolls] = useState(0);
+  /** The outfit Watch Match has matched, which the watch beside the phone wears. */
+  const [fit, setFit] = useState<Fit | null>(null);
+  /** Where Cufflink's relay is, which the island, the watch beside the phone and the sky show. */
+  const [relay, setRelay] = useState<RelayState | null>(null);
+  const relayStage = relay?.stage ?? null;
   const tiltRef = useRef<HTMLDivElement>(null);
   const phoneRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
@@ -249,8 +268,8 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
 
   // The sky dresses for whatever is open.
   useEffect(() => {
-    onLook(open ? lookFor(open, palette) : null);
-  }, [open, palette, onLook]);
+    onLook(open ? lookFor(open, palette, fit, relayStage) : null);
+  }, [open, palette, fit, relayStage, onLook]);
 
   const launch = (item: OrbitItem, from: HTMLElement) => {
     const screen = screenRef.current;
@@ -293,6 +312,8 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
       setGlow(false);
       setPulses([]);
       setPalette(null);
+      setFit(null);
+      setRelay(null);
       onGlow(false);
       screen?.style.removeProperty('--away');
       landing.current = opener.current;
@@ -362,6 +383,11 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
     setRolls((n) => n + 1);
     onBeat();
   }, [onBeat]);
+  const relayed = useCallback((r: RelayState) => setRelay(r), []);
+  const matched = useCallback((f: Fit) => {
+    setFit(f);
+    phoneRef.current?.animate([{ scale: 1.016 }, { scale: 1 }], { duration: 360, easing: 'cubic-bezier(0.2, 1, 0.3, 1)' });
+  }, []);
 
   const floaters = open?.ring === 'games' ? gameById(open.id).floaters.slice(0, SPOTS.length) : [];
   const sound = open?.id === 'morse' || open?.id === 'bitbounce';
@@ -381,10 +407,22 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
             >
               <div className="hs-status" aria-hidden="true">
                 <span>{time}</span>
-                <span className="hs-island" data-live={open ? '' : undefined}>
-                  {open && <img src={open.icon} alt="" data-px={open.pixel || undefined} />}
-                  {open && (sound ? <span className="hs-eq"><i /><i /><i /><i /></span> : <span className="hs-dot" />)}
-                </span>
+                {open?.id === 'cufflink' && relay ? (
+                  /* Cufflink's Live Activity: a red timer while the watch listens, a blue ring while it writes, mint Copy. */
+                  <span className="hs-island" data-live="" data-cl={relay.stage}>
+                    <Mark className="cl-i-mark" />
+                    {relay.stage === 'rec' && <b className="cl-i-timer">{clStamp(relay.secs)}</b>}
+                    {relay.stage === 'write' && (
+                      <svg className="cl-i-ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" /><circle className="cl-i-fill" cx="12" cy="12" r="9.5" pathLength={1} /></svg>
+                    )}
+                    {(relay.stage === 'ready' || relay.stage === 'idle') && <span className="cl-i-copy"><CopyIcon /></span>}
+                  </span>
+                ) : (
+                  <span className="hs-island" data-live={open ? '' : undefined}>
+                    {open && <img src={open.icon} alt="" data-px={open.pixel || undefined} />}
+                    {open && (sound ? <span className="hs-eq"><i /><i /><i /><i /></span> : <span className="hs-dot" />)}
+                  </span>
+                )}
                 <span className="hs-status-icons">
                   <svg viewBox="0 0 18 12"><path d="M1 9h2v3H1zM5 6h2v6H5zM9 3h2v9H9zM13 0h2v12h-2z" fill="currentColor" /></svg>
                   <svg viewBox="0 0 26 12"><rect x="0.75" y="0.75" width="21.5" height="10.5" rx="3" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.5" /><rect x="2.5" y="2.5" width="15" height="7" rx="1.5" fill="currentColor" /><path d="M24 4v4c1-.3 1.6-1 1.6-2s-.6-1.7-1.6-2z" fill="currentColor" opacity="0.5" /></svg>
@@ -427,7 +465,7 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
                     ))}
                   </div>
                 )}
-                <ul className="hs-dock" aria-label="Apps">
+                <ul className="hs-dock" data-apps={APPS.length} aria-label="Apps">
                   {APPS.map((item, i) => <Icon key={item.id} item={item} index={i} onOpen={launch} />)}
                 </ul>
               </div>
@@ -464,7 +502,7 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
                   data-kind={open.screen.kind}
                   style={{ ['--accent' as string]: open.accent } as CSSProperties}
                 >
-                  <LiveApp item={open} still={still} onGlow={lamp} onBeat={hit} onPalette={paint} />
+                  <LiveApp item={open} still={still} onGlow={lamp} onBeat={hit} onPalette={paint} onFit={matched} onRelay={relayed} />
                   {/* The launch screen: the app's colour, its icon, its name, and a bar that fills its own way. */}
                   <div className="hs-splash" aria-hidden="true">
                     <i className="hs-splash-ring" />
@@ -526,6 +564,34 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
                 style={{ ...spot(side, gap, top), '--s': `${size}%`, '--depth': depth, '--i': i, '--c': palette[(i * 5 + rolls) % palette.length] } as CSSProperties}
               />
             ))}
+            {/* Watch Match: the Apple Watch it pairs with, wearing the match, and the two colours by name. */}
+            {SHOW_WATCH_MATCH && open?.id === 'watch-match' && fit && (
+              <span className="hs-wm-pair" data-side="r" style={spot('r', 4, 14) as CSSProperties}>
+                <Watch face="dress" fit={fit} still={still} label="" className="hs-wm-watch" />
+              </span>
+            )}
+            {SHOW_WATCH_MATCH && open?.id === 'watch-match' && fit?.faces.slice(0, 2).map((f, i) => (
+              <span
+                key={`${fit.id}-${i}`}
+                className="hs-wm-chip"
+                data-side={MATCH_SPOTS[i][0]}
+                style={{ ...spot(...MATCH_SPOTS[i]), '--c': f.hex, '--i': i } as CSSProperties}
+              >
+                <i />{f.name}<b>{f.match}%</b>
+              </span>
+            ))}
+            {/* Cufflink: the Apple Watch it is listening on, and what is being said into it. */}
+            {open?.id === 'cufflink' && relay && (
+              <span className="hs-cl-pair" data-side="r" style={spot('r', 4, 16) as CSSProperties}>
+                <CuffWatch stage={relay.stage} words={relay.heard} secs={relay.secs} className="hs-cl-watch" />
+              </span>
+            )}
+            {open?.id === 'cufflink' && relay && (relay.stage === 'rec' || relay.stage === 'write') && relay.heard && (
+              <span className="hs-cl-said" data-side="l" data-stage={relay.stage} style={spot('l', 5, 30) as CSSProperties}>
+                <b>{relay.stage === 'rec' ? 'On the watch' : 'To the iPhone'}</b>
+                {relay.heard.split(' ').slice(-7).join(' ')}
+              </span>
+            )}
             {open?.id === 'bitbounce' && PADS.map((p, i) => (
               <i
                 key={p.lane}

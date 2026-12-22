@@ -22,15 +22,17 @@ const CREAM = '#f6efe3';
 /** Everything that throws sparks when pressed. */
 const SPARKY = [
   '.chunky-btn', 'a.store-btn', 'a.store-pill', '.morse-send', '.kp-btn', '.kp-play', '.bb-key', '.splash-play',
-  '.rp-btn', '.orbit-item', '.orbit-card-go', '.top-tab', '.top-now', '.game-hub', '.bb-lane-name', '.kp-skin', '.kp-shutter', '.hs-icon', '.hs-note', '.hs-back', '.hs-kp-roll', '.ws-go',
+  '.rp-btn', '.orbit-item', '.orbit-card-go', '.top-tab', '.top-now', '.game-hub', '.bb-lane-name', '.kp-skin', '.kp-shutter', '.hs-icon', '.hs-note', '.hs-back', '.hs-kp-roll', '.ws-go', '.wm-btn', '.wm-pill', '.wm-tile', '.wm-shutter', '.hs-wm-next',
+  '.cl-btn', '.cl-pill', 'button.cl-orb', 'button.cl-copy', 'button.cl-chip', '.cl-i-btn', '.hs-cl-next',
   // Anything else that asks for them (the links page marks its links this way).
   '[data-spark]',
 ].join(',');
 
 /** What arrives on scroll, and how (the `data-rv` kinds in site.css). */
 const REVEALS: Array<[string, string]> = [
-  ['.morse-lede, .morse-demo, .morse-note, .kp-brand, .kp-lede, .kp-note, .bb-desc, .bb-note, .games-lede, .more-head p, .hello-title, .hello-me p, .footer > *', 'rise'],
-  ['.world .store-row > *, .kp-stats li, .bb-steps li, .game-hub', 'pop'],
+  ['.morse-lede, .morse-demo, .morse-note, .kp-brand, .kp-lede, .kp-note, .wm-brand, .wm-lede, .wm-note, .wm-collection-head, .cl-brand, .cl-lede, .cl-note, .bb-desc, .bb-note, .games-lede, .more-head p, .hello-title, .hello-me p, .footer > *', 'rise'],
+  ['.world .store-row > *, .kp-stats li, .wm-stats li, .wm-needs, .cl-badges li, .cl-needs, .bb-steps li, .game-hub', 'pop'],
+  ['.wm-rail li', 'deal'],
   ['.more-tile', 'deal'],
   ['.bb-lane-name, .bb-cell', 'key'],
   ['.polaroid', 'drop'],
