@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { COUNTS, FACE_LOOPS, FIT_SHORT, FITS, LIVING_COUNT, wornFit } from '../data/watch-match';
-import { WATCH_MATCH } from '../data/site';
+import { appNumber, WATCH_MATCH } from '../data/site';
 import { useReveal } from '../lib/useReveal';
 import { FitLab, type Fit } from '../vendor/watch-match/fitlab';
 import { AppleLogo, StoreButtons } from './StoreButtons';
@@ -254,7 +254,7 @@ export function WatchMatchLaunch({ still }: { still: boolean }) {
         <div className="wm-copy">
           <p className="kicker wm-kicker">
             <AppleLogo className="kicker-logo" />
-            App #3 &middot; {WATCH_MATCH.needs}
+            App #{appNumber('watch-match')} &middot; {WATCH_MATCH.needs}
           </p>
           <p className="wm-brand">
             <img src={WATCH_MATCH.icon} alt="" width="48" height="48" />

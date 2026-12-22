@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import flowerSrc from '../../assets/kilopixel/flower.webp';
 import { gameById } from '../../data/games';
-import type { OrbitItem } from '../../data/site';
+import { SHOW_WATCH_MATCH, type OrbitItem } from '../../data/site';
 import { letters, schedule } from '../../lib/morse';
 import { tapeGroups } from '../../lib/morse-tape';
 import { SenderScreen, type SenderView } from '../MorsePhones';
@@ -346,7 +346,7 @@ export function LiveApp(props: LiveProps) {
   if (ring === 'games') return <GameLive {...props} />;
   if (id === 'morse') return <MorseLive {...props} />;
   if (id === 'kilopixel') return <KilopixelLive {...props} />;
-  if (id === 'watch-match') return <WatchMatchLive {...props} />;
+  if (SHOW_WATCH_MATCH && id === 'watch-match') return <WatchMatchLive {...props} />;
   if (id === 'cufflink') return <CufflinkLive {...props} />;
   if (id === 'bitbounce') return <BitBounceLive {...props} />;
   return <RhymeLive {...props} />;

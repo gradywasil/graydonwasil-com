@@ -2,7 +2,7 @@ import { CARTRIDGES } from '../data/cartridges';
 import { COUCH, COUCH_TITLES } from '../data/couch-os';
 import { GAMES, gameById } from '../data/games';
 import {
-  BITBOUNCE, EMAIL, GAME_HUBS, GITHUB, KILOPIXEL, MORSE, ORBIT_ITEMS, RHYMEPAGE, SIDE_PROJECTS,
+  BITBOUNCE, CUFFLINK, EMAIL, GAME_HUBS, GITHUB, KILOPIXEL, MORSE, ORBIT_ITEMS, RHYMEPAGE, SIDE_PROJECTS,
   type AppStores,
 } from '../data/site';
 
@@ -68,6 +68,7 @@ const SITES: Record<string, string> = {
   morse: MORSE.site,
   kilopixel: KILOPIXEL.site,
   'watch-match': 'https://watch.arrangedgodly.com/',
+  cufflink: CUFFLINK.site,
   bitbounce: BITBOUNCE.site,
   rhymepage: RHYMEPAGE.site,
 };

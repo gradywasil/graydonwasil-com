@@ -3,7 +3,7 @@ import { gameById } from '../../data/games';
 import gurpySrc from '../../assets/fun/gurpy.png';
 import mimicArt from '../../assets/carts/mimic.png';
 import { COUCH } from '../../data/couch-os';
-import { GAME_HUBS, ORBIT_ITEMS, type OrbitItem } from '../../data/site';
+import { GAME_HUBS, ORBIT_ITEMS, SHOW_WATCH_MATCH, type OrbitItem } from '../../data/site';
 import type { SkyLook } from '../HeroSky';
 import type { Fit } from '../../vendor/watch-match/fitlab';
 import { Watch } from '../watch-match/Watch';
@@ -465,7 +465,7 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
                     ))}
                   </div>
                 )}
-                <ul className="hs-dock" aria-label="Apps">
+                <ul className="hs-dock" data-apps={APPS.length} aria-label="Apps">
                   {APPS.map((item, i) => <Icon key={item.id} item={item} index={i} onOpen={launch} />)}
                 </ul>
               </div>
@@ -565,12 +565,12 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
               />
             ))}
             {/* Watch Match: the Apple Watch it pairs with, wearing the match, and the two colours by name. */}
-            {open?.id === 'watch-match' && fit && (
+            {SHOW_WATCH_MATCH && open?.id === 'watch-match' && fit && (
               <span className="hs-wm-pair" data-side="r" style={spot('r', 4, 14) as CSSProperties}>
                 <Watch face="dress" fit={fit} still={still} label="" className="hs-wm-watch" />
               </span>
             )}
-            {open?.id === 'watch-match' && fit?.faces.slice(0, 2).map((f, i) => (
+            {SHOW_WATCH_MATCH && open?.id === 'watch-match' && fit?.faces.slice(0, 2).map((f, i) => (
               <span
                 key={`${fit.id}-${i}`}
                 className="hs-wm-chip"

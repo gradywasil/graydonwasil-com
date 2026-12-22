@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, 
 import { CARTRIDGES, cartridgeById, type Cartridge } from '../data/cartridges';
 import { COUCH } from '../data/couch-os';
 import { gameById } from '../data/games';
-import { ORBIT_ITEMS, type OrbitItem } from '../data/site';
+import { ORBIT_ITEMS, SHOW_WATCH_MATCH, type OrbitItem } from '../data/site';
 import { wornFit } from '../data/watch-match';
 import { GurpyFace } from './GurpyFace';
 
@@ -46,7 +46,7 @@ function WatchRibbon() {
 /** What a project adds to its own chip: its name set differently, or something after it. */
 const OWN: Record<string, { name?: ReactNode; extra?: ReactNode }> = {
   morse: { extra: <i className="top-lamp" aria-hidden="true" /> },
-  'watch-match': { name: <>Watch <em>Match</em></>, extra: <WatchRibbon /> },
+  ...(SHOW_WATCH_MATCH ? { 'watch-match': { name: <>Watch <em>Match</em></>, extra: <WatchRibbon /> } } : {}),
   cufflink: { extra: <span className="top-cl" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></span> },
   bitbounce: { extra: <span className="top-steps" aria-hidden="true"><i /><i /><i /><i /></span> },
   rhymepage: { name: <><b>Rhyme</b><b>Page</b></> },

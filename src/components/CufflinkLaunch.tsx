@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { PHRASES, STAGE_COLOR, STYLES, type CleanupStyle } from '../data/cufflink';
-import { CUFFLINK } from '../data/site';
+import { appNumber, CUFFLINK } from '../data/site';
 import { useReveal } from '../lib/useReveal';
 import { History } from './cufflink/History';
 import { CuffWatch, Island, MicIcon } from './cufflink/parts';
@@ -188,7 +188,7 @@ export function CufflinkLaunch({ still }: { still: boolean }) {
         <div className="cl-words">
           <p className="kicker cl-kicker">
             <AppleLogo className="kicker-logo" />
-            App #4 &middot; {CUFFLINK.needs}
+            App #{appNumber('cufflink')} &middot; {CUFFLINK.needs}
           </p>
           <p className="cl-brand">
             <img src={CUFFLINK.icon} alt="" width="48" height="48" />

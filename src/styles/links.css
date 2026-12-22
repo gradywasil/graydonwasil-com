@@ -558,6 +558,11 @@ input { caret-color: var(--ginger); }
   .ln-app[data-in] .ln-wm-fit { animation: ln-wm-fit 6s step-end infinite; }
   .ln-app[data-in] .ln-wm-face { animation: ln-wm-face 6s step-end infinite; }
   .ln-app[data-in] .ln-wm-scan { animation: ln-wm-scan 3s steps(10) 1.5s infinite; }
+  /* Cufflink: each part shows in its own stretches of the loop (keyframes made in Postcard.tsx);
+     a waveform swaps between its two frames while it listens. */
+  .ln-app[data-in] .ln-cl { animation: var(--kf) var(--loop) step-end infinite; }
+  .ln-app[data-in] .ln-cl-alt { animation: ln-cl-talk 0.5s steps(1) infinite; }
+  .ln-app[data-in] .ln-cl-alt.ln-cl-b { animation-delay: -0.25s; }
   .ln-app[data-in] .ln-play { animation-play-state: paused; }
   /* The header's lives and the shelf marks. */
   .ln-life .ln-tw { animation: ln-blink 3.2s steps(1) infinite; }
@@ -606,6 +611,8 @@ input { caret-color: var(--ginger); }
 @keyframes ln-stamp { from { transform: scale(1.35) rotate(-14deg); } 55% { transform: scale(.86) rotate(5deg); } }
 @keyframes ln-roll { to { rotate: 348deg; } }
 @keyframes ln-blink { 50% { opacity: 0.25; } }
+@keyframes ln-cl-talk { 0% { opacity: 1; } 50% { opacity: 0; } }
+
 @keyframes ln-shoot {
   0% { transform: translate(0, 0); opacity: 0; }
   1% { opacity: 1; }

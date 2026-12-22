@@ -56,6 +56,11 @@ export const KILOPIXEL = {
   }),
 };
 
+/** Watch Match is built but not announced yet: false keeps it off the main site and /links alike (its
+ *  section, icon, chip, card and mentions). Some of its unused code still ships in the bundle.
+ *  Set it to true to bring it all back. */
+export const SHOW_WATCH_MATCH = false;
+
 /** Watch Match: scan your outfit, get the Apple Watch colors that match it, and a live face to wear them on.
  *  iPhone and Apple Watch only, so there is no Android listing. */
 export const WATCH_MATCH = {
@@ -79,10 +84,8 @@ export const CUFFLINK = {
   /** What it needs, said wherever its store button is, since there is no Google Play button beside it. */
   needs: 'iPhone + Apple Watch',
   stores: stores({
-    // Its App Store record is "Cufflink: Watch to Clipboard", Apple ID 6850020846 (cufflink's
-    // TestFlight/README.md). Built for after its launch: until Apple approves it, set this to
-    // { state: 'review' } so the button says "Coming soon" and is not a link.
-    ios: { state: 'live', url: 'https://apps.apple.com/us/app/id6850020846' },
+    // Out since 2026-12-22, as "Cufflink: Watch to Clipboard".
+    ios: { state: 'live', url: 'https://apps.apple.com/us/app/cufflink-watch-to-clipboard/id6850020846' },
   }),
 };
 
@@ -152,14 +155,14 @@ const APP_ITEMS: OrbitItem[] = [
     accent: '#ff6a1f',
     screen: { kind: 'phone', src: kilopixelScreen, w: 540, h: 1169 },
   },
-  {
+  ...(SHOW_WATCH_MATCH ? [{
     id: 'watch-match', ring: 'apps', name: 'Watch Match', icon: watchMatchIcon, status: 'iPhone & Apple Watch',
     line: 'Scan your outfit. Get the Apple Watch colors that match it, by name, on a live face.',
     stores: WATCH_MATCH.stores, section: 'watch-match',
     // The laser that reads the outfit: the oranges are Kilopixel's and BitBounce's.
     accent: '#b3e5ff',
     screen: { kind: 'phone', src: watchMatchFace, w: 410, h: 502 },
-  },
+  } satisfies OrbitItem] : []),
   {
     id: 'cufflink', ring: 'apps', name: 'Cufflink', icon: cufflinkIcon, status: 'iPhone & Apple Watch',
     line: 'Talk into your Apple Watch. The words land on your iPhone as text, ready to paste.',
@@ -199,6 +202,9 @@ const GAME_ITEMS: OrbitItem[] = ORBIT_GAMES.map((id) => {
 });
 
 export const ORBIT_ITEMS = [...APP_ITEMS, ...GAME_ITEMS];
+
+/** "App #3": where an app comes in the running order, counting only the ones on show. */
+export const appNumber = (id: string) => APP_ITEMS.findIndex((a) => a.id === id) + 1;
 
 export const GAME_HUBS = [
   { id: 'gurpy', title: 'Gurpy Games', url: 'https://gg.arrangedgodly.com/', line: 'Every game in one arcade.' },

@@ -7,8 +7,9 @@ import {
 /* Each app's ticket opens on a pixel postcard of its own world, and the postcard acts out what
  * the app does: Morse's lighthouse sends its name in real Morse, Kilopixel's viewfinder re-shoots
  * the sunset in the app's own palettes, BitBounce's city plays the app's first beat on a step
- * grid, RhymePage's sky lights a verse word by word, and Watch Match reads an outfit with its
- * laser and dresses the watch to match.
+ * grid, RhymePage's sky lights a verse word by word, Watch Match reads an outfit with its
+ * laser and dresses the watch to match, and Cufflink's watch hears a sentence, the words fly
+ * into an iPhone that types them onto a card, and Copy pastes them as a message.
  *
  * They share one grid (280 × 48 units, two CSS pixels each on a phone), one banded sky with a
  * row of dither between bands, and one field of stars. The postcard fills the banner and keeps
@@ -496,6 +497,195 @@ function WatchMatch() {
   );
 }
 
+/* --------------------------------------------------------------- Cufflink */
+
+// The whole idea, left to right in one 8-second loop, big enough to read on a phone. Something
+// is said (a speech bubble fills a word at a time) to an Apple Watch, whose button goes red with
+// a waveform under it; the iPhone's island opens into its Live Activity and a red card starts
+// on its History screen. The words fly from the watch into the island (blue, writing), the card
+// types them out and turns green, Copy is tapped, and the text lands beside the phone as a sent
+// message. The same five word shapes are in the bubble, the card and the message, so the eye
+// can follow them. The loop starts, and holds still, on that last frame: the message pasted.
+const CL_LOOP_MS = 8000;
+type Span = readonly [from: number, to: number];
+type Rect = readonly [x: number, y: number, w: number, h: number];
+/** The loop, in percent: pasted (also the still frame), rest, talk, send, write, ready, pasted. */
+const PASTED: Span[] = [[0, 8], [82, 100]];
+const TALK: Span = [12, 40];
+const SEND: Span = [40, 56];
+const WRITE: Span = [56, 68];
+const READY: Span = [68, 82];
+/** Spans, typed as such. */
+const sp = (...spans: Span[]) => spans;
+
+const shownAt = (spans: readonly Span[], t: number) => spans.some(([a, b]) => t >= a && t < b);
+/** Keyframes that show a part only in its spans, stepping, and end as they began. */
+const clKeys = (name: string, spans: readonly Span[]) => {
+  const ts = [...new Set([0, ...spans.flat(), 100])].sort((a, b) => a - b);
+  return `@keyframes ${name}{${ts.map((t) => `${t}%{opacity:${shownAt(spans, t === 100 ? 0 : t) ? 1 : 0}}`).join('')}}`;
+};
+const clStyle = (name: string, spans: readonly Span[]) => css({ '--kf': name, opacity: shownAt(spans, 0) ? 1 : 0 });
+
+/** What is said: five words on two lines, their widths the same wherever they are written. */
+const CL_WORDS: ReadonlyArray<readonly [dx: number, line: number, w: number]> = [[0, 0, 4], [5, 0, 3], [9, 0, 5], [0, 1, 4], [5, 1, 6]];
+const words = (x: number, y: number, gap = 2): Rect[] => CL_WORDS.map(([dx, line, w]) => [x + dx, y + line * gap, w, 1]);
+
+/** The Apple Watch, face on, on an emerald sport band that runs out of the scene. */
+const CL_WATCH_X = 203;
+const CL_WATCH = sprite([
+  ...Array(4).fill('...jjjjjjjjjjJj...'),
+  '..kkkkkkkkkkkkkk..',
+  '.kMMMMMMMMMMMMMMk.',
+  ...Array(3).fill('kMbbbbbbbbbbbbbbmk'),
+  ...Array(3).fill('kMbbbbbbbbbbbbbbmkcc'),
+  ...Array(9).fill('kMbbbbbbbbbbbbbbmk'),
+  '.kmmmmmmmmmmmmmmk.',
+  '..kkkkkkkkkkkkkk..',
+  ...Array(12).fill('...jjjjjjjjjjJj...').map((r, i) => (i % 3 === 1 ? '...jjjjjjojjjJj...' : r)),
+], { j: '#0a8f63', J: '#077050', o: '#043d2a', k: '#020805', M: '#8a9690', m: '#4a5550', b: '#000', c: '#b9c4bf' }, CL_WATCH_X, 13);
+/** The app's one big button on the watch: mint with a mic, red with stop, blue sending it up. */
+const BUTTON_RING = ['...oooo...', '.oooooooo.', '.oooooooo.', 'oooooooooo', 'oooooooooo', 'oooooooooo', 'oooooooooo', '.oooooooo.', '.oooooooo.', '...oooo...'];
+const button = (fill: string, glyph: readonly string[]) => sprite(
+  BUTTON_RING.map((r, y) => [...r].map((ch, x) => (glyph[y]?.[x] === 'i' ? 'i' : ch)).join('')),
+  { o: fill, i: fill === '#3cf2a8' ? '#03140d' : '#fff' }, CL_WATCH_X + 4, 20,
+);
+const MIC = ['', '....ii', '...iiii', '...iiii', '.i.iiii.i', '.i..ii..i', '..iiiiii', '....ii', '...iiii'].map((r) => r.padEnd(10, '.'));
+const STOP = ['', '', '', '...iiii', '...iiii', '...iiii', '...iiii'].map((r) => r.padEnd(10, '.'));
+const UP = ['', '', '....ii', '...iiii', '..iiiiii', '....ii', '....ii', '....ii'].map((r) => r.padEnd(10, '.'));
+/** Its waveform under the button while it listens, in two frames. */
+const bars = (x: number, base: number, hs: readonly number[]): Rect[] => hs.map((h, i) => [x + i * 2, base - h + 1, 1, h]);
+
+/** What was said, in a bubble over the watch, a word at a time. */
+const SAY_BUBBLE = blocks([[202, 2, 16, 1], [201, 3, 18, 7], [202, 10, 16, 1], [210, 11, 3, 1], [211, 12, 1, 1]]);
+const SAID = words(203, 5);
+
+/** The iPhone: a titanium rim, black bezel and screen, running off the bottom of the scene. */
+const PHONE_RIM = blocks([[238, 3, 20, 1], [237, 4, 22, 1], [236, 5, 24, 43]]);
+const PHONE_BEZEL = blocks([[238, 4, 20, 1], [237, 5, 22, 43]]);
+const SCREEN = blocks([[239, 6, 18, 1], [238, 7, 20, 41]]);
+const ISLAND_REST = blocks([[244, 7, 8, 3]]);
+const ISLAND_OPEN = blocks([[241, 7, 14, 1], [240, 8, 16, 3], [241, 11, 14, 1]]);
+/** The History screen: its name, the new transcript's card, and earlier transcripts. */
+const TITLE = blocks([[239, 14, 9, 1]]);
+const CARD = blocks([[239, 16, 18, 15]]);
+const KICK = blocks([[240, 17, 5, 1]]);
+const TYPED = words(240, 20);
+const COPY: Rect = [240, 25, 9, 3];
+const COPY_INK = blocks([[241, 26, 1, 1], [243, 26, 5, 1]]);
+const COPY_RING = blocks([[239, 24, 11, 1], [239, 28, 11, 1], [239, 25, 1, 3], [249, 25, 1, 3]]);
+const ROWS = blocks([[239, 33, 18, 4], [239, 38, 18, 4], [239, 43, 18, 4]]);
+const ROW_TEXT = blocks([[240, 34, 10, 1], [240, 39, 7, 1], [240, 44, 12, 1]]);
+
+/** The words on their way, from beside the watch's crown into the island, a unit at a time. */
+const HOPS: ReadonlyArray<readonly [number, number]> = [[0, 0], [3, -4], [6, -8], [9, -10], [12, -12], [15, -13], [18, -13], [20, -12]];
+const FLY_FROM = { x: 223, y: 21 };
+const FLYERS = CL_WORDS.map(([, , w], i) => ({ w, at: SEND[0] + 1 + i * 2 }));
+const flyKeys = (name: string, at: number, dur = 6) => {
+  const f = (n: number) => +n.toFixed(2);
+  const step = dur / (HOPS.length - 1);
+  const last = HOPS[HOPS.length - 1];
+  return `@keyframes ${name}{0%{opacity:0;transform:none}${f(at)}%{opacity:1;transform:none}` +
+    HOPS.slice(1).map(([x, y], i) => `${f(at + (i + 1) * step)}%{opacity:1;transform:translate(${x}px,${y}px)}`).join('') +
+    `${f(at + dur + 0.5)}%{opacity:0;transform:translate(${last[0]}px,${last[1]}px)}100%{opacity:0}}`;
+};
+
+/** The pasted message beside the phone, popping in small, then whole. */
+const SENT_SMALL = blocks([[265, 24, 10, 5]]);
+const SENT = blocks([[263, 21, 16, 1], [262, 22, 18, 9], [263, 31, 16, 1], [276, 32, 3, 1], [278, 33, 1, 1]]);
+const SENT_TEXT = words(264, 24, 3);
+
+const LIVE: Span = [TALK[0], READY[1]];
+const LANDED: Span[] = [...PASTED, [WRITE[0], 100]];
+
+/** Every part that comes and goes: when it shows, its ink and its shape. */
+const CL_PARTS: Array<{ id: string; spans: readonly Span[]; fill: string; d: string; alt?: 'a' | 'b' }> = [
+  // Said: the bubble fills a word at a time, and each word leaves it as it flies.
+  { id: 'bubble', spans: sp([TALK[0], SEND[1] - 4]), fill: '#f2fbf6', d: SAY_BUBBLE },
+  ...SAID.map((r, i) => ({ id: `said${i}`, spans: sp([TALK[0] + 2 + i * 4.5, FLYERS[i].at]), fill: '#0d3b2b', d: blocks([r]) })),
+  // The watch's button.
+  { id: 'rec', spans: sp(TALK), fill: '#ff453a', d: '' },
+  { id: 'up', spans: sp(SEND), fill: '#3d9bff', d: '' },
+  { id: 'wave-a', spans: sp(TALK), fill: '#ff453a', d: blocks(bars(CL_WATCH_X + 4, 32, [1, 3, 2, 3, 1])), alt: 'a' },
+  { id: 'wave-b', spans: sp(TALK), fill: '#ff453a', d: blocks(bars(CL_WATCH_X + 4, 32, [2, 1, 3, 1, 2])), alt: 'b' },
+  // The island: closed at rest, open as a Live Activity from the first word until it is copied.
+  { id: 'island', spans: sp(LIVE), fill: '#000', d: ISLAND_OPEN },
+  { id: 'i-rec', spans: sp(TALK), fill: '#ff453a', d: blocks([[241, 8, 3, 3]]) },
+  { id: 'i-wave-a', spans: sp(TALK), fill: '#ff453a', d: blocks(bars(247, 10, [1, 3, 2, 3, 1])), alt: 'a' },
+  { id: 'i-wave-b', spans: sp(TALK), fill: '#ff453a', d: blocks(bars(247, 10, [2, 1, 3, 1, 2])), alt: 'b' },
+  { id: 'i-ring', spans: sp([SEND[0], WRITE[1]]), fill: '#3d9bff', d: blocks([[241, 8, 3, 1], [241, 10, 3, 1], [241, 9, 1, 1], [243, 9, 1, 1], [247, 9, 7, 1]]) },
+  { id: 'i-copy', spans: sp(READY), fill: '#3cf2a8', d: blocks([[241, 8, 2, 2], [242, 9, 2, 2], [247, 8, 7, 3]]) },
+  { id: 'i-copy-ink', spans: sp(READY), fill: '#03140d', d: blocks([[248, 9, 5, 1]]) },
+  // The card: red while it listens, blue while it writes, then green with the words typed in.
+  { id: 'c-rec', spans: sp(TALK), fill: '#3a1210', d: CARD },
+  { id: 'c-rec-ink', spans: sp(TALK), fill: '#ff453a', d: KICK },
+  { id: 'c-wave-a', spans: sp(TALK), fill: '#ff453a', d: blocks(bars(241, 26, [2, 4, 3, 5, 2, 4, 3, 1])), alt: 'a' },
+  { id: 'c-wave-b', spans: sp(TALK), fill: '#ff453a', d: blocks(bars(241, 26, [4, 2, 5, 2, 4, 1, 3, 2])), alt: 'b' },
+  { id: 'c-write', spans: sp([SEND[0], WRITE[0]]), fill: '#0e2440', d: CARD },
+  { id: 'c-write-ink', spans: sp([SEND[0], WRITE[0]]), fill: '#3d9bff', d: KICK },
+  { id: 'c-write-lines', spans: sp([SEND[0], WRITE[0]]), fill: '#24476e', d: blocks(TYPED) },
+  { id: 'card', spans: LANDED, fill: '#155c43', d: CARD },
+  { id: 'kick', spans: LANDED, fill: '#3cf2a8', d: KICK },
+  ...TYPED.map((r, i) => ({ id: `typed${i}`, spans: sp(...PASTED, [WRITE[0] + 1 + i * 2, 100]), fill: '#f2fbf6', d: blocks([r]) })),
+  { id: 'copy', spans: sp(...PASTED, [READY[0], 100]), fill: '#3cf2a8', d: blocks([COPY]) },
+  { id: 'copy-ink', spans: sp(...PASTED, [READY[0], 100]), fill: '#03140d', d: COPY_INK },
+  { id: 'tap', spans: sp([READY[0] + 6, READY[0] + 9]), fill: '#f2fbf6', d: blocks([COPY]) },
+  { id: 'tap-ring', spans: sp([READY[0] + 7, READY[0] + 11]), fill: '#b8ffe0', d: COPY_RING },
+  // Pasted.
+  { id: 'sent-small', spans: sp([PASTED[1][0], PASTED[1][0] + 2]), fill: '#0a8f63', d: SENT_SMALL },
+  { id: 'sent', spans: sp(PASTED[0], [PASTED[1][0] + 2, 100]), fill: '#0a8f63', d: SENT },
+  { id: 'sent-text', spans: sp(PASTED[0], [PASTED[1][0] + 2, 100]), fill: '#f2fbf6', d: blocks(SENT_TEXT) },
+];
+
+const CL_CSS =
+  CL_PARTS.map((p) => clKeys(`ln-cl-${p.id}`, p.spans)).join('') +
+  FLYERS.map((f, i) => flyKeys(`ln-cl-fly${i}`, f.at)).join('');
+
+function ClPart({ id, spans, fill, d, alt }: (typeof CL_PARTS)[number]) {
+  const ink = <path fill={fill} d={d} />;
+  return (
+    <g className="ln-cl ln-play" style={clStyle(`ln-cl-${id}`, spans)}>
+      {alt ? <g className={`ln-cl-alt ln-play${alt === 'b' ? ' ln-cl-b' : ''}`}>{ink}</g> : ink}
+    </g>
+  );
+}
+
+function Cufflink() {
+  const part = (id: string) => CL_PARTS.find((p) => p.id === id)!;
+  return (
+    <Scene style={css({ '--loop': `${CL_LOOP_MS}ms` })}>
+      <style>{CL_CSS}</style>
+      <Sky id="cufflink" bands={['#020a07', '#04140d', '#072318', '#0b3424', '#104a33', '#1a6a4a']} />
+      <Stars seed={59} glow="#c8ffe6" warm="#7dffcb" />
+      <path fill="#13704f" d={disc(176, 10, 5)} />
+      <path fill="#0d3b2b" d={ridge(33, [[18, 32], [42, 33], [66, 31], [92, 32], [118, 30], [144, 31], [170, 30], [196, 31], [220, 32], [240, 33], [262, 34], [272, 33]], W)} />
+      <path fill="#05150e" d={ridge(41, [[22, 40], [50, 41], [78, 39], [106, 40], [136, 39], [166, 40], [196, 41], [212, 42], [262, 43], [272, 42]], W) + sprite(PINE, { k: '#000' }, 186, 32)[0].d} />
+
+      {/* The watch, its button at rest (mint, a mic), and what it does while it listens and sends. */}
+      <Inks inks={CL_WATCH} />
+      <Inks inks={button('#3cf2a8', MIC)} />
+      <g className="ln-cl ln-play" style={clStyle('ln-cl-rec', part('rec').spans)}><Inks inks={button('#ff453a', STOP)} /></g>
+      <g className="ln-cl ln-play" style={clStyle('ln-cl-up', part('up').spans)}><Inks inks={button('#3d9bff', UP)} /></g>
+
+      {/* The iPhone, on the app's History screen. */}
+      <path fill="#7d8a84" d={PHONE_RIM} />
+      <path fill="#000" d={PHONE_BEZEL} />
+      <path fill="#0b2219" d={SCREEN} />
+      <path fill="#000" d={ISLAND_REST} />
+      <path fill="#f2fbf6" d={TITLE} />
+      <path fill="#123528" d={ROWS} />
+      <path fill="#5d8a76" d={ROW_TEXT} />
+
+      {CL_PARTS.filter((p) => p.d).map((p) => <ClPart key={p.id} {...p} />)}
+      {FLYERS.map((f, i) => (
+        <rect
+          key={i} className="ln-cl ln-play" x={FLY_FROM.x} y={FLY_FROM.y} width={f.w} height="2" fill="#f2fbf6"
+          style={css({ '--kf': `ln-cl-fly${i}`, opacity: 0 })}
+        />
+      ))}
+    </Scene>
+  );
+}
+
 /* ------------------------------------------------------------- the rest */
 
 /** Any app without a postcard of its own yet: the header's valley. */
@@ -517,6 +707,7 @@ const SCENES: Record<string, () => ReactNode> = {
   bitbounce: BitBounce,
   rhymepage: RhymePage,
   'watch-match': WatchMatch,
+  cufflink: Cufflink,
 };
 
 /** The postcard across the top of an app's ticket. */
