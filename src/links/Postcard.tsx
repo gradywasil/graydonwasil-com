@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { SHOW_WRISTFOB } from '../data/site';
 import { schedule } from '../lib/morse';
 import {
   blocks, corners, disc, dots, glyph, glyphWidth, pct, ridge, seeded, sparkle, sprite, starfield, wedge, type Ink,
@@ -686,6 +687,152 @@ function Cufflink() {
   );
 }
 
+/* -------------------------------------------------------------- Wristfob */
+
+// The back door, at night, in one 8-second loop. An Apple Watch as big as the scene allows shows the
+// app's four keys, three ivory and one coral, which is also its icon. The coral key goes in and the
+// code comes up big with a line under it that drains; the lamps on the door's keypad light one per
+// digit, and the door opens and spills light over the pavement and the watch. The line runs out, the
+// digits turn to dots, the keys come back and the door shuts. The loop starts, and holds still, on the
+// code with the door open.
+//
+// It is worked out when the card is first drawn, not when this file loads, so that while the app is
+// hidden (SHOW_WRISTFOB) none of it ships.
+const WF_LOOP_MS = 8000;
+/** Its ticket's own rules, here and not in links.css for the same reason: steel stock, a coral button,
+ *  and the shade behind the name ending sooner, so it does not fall on the watch. On narrow phones the line
+ *  under the name wraps to clear the watch, and on the narrowest the scene moves over, losing some door. */
+const WF_TICKET =
+  ".ln-app[data-world='wristfob']{--paper:#e8eef8;--button:#ff8c73}" +
+  ".ln-app[data-world='wristfob'] .ln-banner::after{background:linear-gradient(100deg,#11122dec,#171530ad 34%,transparent 58%)}" +
+  "@media (max-width:379px){.ln-app[data-world='wristfob'] .ln-app-status{max-width:12ch}}" +
+  "@media (max-width:349px){.ln-app[data-world='wristfob'] .ln-app-name{font-size:20px}" +
+  ".ln-app[data-world='wristfob'] .ln-banner{background:#0b1323}.ln-app[data-world='wristfob'] .ln-scene{translate:20px 0}}";
+
+/** The code, in the largest digits four of which fit across the watch: 12 tall, strokes 2 wide. */
+const WF_DIGITS = [
+  ['xx..xx', 'xx..xx', 'xx..xx', 'xx..xx', 'xx..xx', 'xxxxxx', 'xxxxxx', '....xx', '....xx', '....xx', '....xx', '....xx'],
+  ['.xxxx.', 'xxxxxx', 'xx..xx', 'xx..xx', 'xx..xx', '.xxxx.', 'xxxxxx', 'xx..xx', 'xx..xx', 'xx..xx', 'xxxxxx', '.xxxx.'],
+  ['.xxxx.', 'xxxxxx', 'xx..xx', '....xx', '....xx', '...xxx', '..xxx.', '.xxx..', 'xxx...', 'xx....', 'xxxxxx', 'xxxxxx'],
+  ['..xx', '.xxx', 'xxxx', '..xx', '..xx', '..xx', '..xx', '..xx', '..xx', '..xx', '..xx', '..xx'],
+];
+
+function wristfobScene() {
+  // The loop, in percent. The code is up from SHOWN, through the end and the start, to GONE.
+  const [GONE, KEYS, PRESS, SHOWN, AJAR, OPEN] = [44, 49, 67, 73, 88, 91];
+  const LAMPS = [76, 79, 82, 85];
+  const code = sp([0, GONE], [SHOWN, 100]);
+
+  const parts: Array<{ id: string; spans: readonly Span[]; inks: Ink[] }> = [];
+  const show = (id: string, spans: readonly Span[], inks: Ink[]) => parts.push({ id, spans, inks });
+  const ink = (fill: string, ...r: Rect[]): Ink => ({ fill, d: blocks(r) });
+
+  // The watch: 36 × 40, steel, its screen 30 × 34, on a coral band that runs out of the scene.
+  const [X, Y] = [206, 4];
+  const watch = [
+    ink('#ff745e', [X + 6, 0, 24, 5], [X + 6, 43, 24, 5]),
+    ink('#e84e40', [X + 6, 3, 24, 1], [X + 6, 44, 24, 1], [X + 28, 0, 2, 4], [X + 28, 44, 2, 4]),
+    ink('#e8eef8', [X + 3, Y, 30, 1], [X + 1, Y + 1, 34, 38], [X, Y + 3, 36, 34], [X + 3, Y + 39, 30, 1]),
+    ink('#7b8ca6', [X + 3, Y + 39, 30, 1], [X + 34, Y + 3, 2, 34], [X + 2, Y + 38, 32, 1], [X + 36, 13, 2, 7]),
+    ink('#04070f', [X + 3, Y + 2, 30, 36], [X + 2, Y + 3, 32, 34]),
+  ];
+
+  // The four keys, as on the icon: the top right one is coral.
+  const key = (cx: number, cy: number, coral: boolean, inset = 0): Ink[] => {
+    const [x, y, n] = [X + 4 + cx * 15 + inset, Y + 6 + cy * 15 + inset, 13 - inset * 2];
+    const [face, light, dark] = coral ? ['#ff745e', '#ff8c73', '#e84e40'] : ['#fff3de', '#fff8eb', '#e9dac1'];
+    return [
+      ink(face, [x + 1, y, n - 2, n], [x, y + 1, n, n - 2]),
+      ink(light, [x + 1, y, n - 2, 2]),
+      ink(dark, [x, y + n - 3, n, 2], [x + 1, y + n - 1, n - 2, 1]),
+    ];
+  };
+  const ivory = [...key(0, 0, false), ...key(0, 1, false), ...key(1, 1, false)];
+  show('keys', sp([KEYS, SHOWN]), ivory);
+  show('coral', sp([KEYS, PRESS]), key(1, 0, true));
+  // Pressed: it goes in, and a ring stands where its edge was.
+  const [px, py] = [X + 19, Y + 6];
+  show('press', sp([PRESS, SHOWN]), [
+    ink('#fff3de', [px + 1, py - 1, 11, 1], [px + 1, py + 13, 11, 1], [px - 1, py + 1, 1, 11], [px + 13, py + 1, 1, 11]),
+    ...key(1, 0, true, 2),
+  ]);
+
+  // The code, under a scrap of its key; then the line, draining; then dots.
+  show('tag', sp([0, KEYS], [SHOWN, 100]), [ink('#ff745e', [X + 4, 11, 4, 4]), ink('#7b8ca6', [X + 10, 12, 13, 2])]);
+  const at = [X + 4, X + 12, X + 20, X + 28];
+  show('code', code, WF_DIGITS.flatMap((d, i) => sprite(d, { x: '#fff3de' }, at[i], 19)));
+  show('dots', sp([GONE, KEYS]), [ink('#fff3de', ...at.map((x, i): Rect => [x + (i === 3 ? 0 : 1), 23, 4, 4]))]);
+  const STEPS = 14;
+  const up = 100 - SHOWN + GONE;
+  show('track', sp([0, KEYS], [SHOWN, 100]), [ink('#213047', [X + 4, 35, 28, 2])]);
+  for (let i = 0; i < STEPS; i++) {
+    // Each two units of the line stay until it has drained past them.
+    const until = SHOWN + ((STEPS - i) / STEPS) * up;
+    const spans = until > 100 ? sp([0, +(until - 100).toFixed(2)], [SHOWN, 100]) : sp([SHOWN, +until.toFixed(2)]);
+    show(`line${i}`, spans, [ink('#ff745e', [X + 4 + i * 2, 35, 2, 2])]);
+  }
+
+  // The door, in its frame, below the corner arrow, and the keypad beside it.
+  const [DX, DY] = [258, 21];
+  const shut = [
+    ink('#3d5378', [DX, DY, 18, 24]),
+    ink('#51698f', [DX, DY, 18, 1], [DX, DY, 1, 24]),
+    ink('#2b3c5a', [DX + 3, DY + 3, 12, 7], [DX + 3, DY + 13, 12, 8]),
+    ink('#ffd890', [DX + 2, DY + 11, 3, 1]),
+  ];
+  const wall = [
+    ink('#18253d', [244, 0, 36, 45]),
+    // A few bricks.
+    ink('#213252', [246, 3, 5, 1], [253, 6, 5, 1], [246, 11, 5, 1], [250, 9, 5, 1], [247, 38, 5, 1], [250, 41, 5, 1], [253, 17, 4, 1], [245, 18, 4, 1]),
+    ink('#0b1323', [244, 0, 1, 45]),
+    ink('#7b8ca6', [DX - 2, DY - 2, 22, 2], [DX - 2, DY, 2, 24], [DX + 18, DY, 2, 24]),
+    // The keypad: a tall dark plate with four dark lamps, one over the other (two by two, it is a window).
+    ink('#7b8ca6', [246, 20, 8, 19]),
+    ink('#0b1323', [247, 21, 6, 17]),
+    ink('#33456a', ...LAMPS.map((_, i): Rect => [248, 22 + i * 4, 4, 3])),
+  ];
+  show('door-shut', sp([KEYS, AJAR]), shut);
+  show('door-ajar', sp([GONE + 2, KEYS], [AJAR, OPEN]), [
+    ink('#ffd890', [DX, DY, 18, 24]), ink('#3d5378', [DX + 7, DY, 11, 24]), ink('#51698f', [DX + 7, DY, 1, 24]),
+    ink('#2b3c5a', [DX + 10, DY + 3, 6, 7], [DX + 10, DY + 13, 6, 8]), ink('#c99f62', [DX - 6, 45, 14, 1]),
+  ]);
+  show('door-open', sp([0, GONE + 2], [OPEN, 100]), [
+    // The hall, the leaf standing open against its hinge, and the light over the pavement and up the watch.
+    ink('#ffd890', [DX, DY, 18, 24]), ink('#fff3de', [DX + 3, DY + 4, 8, 20]), ink('#f0b96a', [DX, DY + 22, 14, 2]),
+    ink('#3d5378', [DX + 14, DY - 1, 5, 26]), ink('#51698f', [DX + 14, DY - 1, 1, 26]), ink('#ffd890', [DX + 15, DY + 12, 1, 2]),
+    ink('#ffd890', [DX - 4, 45, 19, 1], [DX - 11, 46, 25, 1], [DX - 18, 47, 31, 1]),
+    ink('#ffd890', [X + 35, 22, 1, 17], [X + 34, 30, 1, 10], [X + 36, 16, 2, 4]),
+  ]);
+  LAMPS.forEach((t, i) => show(`lamp${i}`, sp([0, KEYS], [t, 100]), [
+    ink('#ffd890', [248, 22 + i * 4, 4, 3]), ink('#ffffff', [249, 23 + i * 4, 2, 1]),
+  ]));
+
+  return { parts, still: [...wall, ...watch], css: parts.map((p) => clKeys(`ln-wf-${p.id}`, p.spans)).join('') };
+}
+
+let wfScene: ReturnType<typeof wristfobScene> | undefined;
+
+function Wristfob() {
+  const s = (wfScene ??= wristfobScene());
+  return (
+    <Scene style={css({ '--loop': `${WF_LOOP_MS}ms` })}>
+      <style>{WF_TICKET + s.css}</style>
+      <Sky id="wristfob" bands={['#0b1323', '#111c31', '#18253d', '#213047', '#6b3f4e', '#c95f55']} />
+      <Stars seed={97} glow="#fff3de" warm="#ff8c73" />
+      {/* The street: gables, chimneys and a few lit windows, then the pavement. */}
+      <path fill="#1b2840" d={ridge(35, [[14, 33], [30, 36], [48, 32], [52, 30], [56, 32], [72, 35], [90, 33], [110, 36], [126, 31], [142, 34], [150, 29], [154, 34], [168, 32], [186, 35], [200, 33], [222, 35]], W)} />
+      <path fill="#0b1323" d={ridge(40, [[20, 38], [38, 41], [60, 37], [66, 35], [70, 37], [88, 40], [106, 38], [130, 41], [146, 37], [164, 40], [178, 36], [182, 34], [186, 36], [200, 40]], W)} />
+      <path className="ln-tw ln-tw-b" fill="#ffd890" d={dots([[64, 40], [65, 40], [150, 40], [151, 40], [181, 39], [182, 39], [190, 41]])} />
+      <path fill="#2a3a57" d={blocks([[0, 45, W, 3]])} />
+      <path fill="#3a4c6d" d={blocks([[0, 45, W, 1]])} />
+      <Inks inks={s.still} />
+      {s.parts.map((p) => (
+        <g key={p.id} className="ln-cl ln-play" style={clStyle(`ln-wf-${p.id}`, p.spans)}><Inks inks={p.inks} /></g>
+      ))}
+    </Scene>
+  );
+}
+
 /* ------------------------------------------------------------- the rest */
 
 /** Any app without a postcard of its own yet: the header's valley. */
@@ -708,6 +855,7 @@ const SCENES: Record<string, () => ReactNode> = {
   rhymepage: RhymePage,
   'watch-match': WatchMatch,
   cufflink: Cufflink,
+  ...(SHOW_WRISTFOB ? { wristfob: Wristfob } : {}),
 };
 
 /** The postcard across the top of an app's ticket. */
