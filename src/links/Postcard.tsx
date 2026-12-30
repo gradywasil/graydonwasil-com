@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { SHOW_PSYCHO_SPLIT } from '../data/site';
 import { schedule } from '../lib/morse';
 import {
   blocks, corners, disc, dots, glyph, glyphWidth, pct, ridge, seeded, sparkle, sprite, starfield, wedge, type Ink,
@@ -686,6 +687,324 @@ function Cufflink() {
   );
 }
 
+/* ---------------------------------------------------------- Psycho Split */
+
+// The sun is an eye, and the road is a staircase coming out of it (the game's icon, awake). In one
+// 9-second loop: the one-eyed runner is in two halves, one coral and one mint, each on its own leg,
+// while the eye stares; two gold halves come down the stairs, they catch them and snap together; the
+// lid comes down, and behind it the world turns over, rings of sky changing from the eye outwards and
+// the hills hanging from the top; there the runner dodges a striped post; the lid turns the world back,
+// and the next post splits the runner again. The loop starts, and holds still, on the split.
+//
+// Nothing strobes: the two worlds only change places behind the closed lid, a ring at a time, and each
+// stays over three seconds.
+//
+// It is worked out when the card is first drawn, not when this file loads, so that while the game is
+// hidden (SHOW_PSYCHO_SPLIT) none of it ships.
+const PS_LOOP_MS = 9000;
+/** The stairs and the legs keep their own time, a whole number of rounds to the loop. */
+const PS_STEP_MS = 600;
+/** Its ticket's own rules, here and not in links.css for the same reason: sand stock and a coral button;
+ *  on a phone its long name goes on two lines, to leave the scene its room; and the shade behind the name
+ *  is the game's ink, ending before the eye. The corner arrow gets an ink edge, as the sky behind it is sand too. */
+const PS_TICKET =
+  ".ln-app[data-world='psycho-split']{--paper:#ffdfa9;--button:#ff8269}" +
+  ".ln-app[data-world='psycho-split'] .ln-banner{background:#140e29}" +
+  ".ln-app[data-world='psycho-split'] .ln-banner::after{background:linear-gradient(100deg,#140e29f0,#140e29d0 38%,transparent 56%)}" +
+  ".ln-app[data-world='psycho-split'] .ln-banner>.ln-glyph{box-shadow:0 0 0 2px #140e29}" +
+  "@media (max-width:559px){.ln-app[data-world='psycho-split'] .ln-app-name{width:min-content;line-height:.94}}" +
+  "@media (max-width:349px){.ln-app[data-world='psycho-split'] .ln-app-name{font-size:21px}}";
+
+/** The runner from the front: L is its left half, R its right; its head is one big eye. */
+const PS_BODY = [
+  '....LLLLRRRR....', '..LLLLLLRRRRRR..', '.LLLLLLLRRRRRRR.', '.LLLwwwwwwwwRRR.', 'LLLwwwiiiiwwwRRR', 'LLwwwiiiiiiwwwRR',
+  'LwwwwiiddiiwwwwR', 'LwwwwiiddiiwwwwR', 'LLwwwiiiiiiwwwRR', 'LLLwwwiiiiwwwRRR', '.LLLwwwwwwwwRRR.', '..LLLLLLRRRRRR..',
+  '....LLLLRRRR....', '......LLRR......', '..LLLLLLRRRRRR..', '.LLLLLLLRRRRRRR.', '.LL.LLLLRRRR.RR.', '.LL.LLLLRRRR.RR.',
+  '.....LLLRRR.....',
+];
+/** Its legs, a stride each. */
+const PS_LEGS = [
+  ['...LLLL..RRR....', '...LLL...RRR....', '.........RRR....', '.........RRR....', '.........RRRR...'],
+  ['....LLL..RRRR...', '....LLL...RRR...', '....LLL.........', '....LLL.........', '...LLLL.........'],
+];
+
+function psychoSplitScene() {
+  const [CX, CY] = [232, 19];
+  const INK = '#140e29';
+  const worlds = {
+    // The icon's: a coral sky, violet hills, a blue and mint eye.
+    a: {
+      rings: ['#ff685b', '#ffb485', '#ffdfa9', '#fac0da', '#8a45c9', '#5122a8', '#29124f'],
+      white: '#fff5de', shade: '#fac0da', top: '#255cff', low: '#41edd0', lid: '#fac0da', crease: '#e58fb8', tread: '#fff5de', riser: '#ff8269',
+      left: '#ff685b', right: '#41edd0',
+    },
+    // The other side: everything's opposite.
+    b: {
+      rings: ['#5122a8', '#255cff', '#41edd0', '#c8fff0', '#1f9f9a', '#17606e', '#123047'],
+      white: '#eafff8', shade: '#8df3df', top: '#ff685b', low: '#ffdfa9', lid: '#41edd0', crease: '#1fae9c', tread: '#c8fff0', riser: '#255cff',
+      left: '#41edd0', right: '#ff685b',
+    },
+  };
+  type World = keyof typeof worlds;
+
+  // The loop, in percent. Each world's own time: the first, the other side, the first again.
+  const [B, A] = [38, 75];
+  const inA = sp([0, B], [A, 100]);
+  const inB = sp([B, A]);
+  const HIT = 88;
+  const WHOLE = 22.5;
+
+  const parts: Array<{ id: string; spans: readonly Span[]; frames: Ink[][] }> = [];
+  const show = (id: string, spans: readonly Span[], ...frames: Ink[][]) => parts.push({ id, spans, frames });
+
+  /** Paint a patch of the grid pixel by pixel: `ink` names each one's colour, '' for clear. */
+  const paint = (x0: number, y0: number, w: number, h: number, ink: (x: number, y: number) => string): Ink[] => {
+    const inks: Record<string, string> = {};
+    const keys = new Map<string, string>();
+    const rows = Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => {
+      const c = ink(x0 + x, y0 + y);
+      if (!c) return '.';
+      if (!keys.has(c)) { const k = String.fromCharCode(97 + keys.size); keys.set(c, k); inks[k] = c; }
+      return keys.get(c)!;
+    }).join(''));
+    return sprite(rows, inks, x0, y0);
+  };
+
+  /* The eye. An almond: how far its lids stand from its middle line at x, from 1 in the middle to 0 at its corners. */
+  const lids = (x: number, half: number) => Math.max(0, 1 - Math.abs((x + 0.5 - CX) / half) ** 1.9);
+  const eyeAt = (wide: boolean) => ({ half: 29, up: wide ? 14 : 12, down: wide ? 11.5 : 10 });
+  const inEye = (x: number, y: number, wide = false) => {
+    const e = eyeAt(wide);
+    const f = lids(x, e.half);
+    return y + 0.5 > CY - e.up * f && y + 0.5 < CY + e.down * f;
+  };
+  const inRim = (x: number, y: number, wide: boolean) => {
+    const f = lids(x, 34);
+    return y + 0.5 > CY - (wide ? 18.5 : 17) * f && y + 0.5 < CY + (wide ? 15.5 : 14) * f;
+  };
+  const eye = (w: World, gaze: number, wide = false) => {
+    const c = worlds[w];
+    const [ring, iris, pupil] = wide ? [9.4, 7.6, 3.6] : [11.6, 9.8, 5.4];
+    const [ex, ey] = [CX + gaze, CY - 1];
+    return paint(CX - 35, 0, 70, 36, (x, y) => {
+      if (!inRim(x, y, wide)) return '';
+      if (!inEye(x, y, wide)) return INK;
+      const r = Math.hypot(x + 0.5 - ex, y + 0.5 - ey);
+      if (x >= ex - 6 && x < ex - 3 && y >= ey - 6 && y < ey - 3) return c.white;
+      if (r < pupil) return INK;
+      if (r < iris) return y + 0.5 - ey > -1 + ((x + 0.5 - ex) ** 2) / 40 ? c.low : c.top;
+      if (r < ring) return INK;
+      const f = lids(x, 29);
+      return y + 0.5 < CY - (wide ? 14 : 12) * f + 3 * f + 0.5 ? c.shade : c.white;
+    });
+  };
+  /** The lid, down by `q` (1 is shut, with its lashes out). */
+  const lid = (w: World, q: number) => paint(CX - 30, 2, 60, 36, (x, y) => {
+    const f = lids(x, 29);
+    const [top, bottom] = [CY - 12 * f, CY + 10 * f];
+    const edge = top + (bottom - top) * q;
+    if (q === 1 && y > CY + 12 * f && y < CY + 18 * f && Math.abs(x + 0.5 - CX) < 25 && Math.floor(x + 0.5 - CX + 100) % 8 < 2) return INK;
+    if (!inEye(x, y)) return '';
+    if (y + 0.5 > edge) return '';
+    if (y + 0.5 > edge - (q === 1 ? 3 : 2)) return INK;
+    if (q === 1 && Math.abs(y + 0.5 - (top + (bottom - top) * 0.45)) < 0.6) return worlds[w].crease;
+    return worlds[w].lid;
+  });
+
+  show('eye-wide', sp([0, WHOLE], [HIT, 100]), eye('a', 0, true));
+  show('eye-a', sp([WHOLE, B], [A, HIT]), eye('a', 0));
+  show('eye-b', sp([B, 54]), eye('b', -4));
+  show('eye-b-right', sp([54, 67]), eye('b', 4));
+  show('eye-b-mid', sp([67, A]), eye('b', 0));
+
+  /* The stairs: ink, from the pupil to the bottom edge, their treads coming down towards us in four steps. */
+  const [TOP, FOOT] = [CY + 1, 48];
+  const wide = (y: number) => 2.5 + ((y - TOP) / (FOOT - TOP)) * 18;
+  const stairs = (w: World, phase: number) => paint(CX - 22, TOP, 44, FOOT - TOP, (x, y) => {
+    const off = Math.abs(x + 0.5 - CX);
+    if (off > wide(y)) return '';
+    for (let k = -1; k < 6; k++) {
+      const from = TOP + 28 * (Math.max(0, k + phase) / 5) ** 1.7;
+      const to = TOP + 28 * (Math.max(0, k + phase + 0.55) / 5) ** 1.7;
+      if (y >= Math.round(from) && y < Math.max(Math.round(to), Math.round(from) + (k + phase > 0 ? 1 : 0))) {
+        if (off > wide(y) - 1) return INK;
+        return off > wide(y) - 2.4 || y === Math.round(to) - 1 && to - from > 3 ? worlds[w].riser : worlds[w].tread;
+      }
+    }
+    return INK;
+  });
+  const flight = (w: World) => [0, 0.25, 0.5, 0.75].map((p) => stairs(w, p));
+  show('stairs-a', inA, ...flight('a'));
+  show('stairs-b', inB, ...flight('b'));
+
+  // The lid: down, the world turns over behind it, and up again. Twice.
+  for (const [n, from, before, after] of [[1, 32, 'a', 'b'], [2, 69, 'b', 'a']] as const) {
+    show(`lid${n}-a`, sp([from, from + 1.5]), lid(before, 0.35));
+    show(`lid${n}-b`, sp([from + 1.5, from + 3]), lid(before, 0.7));
+    show(`lid${n}-c`, sp([from + 3, from + 6]), lid(before, 1));
+    show(`lid${n}-d`, sp([from + 6, from + 9]), lid(after, 1));
+    show(`lid${n}-e`, sp([from + 9, from + 10.5]), lid(after, 0.7));
+    show(`lid${n}-f`, sp([from + 10.5, from + 12]), lid(after, 0.35));
+  }
+
+  /* The runner. Cream round it and ink round that, so it stands off the stairs in either world. */
+  const outline = (rows: readonly string[], ch: string) => {
+    const at = (x: number, y: number) => rows[y]?.[x] ?? '.';
+    return Array.from({ length: rows.length + 2 }, (_, y) => Array.from({ length: rows[0].length + 2 }, (_, x) => {
+      const here = at(x - 1, y - 1);
+      if (here !== '.') return here;
+      return [[0, 0], [2, 0], [0, 2], [2, 2], [1, 0], [0, 1], [2, 1], [1, 2]].some(([dx, dy]) => at(x - 2 + dx, y - 2 + dy) !== '.') ? ch : '.';
+    }).join(''));
+  };
+  /** Leant over by `deg`, redrawn on the grid. */
+  const tilt = (rows: readonly string[], deg: number) => {
+    const [c, s] = [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
+    const [w, h] = [rows[0].length, rows.length];
+    const [W2, H2] = [Math.ceil(w * c + h * Math.abs(s)), Math.ceil(h * c + w * Math.abs(s))];
+    return Array.from({ length: H2 }, (_, y) => Array.from({ length: W2 }, (_, x) => {
+      const [dx, dy] = [x + 0.5 - W2 / 2, y + 0.5 - H2 / 2];
+      return rows[Math.floor(dy * c - dx * s + h / 2)]?.[Math.floor(dx * c + dy * s + w / 2)] ?? '.';
+    }).join(''));
+  };
+  const GOLD = '#ffc629';
+  const runnerInks = (w: World, edge: string) => ({ L: worlds[w].left, R: worlds[w].right, w: '#ffffff', i: '#255cff', d: INK, e: edge, k: INK });
+  /** Rows standing with their feet on `foot`, centred on cx. */
+  const stand = (rows: readonly string[], w: World, cx: number, foot: number, edge = '#fff5de') => {
+    const r = outline(outline(rows, 'e'), 'k');
+    return sprite(r, runnerInks(w, edge), Math.round(cx - r[0].length / 2), foot - r.length + 2);
+  };
+  const FEET = 46;
+  const run = (w: World, cx: number, up = 0, edge?: string) => PS_LEGS.map((l) => stand([...PS_BODY, ...l], w, cx, FEET - up, edge));
+  /** Its two halves, `gap` either side of where it was, each leaning away on its one leg. */
+  const halves = (gap: number, deg: number, edge?: string) => PS_LEGS.map((l, i) => {
+    const rows = [...PS_BODY, ...l];
+    return [
+      ...stand(tilt(rows.map((r) => r.slice(0, 8)), -deg), 'a', CX - gap, FEET - (i ? 0 : 1), edge),
+      ...stand(tilt(rows.map((r) => r.slice(8)), deg), 'a', CX + gap, FEET - (i ? 1 : 0), edge),
+    ];
+  });
+
+  /* Posts, striped cream and ink, bigger as they come. */
+  const post = (cx: number, foot: number, w: number, h: number) => paint(Math.round(cx - w / 2) - 1, foot - h - 1, w + 2, h + 2, (x, y) => {
+    const [dx, dy] = [x - Math.round(cx - w / 2), y - (foot - h)];
+    if (dx < 0 || dy < 0 || dx >= w || dy >= h) return INK;
+    return Math.floor((dx + dy) / Math.max(2, Math.round(w / 2.4))) % 2 ? INK : dx > w - 2 && w > 4 ? '#ffb485' : '#fff5de';
+  });
+  // On the other side one comes down the left, and the runner steps right of it.
+  show('post-1', sp([47, 50]), post(230, 25, 2, 6));
+  show('post-2', sp([50, 53]), post(228, 31, 4, 11));
+  show('post-3', sp([53, 56]), post(225, 38, 6, 17));
+  // Back in the first world the next one comes straight at it, from behind.
+  show('bump-1', sp([81, 83]), post(CX, 24, 3, 7));
+  show('bump-2', sp([83, 85.5]), post(CX, 31, 6, 17));
+  show('bump-3', sp([85.5, HIT]), post(CX, 42, 9, 29));
+
+  // Whole, in the first world, then on the other side, then in the first again.
+  show('run-a', sp([27, B], [A, HIT]), ...run('a', CX));
+  show('run-b', sp([B, 53], [66, A]), ...run('b', CX));
+  show('dodge-1', sp([53, 55], [64, 66]), ...run('b', CX + 7));
+  show('dodge-2', sp([55, 64]), ...run('b', CX + 13));
+  // These pass in front of it.
+  show('post-4', sp([56, 59]), post(219, 45, 9, 25));
+  show('post-5', sp([59, 62]), post(212, 56, 12, 34));
+
+  // Split: hit, and drifting apart.
+  show('split-1', sp([HIT, 90]), ...halves(7, 4));
+  show('split-2', sp([90, 93]), ...halves(11, 8));
+  show('split-3', sp([0, 8], [93, 100]), ...halves(14, 10));
+  show('split-4', sp([8, 17]), ...halves(16, 12));
+  const star = (cx: number, cy: number, r: number, fill: string): Ink => ({
+    fill, d: blocks([[cx - r, cy, r * 2 + 1, 1], [cx, cy - r, 1, r * 2 + 1], [cx - 1, cy - 1, 3, 3], ...(r > 3 ? [[cx - 2, cy - 1, 5, 3], [cx - 1, cy - 2, 3, 5]] as const : [])]),
+  });
+  show('hit', sp([HIT, 90]), [star(CX, 32, 10, '#ffc629')]);
+
+  // The two gold halves come down the stairs, one to each side.
+  const gold = (cx: number, cy: number, r: number, side: -1 | 1) => paint(cx - r - 2, cy - r - 2, r * 2 + 4, r * 2 + 4, (x, y) => {
+    const [dx, dy] = [(x + 0.5 - cx) * side, y + 0.5 - cy];
+    const d = Math.hypot(dx, dy);
+    if (dx > 0 && d < r) return d < r * 0.45 ? INK : dy < -r * 0.35 ? '#ffe98a' : GOLD;
+    return dx > -1 && d < r + 1 ? INK : '';
+  });
+  for (const [i, from, gap, y, r] of [[1, 5, 1, 21, 2], [2, 8, 3, 25, 3], [3, 11, 6, 30, 4], [4, 14, 10, 36, 6]] as const) {
+    show(`gold-${i}`, sp([from, from + 3]), [...gold(CX - gap, y, r, -1), ...gold(CX + gap, y, r, 1)]);
+  }
+  // Caught: they light up gold, come together, and hop.
+  show('caught-1', sp([17, 19]), ...halves(15, 10, GOLD));
+  show('caught-2', sp([19, 21]), ...halves(10, 5, GOLD));
+  show('caught-3', sp([21, WHOLE]), ...halves(6, 0, GOLD));
+  show('whole-1', sp([WHOLE, 25]), ...run('a', CX, 5, GOLD));
+  show('whole-2', sp([25, 27]), ...run('a', CX, 2, GOLD));
+  const round = (r: number, ry: number, n: number, from: number) => Array.from({ length: n }, (_, i) => {
+    const a = ((i + from) / n) * Math.PI * 2;
+    return [Math.round(CX + Math.cos(a) * r), Math.round(31 + Math.sin(a) * ry)] as const;
+  });
+  show('sparks-1', sp([WHOLE, 25]), [{ fill: '#fff5de', d: round(14, 11, 8, 0.5).map(([x, y]) => sparkle(x, y)).join('') }]);
+  show('sparks-2', sp([25, 28]), [{ fill: GOLD, d: dots(round(19, 14, 12, 0)) }]);
+
+  // The sky: rings round the eye, each with a row of dither, changing places from the eye outwards.
+  const R = [40, 48, 55, 63, 84, 112, 400];
+  const inFrame = (y: number) => y >= 0 && y < H;
+  const rings = R.map((r, i) => ({
+    r,
+    d: r > 300 ? blocks([[0, 0, W, H]]) : disc(CX, 44, r, inFrame),
+    dither: r > 300 ? '' : disc(CX, 44, r + 2, inFrame),
+    a: worlds.a.rings[i],
+    b: worlds.b.rings[i],
+    spans: sp([B - 2 + i * 0.6, A - 2 + i * 0.6]),
+  })).reverse();
+
+  return {
+    parts, rings, inA, inB,
+    css:
+      parts.map((p) => clKeys(`ln-ps-${p.id}`, p.spans)).join('') +
+      rings.map((r) => clKeys(`ln-ps-ring${r.r}`, r.spans)).join('') +
+      clKeys('ln-ps-in-a', inA) + clKeys('ln-ps-in-b', inB) +
+      [2, 4].flatMap((n) => Array.from({ length: n }, (_, i) => clKeys(`ln-ps-${n}-${i}`, sp([(i / n) * 100, ((i + 1) / n) * 100])))).join(''),
+  };
+}
+
+let psScene: ReturnType<typeof psychoSplitScene> | undefined;
+
+function PsychoSplit() {
+  const s = (psScene ??= psychoSplitScene());
+  const hills = (far: string, near: string, ink: string) => (
+    <>
+      <path fill={far} d={ridge(36, [[16, 35], [38, 33], [62, 35], [88, 32], [112, 34], [138, 33], [162, 35], [184, 33], [204, 35], [256, 34], [270, 33]], W)} />
+      <path fill={near} d={ridge(41, [[22, 40], [48, 41], [76, 39], [104, 40], [132, 39], [160, 41], [188, 40], [208, 42], [254, 41], [268, 40]], W) + [30, 120, 170, 194, 270].map((x) => sprite(PINE, { k: '#000' }, x, 31)[0].d).join('')} />
+      <path fill={ink} d={ridge(45, [[40, 44], [90, 45], [140, 44], [190, 45], [260, 44]], W)} />
+    </>
+  );
+  return (
+    <Scene style={css({ '--loop': `${PS_LOOP_MS}ms` })}>
+      <style>{PS_TICKET + s.css}</style>
+      <defs>
+        {s.rings.flatMap((r) => [r.a, r.b].map((c, i) => (
+          <pattern key={`${r.r}${i}`} id={`ln-ps-d${r.r}${i}`} width="2" height="2" patternUnits="userSpaceOnUse">
+            <path fill={c} d="M0 0h1v1h-1zM1 1h1v1h-1z" />
+          </pattern>
+        )))}
+      </defs>
+      {s.rings.map((r) => (
+        <g key={r.r}>
+          <path fill={`url(#ln-ps-d${r.r}0)`} d={r.dither} /><path fill={r.a} d={r.d} />
+          <g className="ln-cl ln-play" style={clStyle(`ln-ps-ring${r.r}`, r.spans)}><path fill={`url(#ln-ps-d${r.r}1)`} d={r.dither} /><path fill={r.b} d={r.d} /></g>
+        </g>
+      ))}
+      <Stars seed={131} glow="#fff5de" warm="#ffdfa9" />
+      <g className="ln-cl ln-play" style={clStyle('ln-ps-in-a', s.inA)}>{hills('#5122a8', '#29124f', '#140e29')}</g>
+      {/* The other side's hills hang from the top. */}
+      <g className="ln-cl ln-play" style={clStyle('ln-ps-in-b', s.inB)}><g transform={`matrix(1 0 0 -1 0 ${H})`}>{hills('#ff685b', '#29124f', '#140e29')}</g></g>
+      {s.parts.map((p) => (
+        <g key={p.id} className="ln-cl ln-play" style={clStyle(`ln-ps-${p.id}`, p.spans)}>
+          {p.frames.length === 1 ? <Inks inks={p.frames[0]} /> : p.frames.map((f, i) => (
+            <g key={i} className="ln-cl ln-play" style={css({ '--kf': `ln-ps-${p.frames.length}-${i}`, '--loop': `${PS_STEP_MS}ms`, opacity: i ? 0 : 1 })}><Inks inks={f} /></g>
+          ))}
+        </g>
+      ))}
+    </Scene>
+  );
+}
+
 /* ------------------------------------------------------------- the rest */
 
 /** Any app without a postcard of its own yet: the header's valley. */
@@ -708,6 +1027,7 @@ const SCENES: Record<string, () => ReactNode> = {
   rhymepage: RhymePage,
   'watch-match': WatchMatch,
   cufflink: Cufflink,
+  ...(SHOW_PSYCHO_SPLIT ? { 'psycho-split': PsychoSplit } : {}),
 };
 
 /** The postcard across the top of an app's ticket. */

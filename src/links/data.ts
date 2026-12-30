@@ -2,8 +2,8 @@ import { CARTRIDGES } from '../data/cartridges';
 import { COUCH, COUCH_TITLES } from '../data/couch-os';
 import { GAMES, gameById } from '../data/games';
 import {
-  BITBOUNCE, CUFFLINK, EMAIL, GAME_HUBS, GITHUB, KILOPIXEL, MORSE, ORBIT_ITEMS, RHYMEPAGE, SIDE_PROJECTS,
-  type AppStores,
+  BITBOUNCE, CUFFLINK, EMAIL, GAME_HUBS, GITHUB, KILOPIXEL, MORSE, ORBIT_ITEMS, PSYCHO_SPLIT, RHYMEPAGE,
+  SIDE_PROJECTS, type AppStores,
 } from '../data/site';
 
 /* Everything the links page lists, built from the same data as the main site, so a new app,
@@ -31,8 +31,8 @@ export interface AppLink extends Base {
   icon: string;
   status: string;
   stores?: AppStores;
-  /** Its playable demo on the main site. */
-  demo: string;
+  /** Its playable demo on the main site, if it has a section there. */
+  demo?: string;
 }
 export interface GameLink extends Base {
   kind: 'game';
@@ -80,6 +80,17 @@ const APPS: AppLink[] = ORBIT_ITEMS.filter((i) => i.ring === 'apps').map((i) => 
   tags: `app ${i.status} ${i.stores ? 'app store iphone ios download' : 'web'} ${i.stores?.android ? 'android google play' : ''}`,
   accent: i.accent,
 }));
+
+// Psycho Split has no section on the main site yet, so its card is written here and goes to its own site.
+if (PSYCHO_SPLIT) {
+  APPS.splice(APPS.findIndex((a) => a.id === 'cufflink') + 1, 0, {
+    kind: 'app', shelf: 'apps', id: 'psycho-split', name: 'Psycho Split', status: 'iPhone',
+    line: 'Run the stairs. Blink to the other side. Try to stay in one piece.',
+    icon: PSYCHO_SPLIT.icon, stores: PSYCHO_SPLIT.stores, href: PSYCHO_SPLIT.site,
+    tags: 'app game iphone ios app store download endless runner stairs eye psychedelic',
+    accent: '#ff685b',
+  });
+}
 
 const COUCH_ENTRY: RowLink = {
   kind: 'row', shelf: 'games', id: 'couch-os', name: COUCH.name,

@@ -6,6 +6,7 @@ import watchMatchIcon from '../assets/watch-match/icon.svg';
 import watchMatchFace from '../assets/watch-match/loops/sp-copper-track.webp';
 import cufflinkIcon from '../assets/cufflink/icon.svg';
 import cufflinkScreen from '../assets/cufflink/screen.svg';
+import psychoSplitIcon from '../assets/psycho-split/icon.svg';
 import kilopixelScreen from '../assets/kilopixel/app-classic.webp';
 import bitbounceScreen from '../assets/bitbounce/phone-edit.webp';
 import voxchainMark from '../assets/fun/side/voxchain-mark.svg';
@@ -88,6 +89,23 @@ export const CUFFLINK = {
     ios: { state: 'live', url: 'https://apps.apple.com/us/app/cufflink-watch-to-clipboard/id6850020846' },
   }),
 };
+
+/** Psycho Split is not released: false keeps it off the site and out of what ships. It has a card on
+ *  /links only (no section, dock icon or chip on the main site yet).
+ *  To release it: put the App Store link and its real site below, then set this to true. */
+export const SHOW_PSYCHO_SPLIT = false;
+
+/** Psycho Split: an endless runner on impossible stairs, for iPhone. (Nothing at all while it is hidden, so
+ *  its name, icon and address stay out of the bundle.) */
+export const PSYCHO_SPLIT = SHOW_PSYCHO_SPLIT ? {
+  // Placeholder: the site's address is not final.
+  site: 'https://psychosplit.arrangedgodly.com/',
+  icon: psychoSplitIcon,
+  stores: stores({
+    // Once Apple approves it: { state: 'live', url: 'https://apps.apple.com/us/app/<name>/id<Apple ID>' }
+    ios: { state: 'soon' },
+  }),
+} : null;
 
 export const BITBOUNCE = {
   site: 'https://bitbounce.app/',
