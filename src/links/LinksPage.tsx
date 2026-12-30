@@ -393,8 +393,8 @@ function AppCard({ e, lit, hover }: { e: AppLink; lit: boolean; hover: Record<st
       </a>
       <div className="ln-app-acts">
         {s && order.map((p) => s[p] && <Store key={p} platform={p} link={s[p]!} app={e.name} />)}
-        <a className="ln-act" href={e.demo}>
-          Try the demo <Glyph name="arrow" />
+        <a className="ln-act" href={e.demo ?? e.href}>
+          {e.demo ? 'Try the demo' : 'See how it works'} <Glyph name="arrow" />
         </a>
       </div>
     </article>
