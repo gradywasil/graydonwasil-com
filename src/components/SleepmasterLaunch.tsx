@@ -64,7 +64,8 @@ const pct = (n: number) => `${Math.round(n * 100)}%`;
 export function SleepmasterLaunch({ still }: { still: boolean }) {
   const titleRef = useReveal<HTMLHeadingElement>();
   const [sectionRef, near] = useInView<HTMLElement>('900px 0px');
-  const [playRef, visible] = useInView<HTMLDivElement>('-10% 0px');
+  // (Both are the whole section: he gets up while the scene is on screen, or only the chart under it.)
+  const [playRef, visible] = useInView<HTMLElement>('-15% 0px');
   const game = useGame(near);
   const [auto, setAuto] = useState(!still);
   const [at, setAt] = useState(0);
@@ -130,7 +131,7 @@ export function SleepmasterLaunch({ still }: { still: boolean }) {
   const out = doing === 'fight' || doing === 'dusk';
 
   return (
-    <section className="world world-sm" id="sleepmaster" aria-labelledby="sm-title" data-soon="" data-doing={doing} ref={sectionRef}>
+    <section className="world world-sm" id="sleepmaster" aria-labelledby="sm-title" data-soon="" data-doing={doing} ref={(el) => { sectionRef.current = el; playRef.current = el; }}>
       <div className="sm-edge" aria-hidden="true">
         {EDGE.map((c, i) => <i key={i} data-lane={Math.max(1, c)} style={{ '--i': i } as CSSProperties} />)}
       </div>
@@ -161,7 +162,7 @@ export function SleepmasterLaunch({ still }: { still: boolean }) {
           siteWords="Meet all of them"
         />
 
-        <div className="sm-panel" ref={playRef}>
+        <div className="sm-panel">
           <h3 className="sm-plate">Draw your night</h3>
           <div className="sm-lanes">
             <ul aria-hidden="true"><li>Awake</li><li>REM</li><li>Core</li><li>Deep</li></ul>
