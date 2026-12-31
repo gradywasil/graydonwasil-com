@@ -70,8 +70,8 @@ export const WATCH_MATCH = {
   /** What it needs, said wherever its store button is, since there is no Google Play button beside it. */
   needs: 'iPhone + Apple Watch',
   stores: stores({
-    // Once Apple approves it: { state: 'live', url: 'https://apps.apple.com/us/app/watch-match/id<Apple ID>' }
-    ios: { state: 'soon' },
+    // Out since 2026-12-31, as "Watch Match: Outfit Colors".
+    ios: { state: 'live', url: 'https://apps.apple.com/us/app/watch-match-outfit-colors/id6847950371' },
   }),
 };
 

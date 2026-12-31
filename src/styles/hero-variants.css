@@ -112,7 +112,7 @@
 .hs-page-dot[aria-current]::before { background: #fff; scale: 1.15; }
 .hs-grid .hs-tile { width: 22cqw; }
 .hs-dock {
-  margin: 0 4.5cqw; padding: 3.6cqw 0 3cqw; border-radius: 9cqw;
+  margin: 0 4.5cqw; padding: 3.6cqw 1.6cqw 3cqw; border-radius: 9cqw;
   background: rgb(255 255 255 / 0.1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
 }
 .hs-icon {
@@ -139,6 +139,9 @@
   max-width: 100%; padding: 0 0.6cqw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font: 600 clamp(10px, 3.5cqw, 12px)/1.1 var(--body);
 }
+/* Four across leaves less room for a name than the pages' three: "Watch Match" runs a little into the gap. */
+.hs-dock .hs-icon { grid-template-columns: 100%; }
+.hs-dock .hs-name { max-width: none; margin: 0 -2cqw; padding: 0; letter-spacing: -0.035em; }
 .hs-icon:hover .hs-tile, .hs-icon:focus-visible .hs-tile {
   scale: 1.12;
   box-shadow: 0 1.4cqw 2.6cqw rgb(0 0 0 / 0.38), inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 0 5cqw color-mix(in srgb, var(--accent) 75%, transparent);

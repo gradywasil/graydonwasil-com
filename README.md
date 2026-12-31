@@ -15,7 +15,7 @@ This repository powers [graydonwasil.com](https://graydonwasil.com): one scrolli
 | **Kilopixel** (`#kilopixel`) | App #2, for iPhone and Android, in its own world. A viewfinder runs Kilopixel's real engine on two sample photos: all 49 built-in looks in a filterable rail, a die to roll one, an auto-tour for passive visitors, and a lens that shows the original photo. Below: the real app in its six themes, a GIF it exported, and the feature list. On phones those three tiles swipe sideways. |
 | **Morse** (`#morse`) | App #3, for iPhone and Android. Type a message and two phones run the real Morse interface (its own markup and stylesheet) at the app's Standard speed, 8 WPM: the sender's Broadcast screen scrolls its paper tape while the flashlight in its top-right corner fires, and the receiver, turned toward it, shows its camera seeing the light, punches its own tape, and decodes the message letter by letter. Optional sound. App Store and Google Play buttons, the testers group, and the web app. |
 | **Wristfob** (`#wristfob`) | Coming soon. A locked door, a keypad, and the code on your watch. |
-| **Watch Match** (`#watch-match`) | Coming soon. Scan an outfit, get the Apple Watch colours that match it. |
+| **Watch Match** (`#watch-match`) | Scan an outfit, get the Apple Watch colours that match it. |
 | **SortSwiper** (`#sortswiper`) | Coming soon. A messy camera roll to drag into folders. |
 | **Sleepmaster** (`#sleepmaster`) | Coming soon. The real game: pick or draw a night's sleep and watch the hero fight on it. |
 | **Psycho Split** (`#psycho-split`) | Coming soon. Run the stairs, blink between two worlds. |
@@ -39,7 +39,7 @@ A small Gurpy follows you into the corner once the hero scrolls away and comment
 
 ## Store status
 
-Cufflink, Kilopixel and Morse are on the App Store; Kilopixel and Morse are in Google Play closed testing. Every store button comes from one place: the `stores` field of each app in `src/data/site.ts`. Changing an app's state there changes its section, its phone sheet and its /links card. Each platform has a state:
+Cufflink, Kilopixel, Morse and Watch Match are on the App Store; Kilopixel and Morse are in Google Play closed testing. Every store button comes from one place: the `stores` field of each app in `src/data/site.ts`. Changing an app's state there changes its section, its phone sheet and its /links card. Each platform has a state:
 
 | State | Button |
 |---|---|

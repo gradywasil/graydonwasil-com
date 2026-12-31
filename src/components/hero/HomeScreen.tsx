@@ -42,8 +42,8 @@ import { BARS } from './lyrics';
 
 const APPS = ORBIT_ITEMS.filter((i) => i.ring === 'apps');
 const GAMES = ORBIT_ITEMS.filter((i) => i.ring === 'games');
-/** The dock holds four, as a phone's does: the ones that can be had now. */
-const DOCK = APPS.filter((i) => !isComing(i) && i.stores);
+/** The dock holds four, as a phone's does: the first four that are out on the App Store. */
+const DOCK = APPS.filter((i) => i.stores?.ios.state === 'live').slice(0, 4);
 const SHELVED = APPS.filter((i) => !DOCK.includes(i));
 const HUB = GAME_HUBS[0];
 

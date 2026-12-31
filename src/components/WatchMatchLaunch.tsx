@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { COUNTS, FACE_LOOPS, FIT_SHORT, FITS, LIVING_COUNT, wornFit } from '../data/watch-match';
+import { COUNTS, FACE_LOOPS, FIT_SHORT, FITS, wornFit } from '../data/watch-match';
 import { appNumber, WATCH_MATCH } from '../data/site';
 import { useInView } from '../lib/useInView';
 import { useReveal } from '../lib/useReveal';
@@ -258,15 +258,15 @@ export function WatchMatchLaunch({ still }: { still: boolean }) {
           <ul className="wm-stats">
             <li><b>{COUNTS.faces}</b> live faces</li>
             <li><b>{COUNTS.faceColors}</b> watch colors</li>
-            <li><b>$4.99</b> once</li>
+            <li><b>Free</b> to start</li>
           </ul>
           <div className="wm-get">
             <StoreButtons stores={WATCH_MATCH.stores} app="Watch Match" site={WATCH_MATCH.site} className="wm-stores" />
             <p className="wm-needs"><AppleLogo className="wm-needs-logo" />{WATCH_MATCH.needs} only</p>
           </div>
           <p className="wm-note">
-            Free: unlimited matches, the Dress and Dot Matrix faces, and every showpiece.
-            <span className="only-wide"> Pro unlocks all {COUNTS.faces} faces and the Studio, once, with no subscription.</span>{' '}
+            Free: every color match, ten faces, and every showpiece.
+            <span className="only-wide"> Pro is $4.99, once: all {COUNTS.faces} faces and the full Studio, with no subscription.</span>{' '}
             <a href={WATCH_MATCH.site} target="_blank" rel="noopener noreferrer">See every face</a>.
           </p>
         </div>
@@ -375,7 +375,7 @@ export function WatchMatchLaunch({ still }: { still: boolean }) {
         <div className="wm-collection-head">
           <h3><span>{COUNTS.faces} faces,</span> <em>all live.</em></h3>
           <p>
-            Tap one to wear it.<span className="only-wide"> The showpieces are free; the {LIVING_COUNT} living faces, which move with the seconds, come with Pro.</span>
+            Tap one to wear it.<span className="only-wide"> The showpieces and {COUNTS.freeFaces} of the faces are free; the other {COUNTS.faces - COUNTS.freeFaces} come with Pro.</span>
           </p>
         </div>
         <ul className="wm-rail" aria-label="Watch Match faces">
