@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import flowerSrc from '../../assets/kilopixel/flower.webp';
 import { gameById } from '../../data/games';
-import { SHOW_WATCH_MATCH, type OrbitItem } from '../../data/site';
+import type { OrbitItem } from '../../data/site';
 import { letters, schedule } from '../../lib/morse';
 import { tapeGroups } from '../../lib/morse-tape';
 import { SenderScreen, type SenderView } from '../MorsePhones';
@@ -14,6 +14,7 @@ import { GARMENT_Y } from '../watch-match/shared';
 import { PHRASES, type Stage } from '../../data/cufflink';
 import { History } from '../cufflink/History';
 import { useRelay } from '../cufflink/useRelay';
+import { PsychoSplitLive, SleepmasterLive, SortSwiperLive, WristfobLive, type Show } from './ComingApps';
 
 /* What runs inside the hero's phone when an item is opened. Each one is the
  * real thing where it can be: Morse is the app's own interface sending a
@@ -21,8 +22,9 @@ import { useRelay } from '../cufflink/useRelay';
  * Watch Match is the app's color engine reading outfits, Cufflink is the
  * app's History screen taking down what is said into the watch, BitBounce is
  * the app's screen keeping its beat, RhymePage rehearses its bars, and a game
- * is its own art. What they do is passed outward (`onGlow`, `onBeat`,
- * `onPalette`, `onFit`, `onRelay`) so the phone and the sky can join in. */
+ * is its own art. The apps that are still coming are in ComingApps.tsx. What they do is
+ * passed outward (`onGlow`, `onBeat`, `onPalette`, `onFit`, `onRelay`, `onShow`) so the
+ * phone and the sky can join in. */
 
 /** Where Cufflink's relay is: what the phone's island, the watch beside it and the sky show. */
 export interface RelayState { stage: Stage; secs: number; heard: string }
@@ -40,6 +42,8 @@ export interface LiveProps {
   onFit?: (fit: Fit) => void;
   /** Cufflink's relay: listening, writing it down, or landed. */
   onRelay?: (r: RelayState) => void;
+  /** What one of the coming apps is doing. */
+  onShow?: (s: Show) => void;
 }
 
 /* ------------------------------------------------------------------ Morse */
@@ -346,8 +350,12 @@ export function LiveApp(props: LiveProps) {
   if (ring === 'games') return <GameLive {...props} />;
   if (id === 'morse') return <MorseLive {...props} />;
   if (id === 'kilopixel') return <KilopixelLive {...props} />;
-  if (SHOW_WATCH_MATCH && id === 'watch-match') return <WatchMatchLive {...props} />;
+  if (id === 'watch-match') return <WatchMatchLive {...props} />;
   if (id === 'cufflink') return <CufflinkLive {...props} />;
+  if (id === 'wristfob') return <WristfobLive {...props} />;
+  if (id === 'sortswiper') return <SortSwiperLive {...props} />;
+  if (id === 'sleepmaster') return <SleepmasterLive {...props} />;
+  if (id === 'psycho-split') return <PsychoSplitLive {...props} />;
   if (id === 'bitbounce') return <BitBounceLive {...props} />;
   return <RhymeLive {...props} />;
 }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, 
 import { CARTRIDGES, cartridgeById, type Cartridge } from '../data/cartridges';
 import { COUCH } from '../data/couch-os';
 import { gameById } from '../data/games';
-import { ORBIT_ITEMS, SHOW_WATCH_MATCH, type OrbitItem } from '../data/site';
+import { ORBIT_ITEMS, type OrbitItem } from '../data/site';
 import { wornFit } from '../data/watch-match';
 import { GurpyFace } from './GurpyFace';
 
@@ -21,7 +21,8 @@ import { GurpyFace } from './GurpyFace';
  * steps, Watch Match wears the outfit on its watch as a ribbon its laser reads, Cufflink is
  * black like the island and its little waveform goes red, blue, then mint, BitBounce is a
  * keycap with its four lanes stepping, RhymePage rehearses its name a word
- * at a time, COUCH·OS changes channel, a game brings its two colours and its sprite, and a
+ * at a time, Wristfob presses its four keys in turn, SortSwiper's folders hop, Sleepmaster dozes
+ * off, Psycho Split comes apart across the middle and snaps back, COUCH·OS changes channel, a game brings its two colours and its sprite, and a
  * cartridge plugs in.
  *
  * Every project in `ORBIT_ITEMS` gets a chip from its icon, name and accent, so a new one needs
@@ -46,8 +47,12 @@ function WatchRibbon() {
 /** What a project adds to its own chip: its name set differently, or something after it. */
 const OWN: Record<string, { name?: ReactNode; extra?: ReactNode }> = {
   morse: { extra: <i className="top-lamp" aria-hidden="true" /> },
-  ...(SHOW_WATCH_MATCH ? { 'watch-match': { name: <>Watch <em>Match</em></>, extra: <WatchRibbon /> } } : {}),
+  'watch-match': { name: <>Watch <em>Match</em></>, extra: <WatchRibbon /> },
   cufflink: { extra: <span className="top-cl" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></span> },
+  wristfob: { extra: <span className="top-wf" aria-hidden="true"><i /><i /><i /><i /></span> },
+  sortswiper: { extra: <span className="top-ss" aria-hidden="true"><i /><i /><i /><i /><i /></span> },
+  sleepmaster: { extra: <span className="top-sm" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span> },
+  'psycho-split': { name: <span className="top-ps"><b>Psycho Split</b><b aria-hidden="true">Psycho Split</b></span> },
   bitbounce: { extra: <span className="top-steps" aria-hidden="true"><i /><i /><i /><i /></span> },
   rhymepage: { name: <><b>Rhyme</b><b>Page</b></> },
 };
@@ -330,7 +335,7 @@ export function TopBar({ still, here, staged, gameId, cartId }: {
       </div>
 
       <div id="top-apps" className="top-panel" data-for="apps" data-open={folder === 'apps' ? '' : undefined} inert={folder !== 'apps'} role="region" aria-label="Apps">
-        <a className="top-panel-head" href="#morse" onClick={() => go('#morse')}>Apps<span aria-hidden="true">↓</span></a>
+        <a className="top-panel-head" href={`#${APPS[0].section}`} onClick={() => go(`#${APPS[0].section}`)}>Apps<span aria-hidden="true">↓</span></a>
         <ul className="top-grid">
           {APPS.map((a, i) => (
             <Tile key={a.id} href={`#${a.section}`} icon={a.icon} name={a.name} current={a === app} accent={a.accent} index={i} onGo={go} />

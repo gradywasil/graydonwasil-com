@@ -1,0 +1,101 @@
+/* --------------------------------------- the coming apps, in the hero's phone
+ * Each opens on its own colours and runs behind the sheet, which starts about 130cqw down, so the
+ * part that matters stays above that. */
+
+.hs-loose i, .hs-loose canvas, .hs-loose svg { display: block; width: 100%; height: auto; }
+
+/* Wristfob: a place's keys, and its codes; the watch beside the handset shows the same one. */
+.hs-wf { --u: 1.42cqw; background: radial-gradient(90% 40% at 50% 20%, #24375a, transparent 70%), #111c31; color: #fff3de; font-family: 'Rubik', ui-rounded, system-ui, sans-serif; }
+.hs-wf, .hs-wf-key {
+  --wf-ground: #111c31; --wf-ink: #fff3de; --wf-dim: #adb8cb; --wf-coral: #ff745e;
+  --wf-key: linear-gradient(#fff8eb, #ecdfc8); --wf-key-side: #a8977a; --wf-key-ink: #1b2a45;
+  --wf-lit: linear-gradient(#ff8c73, #ec5546); --wf-lit-side: #9c2c25; --wf-lit-ink: #fff8eb;
+  --wf-press: 0.4s cubic-bezier(0.2, 2.6, 0.4, 1); --wf-sans: 'Rubik', ui-rounded, system-ui, sans-serif;
+}
+.hs-wf-place { position: absolute; left: 7cqw; top: 16cqw; display: flex; align-items: center; gap: 2.4cqw; margin: 0; font: 900 clamp(18px, 8.4cqw, 27px)/1 var(--wf-sans); letter-spacing: -0.02em; }
+.hs-wf-place svg { width: 7.4cqw; height: 7.4cqw; color: var(--wf-coral); }
+.hs-wf-tiles { position: absolute; left: 3cqw; right: 3cqw; top: 29cqw; height: 98cqw; border-radius: 8cqw; overflow: hidden; }
+.hs-wf .wf-keys { inset: 1.500cqw 3.500cqw 5cqw; }
+.hs-wf .wf-page { background: #1a2742; }
+.hs-wf .wf-digits { font-size: min(calc(17 * var(--u)), calc(82 * var(--u) / var(--n))); }
+.hs-wf-pair { width: min(150px, calc(var(--wmax) * 1.7)); transform: translateZ(58px) rotate(8deg); }
+.hs-wf-key { display: grid !important; place-items: center; aspect-ratio: 1; border-radius: 24%; background: var(--wf-key); color: var(--wf-key-ink); box-shadow: 0 7px 0 var(--wf-key-side), 0 18px 22px -8px rgb(0 0 0 / 0.7); }
+.hs-wf-key[data-lit] { background: var(--wf-lit); color: var(--wf-lit-ink); box-shadow: 0 7px 0 var(--wf-lit-side), 0 18px 22px -8px rgb(0 0 0 / 0.7); }
+.hs-wf-key svg { width: 54%; }
+.hs-loose[data-of='wristfob']:empty { display: none; }
+
+/* SortSwiper: one photo at a time, down into the folders. Loose ones lie about the handset. */
+.hs-ss { background: radial-gradient(90% 50% at 50% 30%, #7d4bff, transparent 72%), #6632ef; color: #fffaff; }
+.hs-ss-count { position: absolute; left: 0; right: 0; top: 15cqw; margin: 0; text-align: center; font: 600 clamp(11px, 4.2cqw, 14px)/1 var(--ss-sans); }
+.hs-ss-count b { font: 900 clamp(15px, 6.4cqw, 21px)/1 var(--ss-loud); color: var(--ss-glow); }
+.hs-ss-card { position: absolute; left: 17cqw; top: 25cqw; width: 66cqw; height: 68cqw; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }
+.hs-ss-card img { max-width: 100%; max-height: 100%; width: auto; height: 100%; object-fit: contain; border-radius: 6cqw; box-shadow: 0 0 0 1.500cqw #fff, 0 5cqw 9cqw -2cqw rgb(27 10 70 / 0.6); }
+.hs-ss-card[data-under] { scale: 0.86; opacity: 0.55; }
+button.hs-ss-card { z-index: 2; }
+.hs-ss-dock { position: absolute; left: 4cqw; right: 4cqw; top: 104cqw; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2cqw; }
+.hs-ss .ss-folder { aspect-ratio: 0.98; cursor: default; }
+.hs-ss .ss-front b { display: none; }
+.hs-ss .ss-front svg { width: 38cqh; height: 38cqh; }
+.hs-ss .ss-count { min-width: 5cqw; height: 5cqw; right: -3px; top: -6px; padding: 0 1cqw; min-width: 17px; height: 17px; border-radius: 9px; font-size: 10px; line-height: 17px; }
+.hs-loose[data-of='sortswiper'] img { border-radius: 12px; box-shadow: 0 0 0 4px #fff, 0 18px 26px -10px #000; }
+
+/* Sleepmaster: the game itself, and the night it is running on. */
+.hs-sm { background: #1a1330 url('../assets/sleepmaster/backdrop.png') center / 256px; }
+.hs-sm-scene { position: absolute; inset: 12cqw 0 auto; height: 97cqw; box-shadow: 0 1.500cqw 0 #1a1126, 0 3cqw 0 #925c34, 0 4.500cqw 0 #1a1126; }
+.hs-sm-night { position: absolute; left: 5cqw; right: 5cqw; top: 115cqw; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4cqw; }
+.hs-sm-night p { display: flex; align-items: center; gap: 2cqw; margin: 0; }
+.hs-sm-night b { font: 700 48px/0.8 var(--sm-type); color: var(--sm-text); }
+.hs-sm-night span { display: grid; gap: 2px; font: 700 16px/1 var(--sm-type); color: var(--sm-gold); }
+.hs-sm-night small { font: 400 16px/1 var(--sm-type); color: var(--sm-dim); }
+.hs-sm-night .sm-chart { height: 13cqw; min-width: 0; touch-action: auto; cursor: default; }
+.hs-sm-wake { position: absolute; inset: 0; border: 0; padding: 0; background: none; cursor: pointer; }
+.hs-loose[data-of='sleepmaster'] canvas { image-rendering: pixelated; filter: drop-shadow(0 12px 10px rgb(0 0 0 / 0.5)); }
+
+/* Psycho Split: the stairs, both sides of them. */
+.hs-ps { background: #ff9d78 url('../assets/psycho-split/stairs.webp') 0 50% / auto 107%; }
+.hs-screen:has([data-app='psycho-split'])::before {
+  content: ''; position: absolute; z-index: 4; inset: 0 0 auto; height: 20cqw; pointer-events: none; background: linear-gradient(rgb(20 14 40 / 0.72), transparent);
+}
+.hs-ps canvas { display: block; width: 100%; height: 100%; }
+/* (The runner is well down the picture, so it is all moved up to clear the sheet.) */
+.hs-app[data-app='psycho-split'] .hs-ps { inset: -40cqw 0 0; }
+.hs-ps-blink { position: absolute; inset: 0; border: 0; padding: 0; background: none; cursor: pointer; }
+.hs-ps-hint { position: absolute; left: 0; right: 0; top: 55cqw; margin: 0; pointer-events: none; text-align: center; font: 800 clamp(12px, 4.6cqw, 16px)/1 var(--ps-sans); color: var(--ps-cream); -webkit-text-stroke: 4px var(--ps-ink); paint-order: stroke fill; }
+.hs-loose[data-of='psycho-split'] { filter: drop-shadow(0 12px 12px rgb(0 0 0 / 0.5)); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hs-app[data-app='wristfob'] .hs-splash { background: #111c31; }
+  .hs-app[data-app='wristfob'] .hs-splash b { font: 900 clamp(18px, 8cqw, 27px)/1 'Rubik', sans-serif; color: #fff3de; text-shadow: 0 0.04em 0 #6f6a62, 0 0.08em 0 #6f6a62; }
+  .hs-app[data-app='wristfob'] .hs-splash-load { height: 5cqw; border-radius: 1.500cqw; }
+  .hs-app[data-app='wristfob'] .hs-splash-load i { background: #ff745e; animation-timing-function: steps(4, end); }
+  .hs-app[data-app='sortswiper'] .hs-splash { background: #6632ef; }
+  .hs-app[data-app='sortswiper'] .hs-splash b { font: 900 clamp(17px, 7.6cqw, 25px)/1 var(--ss-loud); }
+  .hs-app[data-app='sortswiper'] .hs-splash img { animation: hs-splash-bounce 0.78s cubic-bezier(0.3, 0, 0.6, 1) both; }
+  .hs-app[data-app='sortswiper'] .hs-splash-load i { background: linear-gradient(90deg, #aba1ff 0 20%, #ff8cc4 20% 40%, #4ddec9 40% 60%, #ffb443 60% 80%, #ff7a83 80%); }
+  .hs-app[data-app='sleepmaster'] .hs-splash { background: #1a1126; animation: hs-splash-px 0.4s 0.9s steps(7, end) forwards; }
+  .hs-app[data-app='sleepmaster'] .hs-splash b { font: 700 32px/1 var(--sm-type); letter-spacing: 0; }
+  .hs-app[data-app='sleepmaster'] .hs-splash-load { height: 4cqw; border-radius: 0; }
+  .hs-app[data-app='sleepmaster'] .hs-splash-load i { background: #a27bff; animation-timing-function: steps(8, end); }
+  /* Psycho Split opens its eyes. */
+  .hs-app[data-app='psycho-split'] .hs-splash { background: #160f38; animation: hs-splash-eye 0.42s 0.9s cubic-bezier(0.5, 0, 0.3, 1) forwards; }
+  .hs-app[data-app='psycho-split'] .hs-splash b { font: 400 clamp(20px, 9cqw, 30px)/1 var(--ps-loud); color: #ffe3f0; }
+  .hs-app[data-app='psycho-split'] .hs-splash-load i { background: linear-gradient(90deg, #ff685b 50%, #41edd0 50%); }
+  .hs-wf-pair { animation: hs-climb 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+  .hs-wf-pair .wf-watch { animation: hs-cl-bob 4.4s ease-in-out infinite; }
+  button.hs-ss-card { animation: hs-ss-in 0.32s cubic-bezier(0.2, 1.3, 0.4, 1); }
+  .hs-loose .ps-iris { animation: ps-look 7s calc(var(--i, 0) * -0.7s) ease-in-out infinite; }
+  .hs-loose .ps-eye-open { animation: ps-wink 5.4s calc(var(--i) * 0.3s) infinite; }
+}
+@keyframes hs-ss-in { from { scale: 0.86; opacity: 0.55; } }
+@keyframes hs-splash-eye {
+  from { -webkit-mask: radial-gradient(0% 0% at 50% 40%, transparent 98%, #000); mask: radial-gradient(0% 0% at 50% 40%, transparent 98%, #000); clip-path: inset(0); opacity: 1; }
+  to { opacity: 0; scale: 1 2.4; visibility: hidden; }
+}
+
+@media (max-width: 640px) {
+  .hs-wf-pair { width: 62px; transform: translateZ(18px) rotate(8deg); }
+  .hs-sm-night b { font-size: 32px; }
+  .hs-loose[data-of='sortswiper'] img { border-radius: 8px; box-shadow: 0 0 0 2px #fff, 0 12px 16px -8px #000; }
+  .hs-wf-key, .hs-wf-key[data-lit] { box-shadow: 0 4px 0 var(--wf-key-side); }
+}
+@container (max-width: 270px) { .hs-sm-night small { display: none; } }

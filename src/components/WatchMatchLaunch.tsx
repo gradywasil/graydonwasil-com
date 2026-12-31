@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { COUNTS, FACE_LOOPS, FIT_SHORT, FITS, LIVING_COUNT, wornFit } from '../data/watch-match';
 import { appNumber, WATCH_MATCH } from '../data/site';
+import { useInView } from '../lib/useInView';
 import { useReveal } from '../lib/useReveal';
 import { FitLab, type Fit } from '../vendor/watch-match/fitlab';
 import { AppleLogo, StoreButtons } from './StoreButtons';
@@ -29,19 +30,6 @@ const SHOT_W = 480;
 const SHOT_H = 640;
 
 interface Scan { fit: Fit; n: number; photo?: string }
-
-function useInView<T extends Element>(margin: string) {
-  const ref = useRef<T>(null);
-  const [inView, setInView] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver((es) => setInView(es[es.length - 1].isIntersecting), { rootMargin: margin });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [margin]);
-  return [ref, inView] as const;
-}
 
 /** Draws a picture into a 3:4 frame the way a phone camera crops it (cover), mirrored for a selfie camera. */
 function frame(source: CanvasImageSource, sw: number, sh: number, mirror: boolean) {
@@ -273,7 +261,7 @@ export function WatchMatchLaunch({ still }: { still: boolean }) {
             <li><b>$4.99</b> once</li>
           </ul>
           <div className="wm-get">
-            <StoreButtons stores={WATCH_MATCH.stores} app="Watch Match" className="wm-stores" />
+            <StoreButtons stores={WATCH_MATCH.stores} app="Watch Match" site={WATCH_MATCH.site} className="wm-stores" />
             <p className="wm-needs"><AppleLogo className="wm-needs-logo" />{WATCH_MATCH.needs} only</p>
           </div>
           <p className="wm-note">
