@@ -151,7 +151,6 @@ export function ticker(): string[] {
     if (s.ios.state === 'live') out.push(`${a.name} · on the App Store`);
     else if (s.ios.state === 'beta') out.push(`${a.name} · TestFlight beta`);
     if (s.android?.state === 'live') out.push(`${a.name} · on Google Play`);
-    else if (s.android?.state === 'beta') out.push(`${a.name} · Android beta`);
   }
   out.push(`${GAMES.length} browser games`, `${CARTRIDGES.length} Game Boy Color carts`);
   return out;

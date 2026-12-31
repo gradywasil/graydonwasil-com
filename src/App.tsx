@@ -139,10 +139,10 @@ function App() {
         <Hero still={still} variant={hero} onPickGame={setGameId} onWatch={watch} onStage={setStaged} />
         {/* The apps in their running order (APP_ITEMS in src/data/site.ts). */}
         <CufflinkLaunch still={still} />
+        <WatchMatchLaunch still={still} />
         <KilopixelLaunch still={still} />
         <MorseLaunch />
         <WristfobLaunch still={still} />
-        <WatchMatchLaunch still={still} />
         <SortSwiperLaunch still={still} />
         <SleepmasterLaunch still={still} />
         <PsychoSplitLaunch still={still} />

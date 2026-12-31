@@ -189,7 +189,7 @@ export interface OrbitItem {
 }
 
 /** The apps in their running order, for the whole site: the sections down the page, the hero's phone, the top bar's
- *  folder, "App #3", and the cards on /links. The three to try first, then what is coming, then the rest. */
+ *  folder, "App #3", and the cards on /links. What is out on the App Store, then what is coming, then the rest. */
 const APP_ITEMS: OrbitItem[] = [
   {
     id: 'cufflink', ring: 'apps', name: 'Cufflink', icon: cufflinkIcon, status: 'iPhone & Apple Watch',
@@ -198,6 +198,14 @@ const APP_ITEMS: OrbitItem[] = [
     // The app's mint: what glows when the text is ready to copy.
     accent: '#3cf2a8',
     screen: { kind: 'phone', src: cufflinkScreen, w: 540, h: 1169 },
+  },
+  {
+    id: 'watch-match', ring: 'apps', name: 'Watch Match', icon: watchMatchIcon, status: 'iPhone & Apple Watch',
+    line: 'Scan your outfit. Get the Apple Watch colors that match it, by name, on a live face.',
+    stores: WATCH_MATCH.stores, site: WATCH_MATCH.site, section: 'watch-match',
+    // The laser that reads the outfit: the oranges are Kilopixel's and BitBounce's.
+    accent: '#b3e5ff',
+    screen: { kind: 'phone', src: watchMatchFace, w: 410, h: 502 },
   },
   {
     id: 'kilopixel', ring: 'apps', name: 'Kilopixel', icon: kilopixelIcon, status: 'iPhone & Android',
@@ -217,14 +225,6 @@ const APP_ITEMS: OrbitItem[] = [
     line: 'Tap a button, see the code, watch it hide again.',
     stores: WRISTFOB.stores, site: WRISTFOB.site, section: 'wristfob',
     accent: '#ff745e', screen: { kind: 'live' },
-  },
-  {
-    id: 'watch-match', ring: 'apps', name: 'Watch Match', icon: watchMatchIcon, status: 'iPhone & Apple Watch',
-    line: 'Scan your outfit. Get the Apple Watch colors that match it, by name, on a live face.',
-    stores: WATCH_MATCH.stores, site: WATCH_MATCH.site, section: 'watch-match',
-    // The laser that reads the outfit: the oranges are Kilopixel's and BitBounce's.
-    accent: '#b3e5ff',
-    screen: { kind: 'phone', src: watchMatchFace, w: 410, h: 502 },
   },
   {
     id: 'sortswiper', ring: 'apps', name: 'SortSwiper', icon: sortswiperIcon, status: 'iPhone & iPad',
