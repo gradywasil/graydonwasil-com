@@ -102,7 +102,6 @@ export const SHOW_SORTSWIPER = true;
  *  iPhone and iPad only, so there is no Android listing. (Nothing at all while it is hidden, so its
  *  name, icon and address stay out of the bundle.) */
 export const SORTSWIPER = SHOW_SORTSWIPER ? {
-  // Placeholder: the site's name and address are not final.
   site: 'https://sortswiper.arrangedgodly.com/',
   icon: sortswiperIcon,
   stores: stores({
