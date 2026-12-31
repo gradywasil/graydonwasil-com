@@ -8,6 +8,8 @@ import type { Game, Now } from '../../vendor/sleepmaster/dozer';
 export type Doing = 'sleep' | 'stir' | 'fight' | 'dusk';
 const STIR_S = 2.05;
 const DUSK_S = 0.55;
+/** How far into a fight that is. A boss is announced in big letters until then, right where the headline is. */
+const BLOWS_S = 1.75;
 
 /** The picture closing to a hole and opening again, in the game's own pixels. 1 is open. */
 function iris(ctx: CanvasRenderingContext2D, w: number, h: number, open: number) {
@@ -74,8 +76,8 @@ export function Dozer({ game, day, awake, still, least = 2, onDoing, onNow, clas
       const { day: next, awake: up } = wants.current;
       at += dt;
       clock += dt;
-      // A new day starts just before its first good fight.
-      if (next && next !== today) { today = next; t = game.moment(today, 0, 900) - 1; if (doing === 'fight') at = 0; }
+      // A new day opens on the first blows of a good fight.
+      if (next && next !== today) { today = next; t = game.moment(today, 0, 900) + BLOWS_S; if (doing === 'fight') at = 0; }
       if (still) { const now: Doing = up && today ? 'fight' : 'sleep'; if (now !== doing) change(now); }
       else if (up && today && doing === 'sleep' && at > 0.7) change('stir');
       else if (!up && doing === 'fight') change('dusk');

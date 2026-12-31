@@ -29,8 +29,19 @@
 /* ------------------------------------------------------- the living view */
 .sm-view { position: relative; overflow: hidden; background: #0f0b22 url('../assets/sleepmaster/room.png') center bottom / cover; image-rendering: pixelated; }
 .sm-view > canvas { position: absolute; left: 50%; bottom: 0; translate: -50% 0; max-width: none; image-rendering: pixelated; }
-.world > .sm-sky { height: clamp(440px, 52vw, 840px); max-width: none; margin: 0 calc(var(--gutter) * -1); border-bottom: 6px solid var(--sm-ink); box-shadow: 0 6px 0 #925c34, 0 12px 0 var(--sm-ink); }
-.sm-title { position: absolute; left: 16px; right: 16px; top: 44px; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 32px; font: 700 96px/1 var(--sm-type); text-align: center; }
+/* The picture is drawn at a whole number of screen pixels to each of the game's (Dozer.tsx: one more for
+ * every 400px of width), and a big monster's name tag stands 154 of them above the foot. `--k` is that
+ * number, so there is always clear sky over the tag for the headline. */
+.world > .sm-sky { --k: 2; --sm-big: 64px; height: calc(154px * var(--k) + var(--sm-big) + 40px); max-width: none; margin: 0 calc(var(--gutter) * -1); border-bottom: 6px solid var(--sm-ink); box-shadow: 0 6px 0 #925c34, 0 12px 0 var(--sm-ink); }
+@media (min-width: 801px) { .world > .sm-sky { --k: 3; } }
+@media (min-width: 1201px) { .world > .sm-sky { --k: 4; --sm-big: 80px; } }
+@media (min-width: 1601px) { .world > .sm-sky { --k: 5; --sm-big: 96px; } }
+@media (min-width: 2001px) { .world > .sm-sky { --k: 6; } }
+@media (min-width: 2401px) { .world > .sm-sky { --k: 7; } }
+@media (min-width: 2801px) { .world > .sm-sky { --k: 8; } }
+@media (min-width: 3201px) { .world > .sm-sky { --k: 9; } }
+@media (min-width: 3601px) { .world > .sm-sky { --k: 10; } }
+.sm-title { position: absolute; left: 16px; right: 16px; top: 36px; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 32px; font: 700 var(--sm-big, 64px)/1 var(--sm-type); text-align: center; }
 .sm-title span { white-space: pre; color: #9d8cc4; text-shadow: 4px 0 var(--sm-ink), -4px 0 var(--sm-ink), 0 4px var(--sm-ink), 0 -4px var(--sm-ink), 0 12px var(--sm-ink); transition: color 0.3s steps(3); }
 .sm-title span[data-lit] { color: var(--sm-text); }
 .sm-title span:last-child[data-lit] { color: #ffd76a; }
@@ -94,16 +105,15 @@
 @keyframes sm-in { from { transform: translateY(8px); } }
 
 @media (max-width: 960px) {
-  .sm-title { font-size: 80px; }
   .sm-grid { grid-template-columns: minmax(0, 1fr); }
   .sm-panel { width: 100%; max-width: 680px; margin: 12px auto 0; }
 }
 @media (max-width: 640px) {
-  .world > .sm-sky { height: 366px; margin: 0 -16px; }
+  .world > .sm-sky { height: 398px; margin: 0 -16px; }
   .sm-edge { height: 24px; }
   .sm-edge i { height: 6px; }
   .sm-edge i[data-lane='2'] { margin-top: 6px; } .sm-edge i[data-lane='3'] { margin-top: 12px; } .sm-edge i[data-lane='4'] { margin-top: 18px; }
-  .sm-title { top: 32px; font-size: 64px; }
+  .sm-title { top: 26px; }
   /* One line at a time: the half that is true right now. */
   .sm-title span:not([data-lit]) { display: none; }
   .sm-title span { text-shadow: 3px 0 var(--sm-ink), -3px 0 var(--sm-ink), 0 3px var(--sm-ink), 0 -3px var(--sm-ink), 0 8px var(--sm-ink); }
@@ -143,3 +153,5 @@
 }
 @keyframes top-sm-z { 0% { opacity: 1; translate: 0 2px; } 17% { translate: 0; } 34% { translate: 0 -2px; } 60%, 100% { opacity: 0; } }
 @media (max-width: 380px) { .top-sm { display: none; } }
+/* The narrowest phones have room for where he is, not for how the boss is doing as well. */
+@media (max-width: 360px) { .sm-hud .sm-hp { display: none; } }
