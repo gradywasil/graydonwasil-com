@@ -114,6 +114,17 @@ if (PSYCHO_SPLIT) {
   });
 }
 
+// Sleepmaster has no section on the main site yet, so its card is written here and goes to its own site.
+if (SLEEPMASTER) {
+  APPS.splice(APPS.findIndex((a) => a.id === 'cufflink') + 1, 0, {
+    kind: 'app', shelf: 'apps', id: 'sleepmaster', name: 'Sleepmaster', status: 'iPhone & Apple Watch',
+    line: 'Your sleep powers a tiny hero. Rest up, then watch him fight.',
+    icon: SLEEPMASTER.icon, stores: SLEEPMASTER.stores, href: SLEEPMASTER.site,
+    tags: 'app game iphone apple watch ios app store download sleep tracker rpg hero pixel',
+    accent: '#8fb2ff',
+  });
+}
+
 const COUCH_ENTRY: RowLink = {
   kind: 'row', shelf: 'games', id: 'couch-os', name: COUCH.name,
   line: 'Play on your TV with phones as controllers.',

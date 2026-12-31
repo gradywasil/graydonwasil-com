@@ -9,6 +9,7 @@ import cufflinkScreen from '../assets/cufflink/screen.svg';
 import sortswiperIcon from '../assets/sortswiper/icon.svg';
 import wristfobIcon from '../assets/wristfob/icon.svg';
 import psychoSplitIcon from '../assets/psycho-split/icon.svg';
+import sleepmasterIcon from '../assets/sleepmaster/icon.png';
 import kilopixelScreen from '../assets/kilopixel/app-classic.webp';
 import bitbounceScreen from '../assets/bitbounce/phone-edit.webp';
 import voxchainMark from '../assets/fun/side/voxchain-mark.svg';
@@ -138,6 +139,23 @@ export const PSYCHO_SPLIT = SHOW_PSYCHO_SPLIT ? {
   // Placeholder: the site's address is not final.
   site: 'https://psychosplit.arrangedgodly.com/',
   icon: psychoSplitIcon,
+  stores: stores({
+    // Once Apple approves it: { state: 'live', url: 'https://apps.apple.com/us/app/<name>/id<Apple ID>' }
+    ios: { state: 'soon' },
+  }),
+} : null;
+
+/** Sleepmaster is not released: false keeps it off the site and out of what ships. It has a card on /links
+ *  only (no section, dock icon or chip on the main site yet).
+ *  To release it: put the App Store link and its real site below, then set this to true. */
+export const SHOW_SLEEPMASTER = false;
+
+/** Sleepmaster: a sleep game for iPhone and Apple Watch, whose hero fights on the sleep you get. (Nothing at
+ *  all while it is hidden, so its name, icon and address stay out of the bundle.) */
+export const SLEEPMASTER = SHOW_SLEEPMASTER ? {
+  // Placeholder: the site's address is not final.
+  site: 'https://sleepmaster.arrangedgodly.com/',
+  icon: sleepmasterIcon,
   stores: stores({
     // Once Apple approves it: { state: 'live', url: 'https://apps.apple.com/us/app/<name>/id<Apple ID>' }
     ios: { state: 'soon' },
