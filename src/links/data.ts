@@ -2,8 +2,8 @@ import { CARTRIDGES } from '../data/cartridges';
 import { COUCH, COUCH_TITLES } from '../data/couch-os';
 import { GAMES, gameById } from '../data/games';
 import {
-  BITBOUNCE, CUFFLINK, EMAIL, GAME_HUBS, GITHUB, KILOPIXEL, MORSE, ORBIT_ITEMS, RHYMEPAGE, SIDE_PROJECTS,
-  WRISTFOB, type AppStores,
+  BITBOUNCE, CUFFLINK, EMAIL, GAME_HUBS, GITHUB, KILOPIXEL, MORSE, ORBIT_ITEMS, PSYCHO_SPLIT, RHYMEPAGE,
+  SIDE_PROJECTS, type AppStores,
 } from '../data/site';
 
 /* Everything the links page lists, built from the same data as the main site, so a new app,
@@ -100,6 +100,17 @@ if (WRISTFOB) {
     icon: WRISTFOB.icon, stores: WRISTFOB.stores, href: WRISTFOB.site, demo: WRISTFOB.site,
     tags: 'app iphone apple watch ios app store download door codes pin gate wifi keypad',
     accent: '#ff745e',
+  });
+}
+
+// Psycho Split has no section on the main site yet, so its card is written here and goes to its own site.
+if (PSYCHO_SPLIT) {
+  APPS.splice(APPS.findIndex((a) => a.id === 'cufflink') + 1, 0, {
+    kind: 'app', shelf: 'apps', id: 'psycho-split', name: 'Psycho Split', status: 'iPhone',
+    line: 'Run the stairs. Blink to the other side. Try to stay in one piece.',
+    icon: PSYCHO_SPLIT.icon, stores: PSYCHO_SPLIT.stores, href: PSYCHO_SPLIT.site,
+    tags: 'app game iphone ios app store download endless runner stairs eye psychedelic',
+    accent: '#ff685b',
   });
 }
 
