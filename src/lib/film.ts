@@ -1,6 +1,7 @@
-/* Safari only plays a film from a server that will send pieces of it, and the one this site lives on
- * (Cloudflare's static assets) sends all or nothing. So short films are fetched whole and played from
- * memory, which works everywhere. Each is fetched once and kept for the visit. */
+/* The host this site lives on (Cloudflare's static assets) sends a film whole or not at all, never in
+ * pieces, and Safari has been known to refuse one served like that. So a film a section depends on is
+ * fetched whole and played from memory, which works everywhere. Each is fetched once and kept for the
+ * visit. */
 
 const films = new Map<string, Promise<string>>();
 
