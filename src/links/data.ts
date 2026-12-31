@@ -2,8 +2,8 @@ import { CARTRIDGES } from '../data/cartridges';
 import { COUCH, COUCH_TITLES } from '../data/couch-os';
 import { GAMES, gameById } from '../data/games';
 import {
-  BITBOUNCE, CUFFLINK, EMAIL, GAME_HUBS, GITHUB, KILOPIXEL, MORSE, ORBIT_ITEMS, RHYMEPAGE, SIDE_PROJECTS,
-  type AppStores,
+  BITBOUNCE, CUFFLINK, EMAIL, GAME_HUBS, GITHUB, KILOPIXEL, MORSE, ORBIT_ITEMS, PSYCHO_SPLIT, RHYMEPAGE,
+  SHOW_WATCH_MATCH, SIDE_PROJECTS, SLEEPMASTER, SORTSWIPER, WATCH_MATCH, WRISTFOB, type AppStores,
 } from '../data/site';
 
 /* Everything the links page lists, built from the same data as the main site, so a new app,
@@ -31,8 +31,8 @@ export interface AppLink extends Base {
   icon: string;
   status: string;
   stores?: AppStores;
-  /** Its playable demo on the main site. */
-  demo: string;
+  /** Its playable demo on the main site, if it has a section there. */
+  demo?: string;
 }
 export interface GameLink extends Base {
   kind: 'game';
@@ -67,19 +67,69 @@ export type Entry = AppLink | GameLink | CartLink | RowLink | ContactLink;
 const SITES: Record<string, string> = {
   morse: MORSE.site,
   kilopixel: KILOPIXEL.site,
-  'watch-match': 'https://watch.arrangedgodly.com/',
+  'watch-match': WATCH_MATCH.site,
   cufflink: CUFFLINK.site,
   bitbounce: BITBOUNCE.site,
   rhymepage: RHYMEPAGE.site,
 };
 
-const APPS: AppLink[] = ORBIT_ITEMS.filter((i) => i.ring === 'apps').map((i) => ({
+const ON_MAIN_SITE: AppLink[] = ORBIT_ITEMS.filter((i) => i.ring === 'apps').map((i) => ({
   kind: 'app', shelf: 'apps', id: i.id, name: i.name, line: i.line, icon: i.icon, status: i.status, stores: i.stores,
   href: SITES[i.id] ?? `${HOME}#${i.section}`,
   demo: `${HOME}#${i.section}`,
   tags: `app ${i.status} ${i.stores ? 'app store iphone ios download' : 'web'} ${i.stores?.android ? 'android google play' : ''}`,
   accent: i.accent,
 }));
+
+// Apps with no section on the main site yet: their cards are written here, and go to their own sites.
+const ON_THEIR_OWN: AppLink[] = [
+  ...(SHOW_WATCH_MATCH ? [] : [{
+    kind: 'app', shelf: 'apps', id: 'watch-match', name: 'Watch Match', status: 'iPhone & Apple Watch',
+    line: 'Scan your outfit. Get the Apple Watch colors that match it, by name, on a live face.',
+    icon: WATCH_MATCH.icon, stores: WATCH_MATCH.stores, href: WATCH_MATCH.site,
+    tags: 'app iphone apple watch ios app store download outfit colors face scan match',
+    accent: '#b3e5ff',
+  } satisfies AppLink]),
+  ...(SORTSWIPER ? [{
+    kind: 'app', shelf: 'apps', id: 'sortswiper', name: 'SortSwiper', status: 'iPhone & iPad',
+    line: 'Swipe through the mess. Drag it where it belongs.',
+    icon: SORTSWIPER.icon, stores: SORTSWIPER.stores, href: SORTSWIPER.site,
+    tags: 'app iphone ipad ios app store download photos files folders sort organize swipe drag',
+    accent: '#9162ff',
+  } satisfies AppLink] : []),
+  ...(WRISTFOB ? [{
+    kind: 'app', shelf: 'apps', id: 'wristfob', name: 'Wristfob', status: 'iPhone & Apple Watch',
+    line: 'Tap a button, see the code, watch it hide again.',
+    icon: WRISTFOB.icon, stores: WRISTFOB.stores, href: WRISTFOB.site,
+    tags: 'app iphone apple watch ios app store download door codes pin gate wifi keypad',
+    accent: '#ff745e',
+  } satisfies AppLink] : []),
+  ...(PSYCHO_SPLIT ? [{
+    kind: 'app', shelf: 'apps', id: 'psycho-split', name: 'Psycho Split', status: 'iPhone',
+    line: 'Run the stairs. Blink to the other side. Try to stay in one piece.',
+    icon: PSYCHO_SPLIT.icon, stores: PSYCHO_SPLIT.stores, href: PSYCHO_SPLIT.site,
+    tags: 'app game iphone ios app store download endless runner stairs eye psychedelic',
+    accent: '#ff685b',
+  } satisfies AppLink] : []),
+  ...(SLEEPMASTER ? [{
+    kind: 'app', shelf: 'apps', id: 'sleepmaster', name: 'Sleepmaster', status: 'iPhone & Apple Watch',
+    line: 'Your sleep powers a tiny hero. Rest up, then watch him fight.',
+    icon: SLEEPMASTER.icon, stores: SLEEPMASTER.stores, href: SLEEPMASTER.site,
+    tags: 'app game iphone apple watch ios app store download sleep tracker rpg hero pixel',
+    accent: '#8fb2ff',
+  } satisfies AppLink] : []),
+];
+
+/** The apps' running order on this page: the three to try first, then what's coming (neighbours on
+ *  different stock), then the rest. An app that is not listed goes last. */
+const ORDER = [
+  'cufflink', 'kilopixel', 'morse', 'wristfob', 'watch-match', 'sortswiper', 'sleepmaster', 'psycho-split', 'bitbounce', 'rhymepage',
+];
+const place = (a: AppLink) => (ORDER.includes(a.id) ? ORDER.indexOf(a.id) : ORDER.length);
+const APPS = [...ON_MAIN_SITE, ...ON_THEIR_OWN].sort((a, b) => place(a) - place(b));
+
+/** Not in any store yet, and no demo to play: all its card can do is send you to its site. */
+export const isComing = (a: AppLink) => !a.demo && !!a.stores && !a.stores.ios.url && !a.stores.android?.url;
 
 const COUCH_ENTRY: RowLink = {
   kind: 'row', shelf: 'games', id: 'couch-os', name: COUCH.name,
@@ -148,6 +198,7 @@ export function ticker(): string[] {
   const out: string[] = [];
   for (const a of APPS) {
     const s = a.stores;
+    if (isComing(a)) { out.push(`${a.name} · coming soon`); continue; }
     if (!s) { out.push(`${a.name} · on the web`); continue; }
     if (s.ios.state === 'live') out.push(`${a.name} · on the App Store`);
     else if (s.ios.state === 'beta') out.push(`${a.name} · TestFlight beta`);
@@ -158,8 +209,8 @@ export function ticker(): string[] {
   return out;
 }
 
-/** What circles Gurpy in the header: the apps, then a few game sprites. Tapping one jumps to its card. */
+/** What circles Gurpy in the header: the apps, then a few game sprites, eleven in all so none touch. Tapping one jumps to its card. */
 export const ORBITERS = [
   ...APPS.map((a) => ({ id: a.id, name: a.name, src: a.icon, pixel: false, round: true })),
-  ...GAME_ENTRIES.filter((g) => g.sprite).slice(0, 4).map((g) => ({ id: g.id, name: g.name, src: g.sprite!, pixel: g.pixel, round: false })),
+  ...GAME_ENTRIES.filter((g) => g.sprite).slice(0, Math.max(1, 11 - APPS.length)).map((g) => ({ id: g.id, name: g.name, src: g.sprite!, pixel: g.pixel, round: false })),
 ];
