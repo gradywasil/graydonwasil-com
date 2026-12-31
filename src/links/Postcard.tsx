@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { SHOW_SLEEPMASTER } from '../data/site';
 import { schedule } from '../lib/morse';
 import {
   blocks, corners, disc, dots, glyph, glyphWidth, pct, ridge, seeded, sparkle, sprite, starfield, wedge, type Ink,
@@ -686,6 +687,343 @@ function Cufflink() {
   );
 }
 
+/* ---------------------------------------------------------- Sleepmaster */
+
+// Good night, good fight, in one 10-second loop. Dozer sleeps in a bed on the hill, his hat on the
+// bedpost and his sword in the grass; each Z that floats up becomes a star, and stays lit. At dawn the
+// three stars drop onto him, one, two, three, and he springs out of bed, hat on, covers flying. A slime
+// hops in, he brings the big sword down once, and it bursts into coins and a dream shard. Night comes
+// down, and he's back in bed. The loop starts, and holds still, on the hit.
+//
+// The sky changes a band at a time, up from the hill at dawn and down from the top at dusk.
+//
+// It is worked out when the card is first drawn, not when this file loads, so that while the game is
+// hidden (SHOW_SLEEPMASTER) none of it ships.
+const SLM_LOOP_MS = 10000;
+/** Its ticket's own rules, here and not in links.css for the same reason: periwinkle stock and a button in his
+ *  hat's blue; and on a phone its name, one long word, is set smaller, to leave the scene its room. */
+const SLM_TICKET =
+  ".ln-app[data-world='sleepmaster']{--paper:#dbe4ff;--button:#8fb2ff}" +
+  ".ln-app[data-world='sleepmaster'] .ln-banner{background:#0e1038}" +
+  ".ln-app[data-world='sleepmaster'] .ln-banner::after{background:linear-gradient(100deg,#0e1038f0,#0e1038c8 40%,transparent 60%)}" +
+  "@media (max-width:559px){.ln-app[data-world='sleepmaster'] .ln-app-name{font-size:21px}}" +
+  // Narrower, the words sit above the bed; narrower still, they get a strip of night of their own.
+  "@media (max-width:379px){.ln-app[data-world='sleepmaster'] .ln-app-text{align-self:start;margin-top:11px;gap:4px}.ln-app[data-world='sleepmaster'] .ln-app-name{font-size:20px}}" +
+  "@media (max-width:349px){.ln-app[data-world='sleepmaster'] .ln-banner{min-height:128px}.ln-app[data-world='sleepmaster'] .ln-scene{top:auto;bottom:0;height:96px}.ln-app[data-world='sleepmaster'] .ln-app-text{margin-top:6px;gap:2px}}";
+
+const SLM_INKS: Record<string, string> = {
+  k: '#1a1028', h: '#4a78ea', H: '#2d55b8', l: '#86a6f4', f: '#f6f1e0', F: '#cbc4ac', g: '#f7c548', G: '#c98f2c', b: '#8f5330', B: '#5b3329',
+  p: '#f8cfa6', P: '#d9a481', c: '#f4967f', r: '#dc424e', R: '#93283f', w: '#ffffff', n: '#7d4e2e', N: '#51301f', t: '#5e3a20', s: '#dfe6ee', S: '#a9b8e0',
+};
+/** Dozer, facing right: the hat with its feather, his head, and what's under it. */
+const SLM_HAT = [
+  'kk................',
+  'kfk....kkkkk......',
+  'kffk.kkllhhhkk....',
+  '.kfFkhhhhhhhhhk...',
+  '.kffFgghhhhhhhhk..',
+  '..kkFggHHHHHHHHkk.',
+  '...kHHHHHHHHHHHHHk',
+  '....kkkkkkkkkkkkk.',
+];
+const SLM_HEAD = [
+  '....kbbbbbbbbbk...',
+  '....kbbbbBpppppk..',
+  '....kbbbBppkpkpk..',
+  '....kbbBBppkpkpk..',
+  '....kBBBppcppppk..',
+  '.....kkPPPPPPPk...',
+];
+/** The same head with no hat on: his hair stands up. */
+const SLM_HAIR = ['......k.kk.k......', '.....kbkbbkbkk....', '....kbbbbbbbbbk...'];
+const SLM_BODY = ['.....kkrrffrkk....', '....krrrrffrrrk...', '...kHrrrrrrrrrk...', '..kHHrrrrrrrrrk...', '..kHHkttttggttk...', '.kHHkRrrrrrrrRk...'];
+const SLM_LEGS = {
+  stand: ['.kHkkkNNNkkNNNk...', '..k..knnnkknnnkk..', '....kknnnnknnnnnk.', '....kkkkkkkkkkkkk.'],
+  lunge: ['.kHkNNNkk.kkNNkk..', '..kknnnk....knnnk.', '.kknnnnk....knnnnk', '.kkkkkkk....kkkkkk'],
+  air: ['.kkNNkkNNkk.......', 'knnnkknnnk........', 'knnkkknnk.........', '.kk..kkk..........'],
+};
+const SLM_ASLEEP = ['...k.kk......', '..kbkbbkkk...', '.kbbbbbbbbk..', 'kbbbbbbbppk..', 'kbbbbBbppppk.', 'kbbbBppkkpkk.', 'kbbBBpppppppk', '.kBBBpcppPPk.', '..kkkkkkkkk..'];
+const SLM_Z = [['zzzz', '..z.', '.z..', 'zzzz'], ['zzzzz', '...z.', '..z..', '.z...', 'zzzzz'], ['zzzzzz', 'zzzzzz', '...zz.', '..zz..', '.zz...', 'zzzzzz', 'zzzzzz']];
+
+function sleepmasterScene() {
+  const INK = SLM_INKS.k;
+  /** A patch of pixels, painted in order and turned into paths at the end. */
+  const canvas = () => {
+    const px = new Map<string, string>();
+    const me = {
+      put(rows: readonly string[], x: number, y: number, inks: Record<string, string> = SLM_INKS) {
+        rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.') px.set(`${x + i},${y + j}`, inks[ch]); }));
+        return me;
+      },
+      box(x: number, y: number, w: number, h: number, fill: string) {
+        for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) px.set(`${i},${j}`, fill);
+        return me;
+      },
+      /** Pixel by pixel in a square round (cx, cy): '' leaves a pixel alone. */
+      paint(cx: number, cy: number, r: number, ink: (dx: number, dy: number) => string) {
+        for (let j = Math.floor(cy - r); j <= cy + r; j++) for (let i = Math.floor(cx - r); i <= cx + r; i++) {
+          const c = ink(i + 0.5 - cx, j + 0.5 - cy);
+          if (c) px.set(`${i},${j}`, c);
+        }
+        return me;
+      },
+      /** An outline round everything so far. */
+      edge(fill: string) {
+        for (const k of [...px.keys()]) {
+          const [x, y] = k.split(',').map(Number);
+          for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = `${x + i},${y + j}`; if (!px.has(n)) px.set(n, fill); }
+        }
+        return me;
+      },
+      add(other: Map<string, string>) { other.forEach((c, k) => px.set(k, c)); return me; },
+      /** Mirrored about x. */
+      flip(about: number) {
+        const old = [...px]; px.clear();
+        old.forEach(([k, c]) => { const [x, y] = k.split(','); px.set(`${2 * about - +x},${y}`, c); });
+        return me;
+      },
+      px,
+      inks(): Ink[] {
+        const at = [...px].map(([k, c]) => { const [x, y] = k.split(',').map(Number); return { x, y, c }; }).sort((a, b) => a.y - b.y || a.x - b.x);
+        const out = new Map<string, string>();
+        for (let i = 0; i < at.length;) {
+          let n = 1;
+          while (at[i + n]?.y === at[i].y && at[i + n].x === at[i].x + n && at[i + n].c === at[i].c) n++;
+          out.set(at[i].c, (out.get(at[i].c) ?? '') + `M${at[i].x} ${at[i].y}h${n}v1h${-n}z`);
+          i += n;
+        }
+        return [...out].map(([fill, d]) => ({ fill, d }));
+      },
+    };
+    return me;
+  };
+  type Canvas = ReturnType<typeof canvas>;
+
+  /** His sword, held at (hx, hy) and pointing along `deg` (0 is right, 90 is down). */
+  const sword = (hx: number, hy: number, deg: number, long = 16) => {
+    const [c, s] = [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
+    return canvas().paint(hx, hy, long + 4, (dx, dy) => {
+      const a = dx * c + dy * s;
+      const b = dy * c - dx * s;
+      if (a > -3.4 && a < -1.2 && Math.abs(b) < 1.2) return SLM_INKS.g;
+      if (a >= -1.2 && a < 1.6 && Math.abs(b) < 0.8) return SLM_INKS.t;
+      if (a >= 1.6 && a < 3.6 && Math.abs(b) < 3.6) return b > 1.5 ? SLM_INKS.G : SLM_INKS.g;
+      if (a >= 3.6 && a < long && Math.abs(b) < Math.min(2, (long - a) * 0.8)) return b > 0.6 ? SLM_INKS.S : b > -0.5 ? SLM_INKS.w : SLM_INKS.s;
+      return '';
+    }).edge(INK).px;
+  };
+  const fist = (c: Canvas, x: number, y: number) => c.put(['.kk.', 'knnk', 'kNnk', '.kk.'], x - 2, y - 2);
+  /** An arm: red, inked, from (x0, y0) to (x1, y1). */
+  const arm = (c: Canvas, x0: number, y0: number, x1: number, y1: number) => {
+    const a = canvas();
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+    for (let i = 0; i <= n; i++) a.box(Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n), 3, 3, SLM_INKS.r);
+    return c.add(a.edge(INK).px);
+  };
+
+  type Pose = { legs: keyof typeof SLM_LEGS; hat?: boolean; lean?: number; hand?: readonly [number, number]; deg?: number; sink?: number };
+  /** Hands up in front of him, not across his face. */
+  const shoulder = (y: number) => (y < 9 ? 14 : 8);
+  /** Dozer with his left at x and his feet on `foot`; `hand` is where his fist is, from there. */
+  const dozer = (x: number, foot: number, { legs, hat = true, lean = 0, hand, deg = 0, sink = 0 }: Pose) => {
+    const top = foot - 24 + sink;
+    const c = canvas();
+    // A sword raised behind him goes behind him.
+    if (hand && Math.abs(deg) > 90) c.add(sword(x + hand[0], top + hand[1], deg));
+    c.put(SLM_LEGS[legs], x, foot - 4).put(SLM_BODY, x + (lean ? 1 : 0), top + 14).put(SLM_HEAD, x + lean, top + 8);
+    if (hat) c.put(SLM_HAT, x + lean, top); else c.put(SLM_HAIR, x + lean, top + 6);
+    if (hand) {
+      if (Math.abs(deg) <= 90) c.add(sword(x + hand[0], top + hand[1], deg));
+      arm(c, x + shoulder(hand[1]) + (lean ? 1 : 0), top + 16, x + hand[0] - 2, top + hand[1] - 1);
+      fist(c, x + hand[0], top + hand[1]);
+    }
+    return c;
+  };
+
+  const FOOT = 46;
+  const parts: Array<{ id: string; spans: readonly Span[]; inks: Ink[] }> = [];
+  const show = (id: string, spans: readonly Span[], ...cs: Canvas[]) => parts.push({ id, spans, inks: cs.flatMap((c) => c.inks()) });
+
+  /* The bed. */
+  const [BX, BY] = [203, 36];
+  const WOOD = '#a5673a';
+  const bed = canvas()
+    .box(BX + 1, BY + 5, 27, 3, WOOD).box(BX + 1, BY + 2, 27, 3, '#f3ecd9').box(BX, BY - 4, 3, 14, WOOD).box(BX + 27, BY - 1, 3, 11, WOOD)
+    .box(BX, BY - 4, 1, 14, '#c98a54').box(BX + 27, BY - 1, 1, 11, '#c98a54')
+    .put(['.wwwwwwww', 'wwwwwwwww', 'wwwwwwwSS'], BX + 3, BY).edge(INK);
+  show('bed', sp([0, 100]), bed);
+  const blanket = canvas().box(BX + 12, BY, 15, 7, SLM_INKS.r).box(BX + 14, BY - 1, 10, 1, SLM_INKS.r).box(BX + 12, BY + 5, 15, 2, SLM_INKS.R).box(BX + 11, BY - 1, 3, 8, SLM_INKS.f).box(BX + 17, BY + 1, 1, 4, '#ee6a70').edge(INK);
+  const breath = canvas().box(BX + 12, BY - 1, 15, 8, SLM_INKS.r).box(BX + 14, BY - 2, 10, 1, SLM_INKS.r).box(BX + 12, BY + 5, 15, 2, SLM_INKS.R).box(BX + 11, BY - 2, 3, 9, SLM_INKS.f).box(BX + 17, BY, 1, 5, '#ee6a70').edge(INK);
+  const flung = canvas().put(['....rrrr......', '..rrrrrrrf....', '.rrrRRrrrff...', 'rrrR..Rrrrff..', 'rrR....RrrrffF', 'rR......RrrrfF', '.........RRrF.'], BX + 13, BY - 6).edge(INK);
+  const AWAKE = sp([0, 31], [76, 100]);
+  show('covers-back', sp([0, 31], [82, 100]), canvas().box(BX + 19, BY - 1, 9, 5, SLM_INKS.r).box(BX + 18, BY + 2, 5, 6, SLM_INKS.r).box(BX + 18, BY + 7, 5, 1, SLM_INKS.f).box(BX + 20, BY + 1, 1, 5, SLM_INKS.R).box(BX + 24, BY, 1, 3, SLM_INKS.R).edge(INK));
+  const NIGHT_BED = sp([33, 76]);
+  show('asleep', NIGHT_BED, canvas().put(SLM_ASLEEP, BX + 2, BY - 6));
+  show('cover-in', sp([33, 38], [43, 48], [53, 58], [63, 68], [72, 76]), blanket);
+  show('cover-out', sp([38, 43], [48, 53], [58, 63], [68, 72]), breath);
+  show('hat-off', NIGHT_BED, canvas().put(SLM_HAT, BX + 21, BY - 10));
+  show('sword-off', NIGHT_BED, canvas().add(sword(247, 33, 90, 15)));
+
+  /* The Zs: up from his head, a size bigger each step, and each one a star. */
+  const STARS3 = [[211, 6], [218, 13], [226, 5]] as const;
+  const star = (x: number, y: number, r: number, fill = '#ffedb0') => canvas().box(x - r, y, r * 2 + 1, 1, fill).box(x, y - r, 1, r * 2 + 1, fill).box(x - 1, y - 1, 3, 3, '#ffffff');
+  STARS3.forEach(([x, y], i) => {
+    const from = 35 + i * 8;
+    SLM_Z.forEach((z, k) => {
+      const f = (k + 1) / 3.6;
+      show(`z${i}${k}`, sp([from + k * 3, from + (k + 1) * 3]), canvas().put(z, Math.round(214 + (x - 214) * f + (k % 2 ? 2 : -1)), Math.round(27 + (y - 27) * f - z.length / 2), { z: '#ffffff' }));
+    });
+    const drop = 71 + i * 2;
+    show(`star${i}-new`, sp([from + 9, from + 11]), star(x, y, 4));
+    show(`star${i}`, sp([from + 11, drop]), star(x, y, 2));
+    show(`star${i}-fall`, sp([drop, drop + 1]), star(Math.round((x + 211) / 2), Math.round((y + 33) / 2), 2, '#ffd860'));
+    show(`star${i}-land`, sp([drop + 1, drop + 2]), star(211, 31, 3 + i, '#ffd860'));
+  });
+
+  /* The slime. */
+  const slime = (cx: number, foot: number, rx: number, h: number, all = '') => canvas().paint(cx, foot - h / 2, 16, (dx, dy) => {
+    const y = foot - (dy + foot - h / 2); // up from the ground
+    if (y < 0 || y > h) return '';
+    const half = rx * (y < 2.5 ? 0.9 + y * 0.04 : Math.sqrt(Math.max(0, 1 - ((y - 2.5) / (h - 2.5)) ** 2)));
+    if (Math.abs(dx) > half) return '';
+    if (all) return all;
+    if (y < 2.2) return '#2f9c58';
+    return dx < -rx * 0.3 && dx > -rx * 0.65 && y > h * 0.68 ? '#c9ffd2' : dx > half - 3 ? '#3fb768' : '#62dd84';
+  });
+  const face = (c: Canvas, cx: number, foot: number, h: number, ouch = false) => {
+    const y = foot - Math.round(h * 0.62);
+    if (ouch) return c.edge(INK).put(['k.k..k.k', '.k....k.', 'k.k..k.k'], cx - 1, y);
+    return c.box(cx - 6, y, 3, 3, '#ffffff').box(cx - 1, y, 3, 3, '#ffffff').box(cx - 6, y + 1, 1, 2, INK).box(cx - 1, y + 1, 1, 2, INK).box(cx - 4, y + 5, 3, 1, INK).edge(INK);
+  };
+  const SX = 266;
+  const hop = (cx: number, up: number, rx: number, h: number) => face(slime(cx, FOOT - up, rx, h), cx, FOOT - up, h);
+  // Something is awake in the grass.
+  show('eyes', sp([52, 57], [58, 66]), slime(269, FOOT, 8, 10, '#1c4a52').box(265, 38, 3, 3, '#ffffff').box(270, 38, 3, 3, '#ffffff').box(265, 39, 1, 2, INK).box(270, 39, 1, 2, INK));
+  show('hop1', sp([80, 82]), hop(286, 6, 8, 14));
+  show('hop2', sp([82, 84]), hop(281, 0, 10, 10));
+  show('hop3', sp([84, 86]), hop(276, 7, 8, 14));
+  show('hop4', sp([86, 88]), hop(272, 0, 10, 10));
+  show('hop5', sp([88, 90]), hop(269, 4, 8, 14));
+  show('hop6', sp([90, 92], [94, 96]), hop(SX, 0, 10, 11));
+  show('hop7', sp([92, 94], [96, 100]), hop(SX, 0, 9, 13));
+  show('slime-hit', sp([0, 3]), face(slime(SX, FOOT, 10, 11, '#ffffff'), SX, FOOT, 11, true));
+  show('slime-flat', sp([3, 6]), face(slime(SX, FOOT, 12, 6), SX, FOOT, 6, true));
+
+  const puff = (r: number, n: number, size: number, fill: string) => {
+    const c = canvas();
+    for (let i = 0; i < n; i++) { const a = Math.PI * (1 + (i + 0.5) / n); c.box(Math.round(SX + Math.cos(a) * r - size / 2), Math.round(42 + Math.sin(a) * r * 0.9 - size / 2), size, size, fill); }
+    return c;
+  };
+  show('pop1', sp([6, 8]), puff(11, 5, 4, '#62dd84'));
+  show('pop2', sp([8, 10]), puff(15, 7, 2, '#8bf0a4'));
+  const coin = (x: number, y: number) => canvas().put(['.gg.', 'gwgG', 'gggG', '.GG.'], x, y).edge(INK);
+  const shard = (x: number, y: number) => canvas().put(['..v..', '.wvv.', '.wvV.', 'wvvVV', 'wvvVV', '.vvV.', '.vVV.', '..V..'], x, y, { v: '#a98bff', V: '#6d4bd8', w: '#e9deff' }).edge(INK);
+  show('loot1', sp([6, 8]), coin(258, 32), coin(269, 31), shard(263, 26));
+  show('loot2', sp([8, 11]), coin(254, 28), coin(273, 28), shard(263, 20));
+  show('loot3', sp([11, 13]), coin(254, 36), coin(274, 36), shard(263, 26));
+  show('loot4', sp([13, 27]), coin(255, 42), coin(273, 42), coin(268, 42), shard(261, 36));
+  show('glint1', sp([14, 16], [20, 22]), star(266, 35, 2));
+  show('glint2', sp([17, 19], [23, 25]), star(275, 41, 2));
+
+  /* Dozer awake. */
+  const DX = 233;
+  show('arc1', sp([97, 98.5]), canvas().paint(DX + 12, 30, 22, (dx, dy) => arc(dx, dy, -150, -60)));
+  show('arc2', sp([98.5, 100], [0, 3]), canvas().paint(DX + 12, 31, 22, (dx, dy) => arc(dx, dy, -110, 12)));
+  show('swing', sp([98.5, 100], [0, 6]), dozer(DX, FOOT, { legs: 'lunge', lean: 3, hand: [17, 19], deg: 14, sink: 1 }));
+  show('low', sp([6, 10]), dozer(DX, FOOT, { legs: 'lunge', lean: 2, hand: [16, 19], deg: 14, sink: 1 }));
+  show('cheer', sp([10, 12], [14, 16], [18, 22]), dozer(DX, FOOT, { legs: 'stand', hand: [17, 12], deg: -72 }));
+  show('cheer-up', sp([12, 14], [16, 18]), dozer(DX, FOOT - 3, { legs: 'air', hand: [17, 11], deg: -78 }));
+  show('rest', sp([22, 28], [84, 91]), dozer(DX, FOOT, { legs: 'stand', hand: [15, 18], deg: -66 }));
+  show('to-bed', sp([28, 31]), dozer(DX - 13, FOOT - 11, { legs: 'air', hat: false }).flip(DX - 4));
+  show('in-air', sp([28, 33]), canvas().put(SLM_HAT, BX + 26, BY - 19));
+  show('flop', sp([31, 33]), canvas().put(SLM_ASLEEP, BX + 2, BY - 5), flung);
+  show('up1', sp([76, 79]), dozer(BX + 8, FOOT - 11, { legs: 'air', hand: [16, 12], deg: -60 }));
+  show('up2', sp([79, 82]), dozer(BX + 21, FOOT - 9, { legs: 'air', hand: [17, 11], deg: -80 }));
+  show('flung', sp([76, 79]), canvas().add(flung.px));
+  show('flung2', sp([79, 82]), canvas().put(['..rrrrr....', '.rrrRRrrf..', 'rrR...Rrff.', 'rR.....RrfF'], BX + 3, BY - 12).edge(INK));
+  show('land', sp([82, 84]), dozer(DX, FOOT, { legs: 'lunge', hand: [15, 20], deg: -40, sink: 2 }));
+  show('wind', sp([91, 97]), dozer(DX, FOOT, { legs: 'stand', lean: -1, hand: [19, 6], deg: -164 }));
+  show('over', sp([97, 98.5]), dozer(DX, FOOT, { legs: 'stand', lean: 1, hand: [19, 7], deg: -70 }));
+  show('hit', sp([0, 3]), canvas().paint(SX - 9, 36, 8, (dx, dy) => {
+    const [x, y] = [Math.abs(dx), Math.abs(dy)];
+    const d = Math.min(x + y * 3.2, y + x * 3.2, (Math.abs(x - y) * 3 + x + y) * 0.8);
+    return d < 4 ? '#ffffff' : d < 7.4 ? '#ffd23e' : '';
+  }));
+
+  /** The sword's path: a white blade of air, thick at the front end. */
+  function arc(dx: number, dy: number, from: number, to: number) {
+    const r = Math.hypot(dx, dy);
+    const a = (Math.atan2(dy, dx) * 180) / Math.PI;
+    if (a < from || a > to) return '';
+    const f = (a - from) / (to - from);
+    return r < 20 && r > 20 - 6.5 * f ? (r > 20 - 3.5 * f ? '#ffffff' : '#bfe0ff') : '';
+  }
+
+  /* The sky, a band at a time: night under it all, then violet, then dawn. */
+  const NIGHT = ['#0e1038', '#151849', '#1e215f', '#2b2e7a', '#3f3f96', '#5450b0'];
+  const VIOLET = ['#241f6b', '#3a2c85', '#573a9b', '#7b4bad', '#a45fb6', '#cf7bb4'];
+  const DAWN = ['#4b46a8', '#7a56b8', '#b966b0', '#ee7f8e', '#ffa86b', '#ffd379'];
+  const bands = BANDS.map((y, i) => {
+    const [dusk, night, violet, dawn] = [24 + i * 0.7, 28 + i * 0.7, 66 + (5 - i) * 0.6, 69 + (5 - i) * 0.6];
+    return {
+      y, i, h: (BANDS[i + 1] ?? H) - y,
+      skies: [{ id: 'n', fill: NIGHT[i], spans: sp([0, 100]) }, { id: 'v', fill: VIOLET[i], spans: sp([dusk, night], [violet, dawn]) }, { id: 'd', fill: DAWN[i], spans: sp([0, dusk], [dawn, 100]) }],
+    };
+  }).reverse();
+  const day = sp([0, 27], [70, 100]);
+  const lights = [
+    { id: 'sun', spans: sp([0, 24], [73, 100]), y: 0 }, { id: 'sun-low', spans: sp([24, 27], [70, 73]), y: 8 },
+    { id: 'moon', spans: sp([33, 66]), y: 0 }, { id: 'moon-low', spans: sp([30, 33], [66, 69]), y: 9 },
+  ];
+  const all = [...parts, ...lights, { id: 'day', spans: day }, { id: 'awake', spans: AWAKE }, ...bands.flatMap((b) => b.skies.map((s) => ({ id: `${s.id}${b.i}`, spans: s.spans })))];
+  return { parts, bands, lights, day, css: all.map((p) => clKeys(`ln-sm-${p.id}`, p.spans)).join('') };
+}
+
+let slmScene: ReturnType<typeof sleepmasterScene> | undefined;
+
+function Sleepmaster() {
+  const s = (slmScene ??= sleepmasterScene());
+  const land = (far: string, mid: string, near: string, edge: string, soil: string) => (
+    <>
+      <path fill={far} d={ridge(33, [[18, 31], [40, 29], [60, 31], [84, 33], [110, 30], [136, 28], [156, 30], [178, 32], [204, 33], [232, 32], [256, 30], [270, 31]], W) + blocks([[162, 21, 4, 12], [168, 17, 5, 16], [175, 22, 4, 12], [162, 25, 17, 9], [163, 20, 2, 1], [169, 15, 3, 2], [170, 13, 1, 2], [176, 21, 2, 1]])} />
+      <path fill={mid} d={ridge(38, [[24, 37], [52, 36], [80, 37], [108, 38], [132, 37], [160, 36], [190, 38], [216, 39], [244, 38], [266, 37]], W) + [64, 118, 146, 187, 277].map((x) => sprite(PINE, { k: '#000' }, x, 28)[0].d).join('')} />
+      <path fill={near} d={ridge(45, [[30, 44], [70, 43], [110, 44], [150, 43], [176, 44], [196, 45]], W)} />
+      <path fill={edge} d={blocks([[196, 45, 84, 1], [150, 43, 26, 1], [70, 43, 40, 1]])} />
+      <path fill={soil} d={blocks([[0, 47, W, 1]])} />
+    </>
+  );
+  return (
+    <Scene style={css({ '--loop': `${SLM_LOOP_MS}ms` })}>
+      <style>{SLM_TICKET + s.css}</style>
+      <defs>
+        {s.bands.flatMap((b) => b.skies.map((k) => (
+          <pattern key={k.id + b.i} id={`ln-sm-p${k.id}${b.i}`} width="2" height="1" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill={k.fill} /></pattern>
+        )))}
+      </defs>
+      {/* Bottom band first, so each lays its row of dither on the one below it. */}
+      {s.bands.flatMap((b) => b.skies.map((k) => (
+        <g key={k.id + b.i} className="ln-cl ln-play" style={clStyle(`ln-sm-${k.id}${b.i}`, k.spans)}>
+          <rect y={b.y} width={W} height={b.h} fill={k.fill} />
+          {b.i < 5 && <rect y={b.y + b.h} width={W} height="1" fill={`url(#ln-sm-p${k.id}${b.i})`} />}
+        </g>
+      )))}
+      <Stars seed={167} glow="#ffffff" warm="#ffedb0" />
+      {s.lights.map((l) => (
+        <g key={l.id} className="ln-cl ln-play" style={clStyle(`ln-sm-${l.id}`, l.spans)}>
+          <g transform={`translate(0 ${l.y})`}>
+            {l.id.startsWith('sun')
+              ? <><path fill="#ffc46e" d={disc(240, 33, 19)} /><path fill="#fff0b8" d={disc(240, 33, 15)} /></>
+              : <><path fill="#3a3b84" opacity=".6" d={disc(245, 13, 13)} /><path fill="#f2c860" d={disc(246, 13, 9)} /><path fill="#ffedb0" d={disc(245, 13, 9)} /><path fill="#f2d78c" d={blocks([[240, 9, 3, 3], [247, 13, 4, 4], [242, 17, 2, 2]])} /></>}
+          </g>
+        </g>
+      ))}
+      {land('#24266e', '#1b1d58', '#1f5a52', '#2f7a62', '#123c3c')}
+      <g className="ln-cl ln-play" style={clStyle('ln-sm-day', s.day)}>{land('#a65fae', '#6d4a9c', '#4faf62', '#a5e08a', '#2f7f52')}</g>
+      {s.parts.map((p) => <g key={p.id} className="ln-cl ln-play" style={clStyle(`ln-sm-${p.id}`, p.spans)}><Inks inks={p.inks} /></g>)}
+    </Scene>
+  );
+}
+
 /* ------------------------------------------------------------- the rest */
 
 /** Any app without a postcard of its own yet: the header's valley. */
@@ -708,6 +1046,7 @@ const SCENES: Record<string, () => ReactNode> = {
   rhymepage: RhymePage,
   'watch-match': WatchMatch,
   cufflink: Cufflink,
+  ...(SHOW_SLEEPMASTER ? { sleepmaster: Sleepmaster } : {}),
 };
 
 /** The postcard across the top of an app's ticket. */
