@@ -1,8 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { SHOW_SORTSWIPER } from '../data/site';
-import { SHOW_WRISTFOB } from '../data/site';
-import { SHOW_PSYCHO_SPLIT } from '../data/site';
-import { SHOW_SLEEPMASTER } from '../data/site';
+import { SHOW_PSYCHO_SPLIT, SHOW_SLEEPMASTER, SHOW_SORTSWIPER, SHOW_WRISTFOB } from '../data/site';
 import { schedule } from '../lib/morse';
 import {
   blocks, corners, disc, dots, glyph, glyphWidth, pct, ridge, seeded, sparkle, sprite, starfield, wedge, type Ink,
@@ -698,8 +695,8 @@ function Cufflink() {
 // and go into the mint folder together. The loop starts, and holds still, on the frame that says it
 // all: the hand holding the stack over the open folder.
 //
-// It is worked out when the card is first drawn, not when this file loads, so that while the app is
-// hidden (SHOW_SORTSWIPER) none of it ships.
+// It is worked out when the card is first drawn, not when this file loads, so that with
+// SHOW_SORTSWIPER off none of it ships.
 const SS_LOOP_MS = 9000;
 /** Its ticket's own rules, here and not in links.css for the same reason. Pink stock (BitBounce beside it
  *  has the violet); a smaller name on the narrowest phones, to clear the photos; and more of the camera
@@ -942,8 +939,8 @@ function SortSwiper() {
 // digits turn to dots, the keys come back and the door shuts. The loop starts, and holds still, on the
 // code with the door open.
 //
-// It is worked out when the card is first drawn, not when this file loads, so that while the app is
-// hidden (SHOW_WRISTFOB) none of it ships.
+// It is worked out when the card is first drawn, not when this file loads, so that with
+// SHOW_WRISTFOB off none of it ships.
 const WF_LOOP_MS = 8000;
 /** Its ticket's own rules, here and not in links.css for the same reason: steel stock, a coral button,
  *  and the shade behind the name ending sooner, so it does not fall on the watch. On narrow phones the line
@@ -1091,8 +1088,8 @@ function Wristfob() {
 // Nothing strobes: the two worlds only change places behind the closed lid, a ring at a time, and each
 // stays over three seconds.
 //
-// It is worked out when the card is first drawn, not when this file loads, so that while the game is
-// hidden (SHOW_PSYCHO_SPLIT) none of it ships.
+// It is worked out when the card is first drawn, not when this file loads, so that with
+// SHOW_PSYCHO_SPLIT off none of it ships.
 const PS_LOOP_MS = 9000;
 /** The stairs and the legs keep their own time, a whole number of rounds to the loop. */
 const PS_STEP_MS = 600;
@@ -1407,8 +1404,8 @@ function PsychoSplit() {
 //
 // The sky changes a band at a time, up from the hill at dawn and down from the top at dusk.
 //
-// It is worked out when the card is first drawn, not when this file loads, so that while the game is
-// hidden (SHOW_SLEEPMASTER) none of it ships.
+// It is worked out when the card is first drawn, not when this file loads, so that with
+// SHOW_SLEEPMASTER off none of it ships.
 const SLM_LOOP_MS = 10000;
 /** Its ticket's own rules, here and not in links.css for the same reason: periwinkle stock and a button in his
  *  hat's blue; and on a phone its name, one long word, is set smaller, to leave the scene its room. */

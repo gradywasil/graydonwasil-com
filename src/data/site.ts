@@ -93,10 +93,10 @@ export const CUFFLINK = {
   }),
 };
 
-/** SortSwiper is not released: false keeps it off the site and out of what ships. It has a card on
- *  /links only (no section, dock icon or chip on the main site yet).
- *  To release it: put the App Store link and its real site below, then set this to true. */
-export const SHOW_SORTSWIPER = false;
+/** SortSwiper is not out yet: its card on /links says "Coming soon" and goes to its own site. It has no section,
+ *  dock icon or chip on the main site yet. false takes it off the page and out of what ships.
+ *  To release it: put its App Store link in `ios` below. */
+export const SHOW_SORTSWIPER = true;
 
 /** SortSwiper: swipe through photos and files, and drag each one, or a stack of them, into a folder.
  *  iPhone and iPad only, so there is no Android listing. (Nothing at all while it is hidden, so its
@@ -111,10 +111,10 @@ export const SORTSWIPER = SHOW_SORTSWIPER ? {
   }),
 } : null;
 
-/** Wristfob is not released: false keeps it off the site and out of what ships. It has a card on /links
- *  only (no section, dock icon or chip on the main site yet).
- *  To release it: put the App Store link below, check its site is up, then set this to true. */
-export const SHOW_WRISTFOB = false;
+/** Wristfob is not out yet: its card on /links says "Coming soon" and goes to its own site. It has no section,
+ *  dock icon or chip on the main site yet. false takes it off the page and out of what ships.
+ *  To release it: put its App Store link in `ios` below. */
+export const SHOW_WRISTFOB = true;
 
 /** Wristfob: the codes you need for a second, on your wrist: tap a button, see the code, and it hides again.
  *  iPhone and Apple Watch only, so there is no Android listing. (Nothing at all while it is hidden, so its
@@ -128,10 +128,10 @@ export const WRISTFOB = SHOW_WRISTFOB ? {
   }),
 } : null;
 
-/** Psycho Split is not released: false keeps it off the site and out of what ships. It has a card on
- *  /links only (no section, dock icon or chip on the main site yet).
- *  To release it: put the App Store link and its real site below, then set this to true. */
-export const SHOW_PSYCHO_SPLIT = false;
+/** Psycho Split is not out yet: its card on /links says "Coming soon" and goes to its own site. It has no section,
+ *  dock icon or chip on the main site yet. false takes it off the page and out of what ships.
+ *  To release it: put its App Store link in `ios` below. */
+export const SHOW_PSYCHO_SPLIT = true;
 
 /** Psycho Split: an endless runner on impossible stairs, for iPhone. (Nothing at all while it is hidden, so
  *  its name, icon and address stay out of the bundle.) */
@@ -145,10 +145,10 @@ export const PSYCHO_SPLIT = SHOW_PSYCHO_SPLIT ? {
   }),
 } : null;
 
-/** Sleepmaster is not released: false keeps it off the site and out of what ships. It has a card on /links
- *  only (no section, dock icon or chip on the main site yet).
- *  To release it: put the App Store link and its real site below, then set this to true. */
-export const SHOW_SLEEPMASTER = false;
+/** Sleepmaster is not out yet: its card on /links says "Coming soon" and goes to its own site. It has no section,
+ *  dock icon or chip on the main site yet. false takes it off the page and out of what ships.
+ *  To release it: put its App Store link in `ios` below. */
+export const SHOW_SLEEPMASTER = true;
 
 /** Sleepmaster: a sleep game for iPhone and Apple Watch, whose hero fights on the sleep you get. (Nothing at
  *  all while it is hidden, so its name, icon and address stay out of the bundle.) */

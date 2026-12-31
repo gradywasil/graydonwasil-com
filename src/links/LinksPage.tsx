@@ -7,7 +7,7 @@ import { Split } from '../components/Split';
 import { AppleLogo, PlayLogo } from '../components/StoreButtons';
 import type { StoreLink } from '../data/site';
 import {
-  ENTRIES, HOME, ORBITERS, SHELVES, ticker,
+  ENTRIES, HOME, isComing, ORBITERS, SHELVES, ticker,
   type AppLink, type CartLink, type ContactLink, type Entry, type GameLink, type RowLink, type Shelf,
 } from './data';
 
@@ -392,10 +392,18 @@ function AppCard({ e, lit, hover }: { e: AppLink; lit: boolean; hover: Record<st
         <span className="ln-app-line">{e.line}</span>
       </a>
       <div className="ln-app-acts">
-        {s && order.map((p) => s[p] && <Store key={p} platform={p} link={s[p]!} app={e.name} />)}
-        <a className="ln-act" href={e.demo ?? e.href}>
-          {e.demo ? 'Try the demo' : 'See how it works'} <Glyph name="arrow" />
-        </a>
+        {isComing(e) ? (
+          <a className="ln-act" href={e.href} aria-label={`Coming soon: see the site for ${e.name}`}>
+            <AppleLogo className="ln-store-logo" /> Coming soon <Glyph name="arrow" />
+          </a>
+        ) : (
+          <>
+            {s && order.map((p) => s[p] && <Store key={p} platform={p} link={s[p]!} app={e.name} />)}
+            <a className="ln-act" href={e.demo ?? e.href}>
+              {e.demo ? 'Try the demo' : 'See how it works'} <Glyph name="arrow" />
+            </a>
+          </>
+        )}
       </div>
     </article>
   );
