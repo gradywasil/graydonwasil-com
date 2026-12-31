@@ -3,7 +3,7 @@ import { COUCH, COUCH_TITLES } from '../data/couch-os';
 import { GAMES, gameById } from '../data/games';
 import {
   BITBOUNCE, CUFFLINK, EMAIL, GAME_HUBS, GITHUB, KILOPIXEL, MORSE, ORBIT_ITEMS, RHYMEPAGE, SIDE_PROJECTS,
-  SORTSWIPER, type AppStores,
+  WRISTFOB, type AppStores,
 } from '../data/site';
 
 /* Everything the links page lists, built from the same data as the main site, so a new app,
@@ -89,6 +89,17 @@ if (SORTSWIPER) {
     icon: SORTSWIPER.icon, stores: SORTSWIPER.stores, href: SORTSWIPER.site,
     tags: 'app iphone ipad ios app store download photos files folders sort organize swipe drag',
     accent: '#9162ff',
+  });
+}
+
+// Wristfob has no section on the main site yet, so its card is written here and its demo is on its own site.
+if (WRISTFOB) {
+  APPS.splice(APPS.findIndex((a) => a.id === 'cufflink') + 1, 0, {
+    kind: 'app', shelf: 'apps', id: 'wristfob', name: 'Wristfob', status: 'iPhone & Apple Watch',
+    line: 'Tap a button, see the code, watch it hide again.',
+    icon: WRISTFOB.icon, stores: WRISTFOB.stores, href: WRISTFOB.site, demo: WRISTFOB.site,
+    tags: 'app iphone apple watch ios app store download door codes pin gate wifi keypad',
+    accent: '#ff745e',
   });
 }
 

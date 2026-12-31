@@ -7,6 +7,7 @@ import watchMatchFace from '../assets/watch-match/loops/sp-copper-track.webp';
 import cufflinkIcon from '../assets/cufflink/icon.svg';
 import cufflinkScreen from '../assets/cufflink/screen.svg';
 import sortswiperIcon from '../assets/sortswiper/icon.svg';
+import wristfobIcon from '../assets/wristfob/icon.svg';
 import kilopixelScreen from '../assets/kilopixel/app-classic.webp';
 import bitbounceScreen from '../assets/bitbounce/phone-edit.webp';
 import voxchainMark from '../assets/fun/side/voxchain-mark.svg';
@@ -102,6 +103,23 @@ export const SORTSWIPER = SHOW_SORTSWIPER ? {
   // Placeholder: the site's name and address are not final.
   site: 'https://sortswiper.arrangedgodly.com/',
   icon: sortswiperIcon,
+  stores: stores({
+    // Once Apple approves it: { state: 'live', url: 'https://apps.apple.com/us/app/<name>/id<Apple ID>' }
+    ios: { state: 'soon' },
+  }),
+} : null;
+
+/** Wristfob is not released: false keeps it off the site and out of what ships. It has a card on /links
+ *  only (no section, dock icon or chip on the main site yet).
+ *  To release it: put the App Store link below, check its site is up, then set this to true. */
+export const SHOW_WRISTFOB = false;
+
+/** Wristfob: the codes you need for a second, on your wrist: tap a button, see the code, and it hides again.
+ *  iPhone and Apple Watch only, so there is no Android listing. (Nothing at all while it is hidden, so its
+ *  name, icon and address stay out of the bundle.) */
+export const WRISTFOB = SHOW_WRISTFOB ? {
+  site: 'https://wristfob.arrangedgodly.com/',
+  icon: wristfobIcon,
   stores: stores({
     // Once Apple approves it: { state: 'live', url: 'https://apps.apple.com/us/app/<name>/id<Apple ID>' }
     ios: { state: 'soon' },

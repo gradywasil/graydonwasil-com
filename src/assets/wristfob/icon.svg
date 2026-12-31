@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="1024" height="1024">
+  <title>Wristfob</title>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#192842"/>
+      <stop offset="0.55" stop-color="#0E172A"/>
+      <stop offset="1" stop-color="#09101E"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#E8EEF8"/>
+      <stop offset="0.55" stop-color="#7B8CA6"/>
+      <stop offset="1" stop-color="#DCE5F2"/>
+    </linearGradient>
+    <linearGradient id="case" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#2B3D5B"/>
+      <stop offset="1" stop-color="#131F35"/>
+    </linearGradient>
+    <linearGradient id="ivory" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#FFF8EB"/>
+      <stop offset="1" stop-color="#E9DAC1"/>
+    </linearGradient>
+    <linearGradient id="coral" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#FF8C73"/>
+      <stop offset="1" stop-color="#E84E40"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#bg)"/>
+  <circle cx="64" cy="30" r="11.7" fill="none" stroke="url(#ring)" stroke-width="5.75"/>
+  <path fill="url(#case)" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="0.9"
+        d="M45 37H80.5L97 53.5V97Q97 111 83 111H45Q31 111 31 97V51Q31 37 45 37Z"/>
+  <rect x="40" y="45" width="8.5" height="2.25" rx="1.125" fill="#FF7C66"/>
+  <rect x="38.25" y="52.25" width="51.5" height="51.5" rx="8" fill="#0B1323" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.6"/>
+  <rect x="41.75" y="55.75" width="20.6" height="20.6" rx="5.2" fill="url(#ivory)"/>
+  <rect x="65.65" y="55.75" width="20.6" height="20.6" rx="5.2" fill="url(#coral)"/>
+  <rect x="41.75" y="79.65" width="20.6" height="20.6" rx="5.2" fill="url(#ivory)"/>
+  <rect x="65.65" y="79.65" width="20.6" height="20.6" rx="5.2" fill="url(#ivory)"/>
+</svg>
