@@ -60,9 +60,9 @@ export const KILOPIXEL = {
   }),
 };
 
-/** Watch Match is built but not announced yet: false keeps it off the main site and /links alike (its
- *  section, icon, chip, card and mentions). Some of its unused code still ships in the bundle.
- *  Set it to true to bring it all back. */
+/** Watch Match is not out yet. It has a "Coming soon" card on /links; false keeps it off the main site
+ *  (its section, icon, chip and mentions). Some of its unused code still ships in the bundle.
+ *  Set it to true to bring the main site's part back. */
 export const SHOW_WATCH_MATCH = false;
 
 /** Watch Match: scan your outfit, get the Apple Watch colors that match it, and a live face to wear them on.
@@ -73,10 +73,8 @@ export const WATCH_MATCH = {
   /** What it needs, said wherever its store button is, since there is no Google Play button beside it. */
   needs: 'iPhone + Apple Watch',
   stores: stores({
-    // Live on the App Store. Its Apple ID was not public yet when this was built, so the button
-    // goes to the app's own site for now: replace the url with
-    // https://apps.apple.com/us/app/watch-match/id<Apple ID> (App Store Connect > App Information).
-    ios: { state: 'live', url: 'https://watch.arrangedgodly.com/' },
+    // Once Apple approves it: { state: 'live', url: 'https://apps.apple.com/us/app/watch-match/id<Apple ID>' }
+    ios: { state: 'soon' },
   }),
 };
 
@@ -135,7 +133,6 @@ export const SHOW_PSYCHO_SPLIT = true;
 /** Psycho Split: an endless runner on impossible stairs, for iPhone. (Nothing at all while it is hidden, so
  *  its name, icon and address stay out of the bundle.) */
 export const PSYCHO_SPLIT = SHOW_PSYCHO_SPLIT ? {
-  // Placeholder: the site's address is not final.
   site: 'https://psychosplit.arrangedgodly.com/',
   icon: psychoSplitIcon,
   stores: stores({
@@ -152,7 +149,6 @@ export const SHOW_SLEEPMASTER = true;
 /** Sleepmaster: a sleep game for iPhone and Apple Watch, whose hero fights on the sleep you get. (Nothing at
  *  all while it is hidden, so its name, icon and address stay out of the bundle.) */
 export const SLEEPMASTER = SHOW_SLEEPMASTER ? {
-  // Placeholder: the site's address is not final.
   site: 'https://sleepmaster.arrangedgodly.com/',
   icon: sleepmasterIcon,
   stores: stores({

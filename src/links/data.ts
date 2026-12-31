@@ -3,7 +3,7 @@ import { COUCH, COUCH_TITLES } from '../data/couch-os';
 import { GAMES, gameById } from '../data/games';
 import {
   BITBOUNCE, CUFFLINK, EMAIL, GAME_HUBS, GITHUB, KILOPIXEL, MORSE, ORBIT_ITEMS, PSYCHO_SPLIT, RHYMEPAGE,
-  SIDE_PROJECTS, SLEEPMASTER, SORTSWIPER, WRISTFOB, type AppStores,
+  SHOW_WATCH_MATCH, SIDE_PROJECTS, SLEEPMASTER, SORTSWIPER, WATCH_MATCH, WRISTFOB, type AppStores,
 } from '../data/site';
 
 /* Everything the links page lists, built from the same data as the main site, so a new app,
@@ -67,7 +67,7 @@ export type Entry = AppLink | GameLink | CartLink | RowLink | ContactLink;
 const SITES: Record<string, string> = {
   morse: MORSE.site,
   kilopixel: KILOPIXEL.site,
-  'watch-match': 'https://watch.arrangedgodly.com/',
+  'watch-match': WATCH_MATCH.site,
   cufflink: CUFFLINK.site,
   bitbounce: BITBOUNCE.site,
   rhymepage: RHYMEPAGE.site,
@@ -83,6 +83,13 @@ const ON_MAIN_SITE: AppLink[] = ORBIT_ITEMS.filter((i) => i.ring === 'apps').map
 
 // Apps with no section on the main site yet: their cards are written here, and go to their own sites.
 const ON_THEIR_OWN: AppLink[] = [
+  ...(SHOW_WATCH_MATCH ? [] : [{
+    kind: 'app', shelf: 'apps', id: 'watch-match', name: 'Watch Match', status: 'iPhone & Apple Watch',
+    line: 'Scan your outfit. Get the Apple Watch colors that match it, by name, on a live face.',
+    icon: WATCH_MATCH.icon, stores: WATCH_MATCH.stores, href: WATCH_MATCH.site,
+    tags: 'app iphone apple watch ios app store download outfit colors face scan match',
+    accent: '#b3e5ff',
+  } satisfies AppLink]),
   ...(SORTSWIPER ? [{
     kind: 'app', shelf: 'apps', id: 'sortswiper', name: 'SortSwiper', status: 'iPhone & iPad',
     line: 'Swipe through the mess. Drag it where it belongs.',
@@ -116,7 +123,7 @@ const ON_THEIR_OWN: AppLink[] = [
 /** The apps' running order on this page: the three to try first, then what's coming (neighbours on
  *  different stock), then the rest. An app that is not listed goes last. */
 const ORDER = [
-  'cufflink', 'kilopixel', 'morse', 'watch-match', 'wristfob', 'sortswiper', 'sleepmaster', 'psycho-split', 'bitbounce', 'rhymepage',
+  'cufflink', 'kilopixel', 'morse', 'wristfob', 'watch-match', 'sortswiper', 'sleepmaster', 'psycho-split', 'bitbounce', 'rhymepage',
 ];
 const place = (a: AppLink) => (ORDER.includes(a.id) ? ORDER.indexOf(a.id) : ORDER.length);
 const APPS = [...ON_MAIN_SITE, ...ON_THEIR_OWN].sort((a, b) => place(a) - place(b));
@@ -205,5 +212,5 @@ export function ticker(): string[] {
 /** What circles Gurpy in the header: the apps, then a few game sprites, eleven in all so none touch. Tapping one jumps to its card. */
 export const ORBITERS = [
   ...APPS.map((a) => ({ id: a.id, name: a.name, src: a.icon, pixel: false, round: true })),
-  ...GAME_ENTRIES.filter((g) => g.sprite).slice(0, Math.max(2, 11 - APPS.length)).map((g) => ({ id: g.id, name: g.name, src: g.sprite!, pixel: g.pixel, round: false })),
+  ...GAME_ENTRIES.filter((g) => g.sprite).slice(0, Math.max(1, 11 - APPS.length)).map((g) => ({ id: g.id, name: g.name, src: g.sprite!, pixel: g.pixel, round: false })),
 ];
