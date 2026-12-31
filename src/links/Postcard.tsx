@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { SHOW_SORTSWIPER } from '../data/site';
 import { schedule } from '../lib/morse';
 import {
   blocks, corners, disc, dots, glyph, glyphWidth, pct, ridge, seeded, sparkle, sprite, starfield, wedge, type Ink,
@@ -686,6 +687,249 @@ function Cufflink() {
   );
 }
 
+/* ------------------------------------------------------------ SortSwiper */
+
+// The sky is the camera roll, and four tabbed folders stand under it. In one 9-second loop:
+// photos flick by (a sunset, a cat, a receipt); a hand drags the receipt down into the pink folder,
+// which swallows it and hops; then three photos are ticked, snap into one stack with a count on it,
+// and go into the mint folder together. The loop starts, and holds still, on the frame that says it
+// all: the hand holding the stack over the open folder.
+//
+// It is worked out when the card is first drawn, not when this file loads, so that while the app is
+// hidden (SHOW_SORTSWIPER) none of it ships.
+const SS_LOOP_MS = 9000;
+/** Its ticket's own rules, here and not in links.css for the same reason. Pink stock (BitBounce beside it
+ *  has the violet); a smaller name on the narrowest phones, to clear the photos; and more of the camera
+ *  roll across the sky wherever the name is not in the way. */
+const SS_TICKET =
+  ".ln-app[data-world='sortswiper']{--paper:#ffe6f1;--button:#ff8fc4}" +
+  "@media (max-width:359px){.ln-app[data-world='sortswiper'] .ln-app-name{font-size:21px}}" +
+  '.ln-ss-roll{display:none}@media (min-width:560px){.ln-ss-roll{display:inline}}';
+
+// Photos, 20 × 22 with a paper border (p), and small ones, 12 × 14, for ticking.
+const SS_SUNSET = [
+  'pppppppppppppppppppp', 'paaaaaaaaaaaaaaaaaap', 'paaaaaaaaaaaaaaaaaap', 'paaaaaaaaaaaaaaaaaap', 'paaaaaaaaaaaaaaaaaap',
+  'pbbbbbbbbbbbbbbbbbbp', 'pbbbbbbbyyyybbbbbbbp', 'pbbbbbyyyyyyyybbbbbp', 'pbbbbyyyyyyyyyybbbbp', 'pmmmyyyyyyyyyyyymmmp',
+  'pmmmyyyyyyyyyyyymmmp', 'pmmyyyyyyyyyyyyyymmp', 'pmmyyyyyyyyyyyyyymmp', 'pvvvvvvvvvvvvvvvvvvp', 'pvvvvyyyyyyyyyyvvvvp',
+  'pvvvvvvvvvvvvvvvvvvp', 'pvvvvvyyyyyyyyvvvvvp', 'pvvvvvvvvvvvvvvvvvvp', 'pvvvvvvvyyyyvvvvvvvp', 'pvvvvvvvvvvvvvvvvvvp',
+  'pvvvvvvvvvvvvvvvvvvp', 'pppppppppppppppppppp',
+];
+const SS_CAT = [
+  'pppppppppppppppppppp', 'pggggggggggggggggggp', 'pggooggggggggggooggp', 'pggoooggggggggoooggp', 'pggonooggggggoonoggp',
+  'pggooooooooooooooggp', 'pggooooosoosoooooggp', 'pgoooooooooooooooogp', 'pgoooooooooooooooogp', 'pgoooddooooooddooogp',
+  'pgoooddooooooddooogp', 'pgoooddooooooddooogp', 'pgoooooooooooooooogp', 'pgooooowwwwwwooooogp', 'pgoooowwwnnwwwoooogp',
+  'pgoooowwwddwwwoooogp', 'pgooooowwwwwwooooogp', 'pggooooooooooooooggp', 'pgggoooooooooooogggp', 'pgggoooooooooooogggp',
+  'pggooooooooooooooggp', 'pppppppppppppppppppp',
+];
+const SS_RECEIPT = [
+  'pppppppppppppp', 'pppppppppppppp', 'ppppddddddpppp', 'pppppppppppppp', 'pppppllllppppp', 'pppppppppppppp', 'pplllllpppllpp',
+  'pppppppppppppp', 'ppllllppppllpp', 'pppppppppppppp', 'ppllllllppllpp', 'pppppppppppppp', 'pplplplplplppp', 'pppppppppppppp',
+  'ppddddpppdddpp', 'ppddddpppdddpp', 'pppppppppppppp', 'ppdpddpdpdddpp', 'ppdpddpdpdddpp', 'pppppppppppppp', 'pppppppppppppp',
+  'pp.pp.pp.pp.pp',
+];
+const SS_SMALL_SUNSET = [
+  'pppppppppppp', 'paaaaaaaaaap', 'paaaaaaaaaap', 'pbbbbbbbbbbp', 'pbbbyyyybbbp', 'pbbyyyyyybbp', 'pmyyyyyyyymp',
+  'pmyyyyyyyymp', 'pvvvvvvvvvvp', 'pvvyyyyyyvvp', 'pvvvvvvvvvvp', 'pvvvyyyyvvvp', 'pvvvvvvvvvvp', 'pppppppppppp',
+];
+const SS_SMALL_CAT = [
+  'pppppppppppp', 'pggggggggggp', 'pgoggggggogp', 'pgooggggoogp', 'pgoooooooogp', 'pgoooooooogp', 'pgodoooodogp',
+  'pgodoooodogp', 'pgoowwwwoogp', 'pgoownnwoogp', 'pgoowwwwoogp', 'pggooooooggp', 'pggggggggggp', 'pppppppppppp',
+];
+const SS_SMALL_PEAK = [
+  'pppppppppppp', 'pssssssssssp', 'psyyssswsssp', 'psyysswwwssp', 'psssswwwwwsp', 'pssshhwwhhsp', 'psshhhhhhhhp',
+  'pshhhhhhhhhp', 'phhhhhhhhhhp', 'pttttttttttp', 'pttTTtttTTtp', 'pttttttttttp', 'pttttttttttp', 'pppppppppppp',
+];
+/** A pointing hand, the tip of its finger 3 in from its left edge. */
+const SS_HAND = [
+  '..kkk.......', '.kwwwk......', '.kwwwk......', '.kwwwk......', '.kwwwkkkk...', '.kwwwkwwkkk.', '.kwwwkwwkwwk',
+  'kkwwwwwwwwwk', 'kwwwwwwwwwwk', 'kwwwwwwwwwwk', '.kwwwwwwwwwk', '..kwwwwwwwk.', '..kwwwwwwwk.', '..kkkkkkkkk.',
+];
+const SS_BADGE = ['..ppppp..', '.pooooop.', 'poowwwoop', 'pooooowop', 'pooowwoop', 'pooooowop', 'poowwwoop', '.pooooop.', '..ppppp..'];
+const SS_TICK = ['.ppppp.', 'pooooop', 'poooowp', 'powowop', 'poowoop', 'pooooop', '.ppppp.'];
+/** What each folder is for: favourites, bills, the ones you love, work. */
+const SS_MARKS = {
+  star: ['...x...', '..xxx..', 'xxxxxxx', '.xxxxx.', '.xx.xx.'],
+  bill: ['..x..', '.xxxx', 'x.x..', '.xxx.', '..x.x', 'xxxx.', '..x..'],
+  heart: ['.xx.xx.', 'xxxxxxx', 'xxxxxxx', '.xxxxx.', '..xxx..', '...x...'],
+  work: ['..xxx..', 'xxxxxxx', 'xxx.xxx', 'xxxxxxx', 'xxxxxxx'],
+};
+const SS_INKS = {
+  p: '#fffaff', k: '#14101f', w: '#ffffff', o: '#6632ef', a: '#e8559c', b: '#ff8fc4', m: '#ffb643', y: '#fff3c4', v: '#321593',
+  g: '#46e9ca', n: '#ff8fc4', d: '#321593', l: '#a39cc0', s: '#8fd6ff', h: '#5566dd', t: '#2fb67c', T: '#208a5c',
+};
+/** The cat's own coat, over the shared inks. */
+const SS_COAT = { ...SS_INKS, o: '#ff9d3c', s: '#d9712a', d: '#14101f', w: '#fff3e0' };
+
+/** A picture resized on the grid, taking the nearest pixel, so it stays pixel art. */
+const fit = (rows: readonly string[], w: number, h: number) => Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) =>
+  rows[Math.floor(((y + 0.5) * rows.length) / h)][Math.floor(((x + 0.5) * rows[0].length) / w)]).join(''));
+
+/** A picture leant over by `deg`, redrawn on the grid the same way. */
+function lean(rows: readonly string[], deg: number) {
+  const a = (deg * Math.PI) / 180;
+  const [c, s] = [Math.cos(a), Math.sin(a)];
+  const [w, h] = [rows[0].length, rows.length];
+  const W2 = Math.ceil(w * c + h * Math.abs(s));
+  const H2 = Math.ceil(h * c + w * Math.abs(s));
+  return Array.from({ length: H2 }, (_, y) => Array.from({ length: W2 }, (_, x) => {
+    const [dx, dy] = [x + 0.5 - W2 / 2, y + 0.5 - H2 / 2];
+    return rows[Math.floor(dy * c - dx * s + h / 2)]?.[Math.floor(dx * c + dy * s + w / 2)] ?? '.';
+  }).join(''));
+}
+
+interface Folder { x: number; back: string; deep: string; front: string; light: string; ink: string; mark: readonly string[]; peek: string }
+/** A fat tabbed folder, 19 wide. Shut, papers show over its front; open, the front leans out and the inside shows. */
+function folder(f: Folder, open = false) {
+  const x = f.x;
+  const back: Ink[] = [
+    { fill: f.back, d: blocks([[x + 1, 30, 7, 1], [x, 31, 9, 2], [x, 33, 19, 11]]) },
+    ...(open
+      ? [{ fill: f.deep, d: blocks([[x + 1, 34, 17, 6]]) }]
+      : [{ fill: f.peek, d: blocks([[x + 11, 31, 6, 5]]) }, { fill: '#fffaff', d: blocks([[x + 4, 32, 9, 4]]) }, { fill: '#c9bfe6', d: blocks([[x + 4, 34, 9, 1]]) }]),
+  ];
+  const top = open ? 39 : 35;
+  const markX = x + Math.round((19 - f.mark[0].length) / 2);
+  const front: Ink[] = [
+    { fill: f.front, d: open ? blocks([[x - 1, 39, 21, 3], [x, 42, 19, 4]]) : blocks([[x, 36, 19, 9], [x + 1, 45, 17, 1]]) },
+    { fill: f.light, d: open ? blocks([[x - 1, 38, 21, 1]]) : blocks([[x + 1, top, 17, 1]]) },
+    ...sprite(open ? f.mark.slice(0, 6) : f.mark, { x: f.ink }, markX, open ? 40 : 37 + Math.floor((8 - f.mark.length) / 2)),
+  ];
+  return { back, front };
+}
+
+function sortSwiperScene() {
+  const art = {
+    sunset: { big: SS_SUNSET, small: SS_SMALL_SUNSET, inks: SS_INKS as Record<string, string> },
+    cat: { big: SS_CAT, small: SS_SMALL_CAT, inks: SS_COAT as Record<string, string> },
+    receipt: { big: SS_RECEIPT, small: SS_RECEIPT, inks: SS_INKS as Record<string, string> },
+    peak: { big: fit(SS_SMALL_PEAK, 20, 22), small: SS_SMALL_PEAK, inks: SS_INKS as Record<string, string> },
+  };
+  type Pic = keyof typeof art;
+  /** Rows centred on cx, cy. */
+  const at = (rows: readonly string[], inks: Record<string, string>, cx: number, cy: number) =>
+    sprite(rows, inks, Math.round(cx - rows[0].length / 2), Math.round(cy - rows.length / 2));
+  /** The same shape in ink, a unit out all round: an edge between a photo and what is behind it. */
+  const edge = (rows: readonly string[], cx: number, cy: number): Ink[] => [[-1, 0], [1, 0], [0, -1], [0, 1]]
+    .flatMap(([dx, dy]) => at(rows.map((r) => r.replace(/[^.]/g, 'k')), { k: '#14101f' }, cx + dx, cy + dy));
+  const photo = (rows: readonly string[], pic: Pic, cx: number, cy: number) => [...edge(rows, cx, cy), ...at(rows, art[pic].inks, cx, cy)];
+
+  // Where things are: the photo up in the sky, between a phone's app name (to 216 at 390 wide) and the corner arrow
+  // (from 262, down to 18), and the middles of the two folders that get used.
+  const [CX, CY] = [241, 14];
+  const [PINK, MINT] = [229, 249];
+  const folders = {
+    lilac: { x: 200, back: '#7f6be0', deep: '#2b1b72', front: '#a99bff', light: '#d3cbff', ink: '#321593', mark: SS_MARKS.star, peek: '#46e9ca' },
+    pink: { x: 220, back: '#d95c98', deep: '#5c1c49', front: '#ff8fc4', light: '#ffc6e1', ink: '#7a1f55', mark: SS_MARKS.bill, peek: '#ffb643' },
+    mint: { x: 240, back: '#22b39c', deep: '#0d4a4a', front: '#46e9ca', light: '#bcffe2', ink: '#0b4f4b', mark: SS_MARKS.heart, peek: '#ff8fc4' },
+    amber: { x: 260, back: '#d9871f', deep: '#5f3410', front: '#ffb643', light: '#ffdf9e', ink: '#7a430c', mark: SS_MARKS.work, peek: '#8fd6ff' },
+  } satisfies Record<string, Folder>;
+
+  const parts: Array<{ id: string; spans: readonly Span[]; inks: Ink[] }> = [];
+  const show = (id: string, spans: readonly Span[], inks: Ink[]) => parts.push({ id, spans, inks });
+  const lift = (inks: Ink[], dy: number) => inks.map((i) => ({ fill: i.fill, d: i.d.replace(/M(\d+) (\d+)/g, (_, x, y) => `M${x} ${+y + dy}`) }));
+  const shut = (f: Folder) => { const { back, front } = folder(f); return [...back, ...front]; };
+
+  // The two folders that get used: shut, open behind what goes in, and hopping once it has swallowed it.
+  const pink = { open: sp([50, 59]), up: 2, at: 59 };
+  const mint = { open: sp([0, 14], [87, 100]), up: 3, at: 14 };
+  for (const [id, f, use] of [['pink', folders.pink, pink], ['mint', folders.mint, mint]] as const) {
+    const t = use.at;
+    show(`${id}-shut`, id === 'pink' ? sp([0, 50], [61, 63], [64.5, 100]) : sp([16, 18], [19.5, 87]), shut(f));
+    show(`${id}-hop`, sp([t, t + 2]), lift(shut(f), -use.up));
+    show(`${id}-hop-b`, sp([t + 4, t + 5.5]), lift(shut(f), -1));
+    show(`${id}-open`, use.open, folder(f, true).back);
+  }
+
+  // Browse: each photo comes in from the right, its neighbours turned away on either side.
+  const side = (pic: Pic, cx: number) => at(fit(art[pic].big, 6, 16), art[pic].inks, cx, CY);
+  const mid = (pic: Pic, cx: number) => at(fit(art[pic].big, 12, 19), art[pic].inks, cx, CY);
+  const [L, R] = [226, 256];
+  show('in', sp([22, 23.5]), mid('sunset', 250));
+  show('sunset', sp([23.5, 31]), at(art.sunset.big, art.sunset.inks, CX, CY));
+  show('sunset-sides', sp([23.5, 31]), [...side('peak', L), ...side('cat', R)]);
+  show('flick-a', sp([31, 32.5]), [...mid('sunset', 231), ...mid('cat', 250)]);
+  show('cat', sp([32.5, 40]), at(art.cat.big, art.cat.inks, CX, CY));
+  show('cat-sides', sp([32.5, 40]), [...side('sunset', L), ...side('receipt', R)]);
+  show('flick-b', sp([40, 41.5]), [...mid('cat', 231), ...mid('receipt', 250)]);
+  show('receipt', sp([41.5, 50]), at(SS_RECEIPT, SS_INKS, CX, CY));
+  show('receipt-sides', sp([41.5, 50]), [...side('cat', L), ...side('peak', R)]);
+
+  // File: the receipt leans, comes down and shrinks into the pink folder.
+  show('file-a', sp([50, 52.5]), at(lean(SS_RECEIPT, 10), SS_INKS, 237, 16));
+  show('file-b', sp([52.5, 55]), at(lean(fit(SS_RECEIPT, 13, 20), 14), SS_INKS, 232, 21));
+  show('file-c', sp([55, 57]), at(lean(fit(SS_RECEIPT, 12, 17), 8), SS_INKS, PINK + 1, 29));
+  show('file-d', sp([57, 59]), at(fit(SS_RECEIPT, 11, 12), SS_INKS, PINK + 1, 36));
+
+  // Group: three photos, a tick on each (it lifts), then one stack.
+  const row: Array<readonly [Pic, number, number]> = [['sunset', 229, 69], ['cat', 242, 72], ['peak', 255, 75]];
+  for (const [pic, x, t] of row) {
+    show(`pick-${pic}`, sp([64.5, t]), at(art[pic].small, art[pic].inks, x, 15));
+    show(`picked-${pic}`, sp([t, 79]), [...at(art[pic].small, art[pic].inks, x, 13), ...at(SS_TICK, SS_INKS, x + 4, 20)]);
+  }
+  show('snap', sp([79, 81]), [...photo(art.sunset.small, 'sunset', 235, 13), ...photo(art.peak.small, 'peak', 247, 13), ...photo(art.cat.small, 'cat', 241, 14)]);
+  const stack = (cx: number, cy: number, k = 1): Ink[] => {
+    const size = (pic: Pic) => fit(art[pic].big, Math.round(16 * k), Math.round(18 * k));
+    return [
+      ...at(lean(size('sunset'), -14), art.sunset.inks, cx - 8 * k, cy + 2), ...at(lean(size('peak'), 14), art.peak.inks, cx + 6 * k, cy + 2),
+      ...photo(size('cat'), 'cat', cx, cy + 1),
+    ];
+  };
+  const hold: Span[] = sp([0, 8], [90.5, 100]);
+  show('stack-a', sp([81, 87]), stack(240, 14));
+  show('stack-b', sp([87, 90.5]), stack(244, 15));
+  show('stack', hold, stack(MINT - 3, 18));
+  show('drop-a', sp([8, 10]), stack(MINT - 1, 24));
+  show('drop-b', sp([10, 12]), stack(MINT, 31, 0.8));
+  show('drop-c', sp([12, 14]), stack(MINT, 37, 0.6));
+
+  // In front of what goes in: the open folders' fronts, then the count, then the hand.
+  show('pink-front', pink.open, folder(folders.pink, true).front);
+  show('mint-front', mint.open, folder(folders.mint, true).front);
+  for (const [id, spans, x, y] of [
+    ['a', sp([81, 87]), 249, 5], ['b', sp([87, 90.5]), 253, 6], ['c', hold, 255, 8], ['d', sp([8, 10]), 257, 14],
+  ] as const) show(`count-${id}`, spans, at(SS_BADGE, SS_INKS, x + 0.5, y + 0.5));
+  for (const [i, [spans, x, y]] of ([
+    [sp([45, 47]), 251, 25], [sp([47, 50]), 246, 19], [sp([50, 52.5]), 242, 21], [sp([52.5, 55]), 237, 26], [sp([55, 57]), 236, 32],
+    [sp([83, 85]), 251, 25], [sp([85, 87]), 246, 19], [sp([87, 90.5]), 250, 20], [hold, 252, 23], [sp([8, 10]), 254, 29],
+  ] as const).entries()) show(`hand-${i}`, spans, sprite(SS_HAND, SS_INKS, x - 3, y));
+
+  // A folder that has just been fed throws a few sparkles.
+  for (const [id, x, t] of [['pink', PINK, 59], ['mint', MINT, 14]] as const) {
+    const big = id === 'mint';
+    show(`${id}-spark`, sp([t, t + 2.5]), [{ fill: '#fff3c4', d: sparkle(x - 6, 25) + sparkle(x + 7, 24) + (big ? sparkle(x, 20) : '') }]);
+    show(`${id}-spark-b`, sp([t + 2.5, t + 5]), [{ fill: big ? '#bcffe2' : '#ffc6e1', d: dots([[x - 9, 21], [x + 10, 20], [x - 3, 19], [x + 4, 22], ...(big ? [[x, 14], [x - 7, 15], [x + 8, 14]] as const : [])]) }]);
+  }
+
+  return {
+    parts,
+    still: [...shut(folders.lilac), ...shut(folders.amber)],
+    css: parts.map((p) => clKeys(`ln-ss-${p.id}`, p.spans)).join(''),
+    // Wider than a phone, the roll goes on across the sky.
+    roll: ([['peak', 208], ['sunset', 192], ['cat', 176], ['peak', 161], ['sunset', 146]] as const).map(([pic, x], i) =>
+      at(fit(art[pic].big, 8 - Math.floor(i / 2), 13 - i), art[pic].inks, x, CY)),
+  };
+}
+
+let ssScene: ReturnType<typeof sortSwiperScene> | undefined;
+
+function SortSwiper() {
+  const s = (ssScene ??= sortSwiperScene());
+  return (
+    <Scene style={css({ '--loop': `${SS_LOOP_MS}ms` })}>
+      <style>{SS_TICKET + s.css}</style>
+      <Sky id="sortswiper" bands={['#14101f', '#1c1338', '#28195a', '#372180', '#4a2ba8', '#6238cf']} />
+      <Stars seed={83} glow="#e4dcff" warm="#ffc6e1" />
+      <path fill="#2c1a6b" d={ridge(34, [[18, 33], [40, 32], [64, 33], [90, 31], [116, 32], [142, 30], [168, 31], [194, 33], [216, 34], [244, 33], [264, 34]], W)} />
+      <path fill="#170f33" d={ridge(42, [[22, 41], [50, 42], [80, 40], [108, 41], [138, 40], [166, 41], [190, 43], [276, 43]], W) + sprite(PINE, { k: '#000' }, 184, 33)[0].d} />
+      {s.roll.map((inks, i) => <g key={i} className="ln-ss-roll" opacity={0.5 - i * 0.08}><Inks inks={inks} /></g>)}
+      <Inks inks={s.still} />
+      {s.parts.map((p) => (
+        <g key={p.id} className="ln-cl ln-play" style={clStyle(`ln-ss-${p.id}`, p.spans)}><Inks inks={p.inks} /></g>
+      ))}
+    </Scene>
+  );
+}
+
 /* ------------------------------------------------------------- the rest */
 
 /** Any app without a postcard of its own yet: the header's valley. */
@@ -708,6 +952,7 @@ const SCENES: Record<string, () => ReactNode> = {
   rhymepage: RhymePage,
   'watch-match': WatchMatch,
   cufflink: Cufflink,
+  ...(SHOW_SORTSWIPER ? { sortswiper: SortSwiper } : {}),
 };
 
 /** The postcard across the top of an app's ticket. */
