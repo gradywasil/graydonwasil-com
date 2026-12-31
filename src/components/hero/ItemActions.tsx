@@ -1,4 +1,4 @@
-import type { OrbitItem } from '../../data/site';
+import { isComing, type OrbitItem } from '../../data/site';
 import { StoreButtons } from '../StoreButtons';
 
 /** Where to get an item (its store pair, or its link) and a way down the page to it. */
@@ -6,7 +6,7 @@ export function ItemActions({ item, onPickGame }: { item: OrbitItem; onPickGame:
   return (
     <div className="orbit-card-actions">
       {item.stores ? (
-        <StoreButtons stores={item.stores} app={item.name} pill />
+        <StoreButtons stores={item.stores} app={item.name} site={isComing(item) ? item.site : undefined} pill />
       ) : (
         <a className="orbit-card-go" href={item.href} target="_blank" rel="noopener noreferrer">
           {item.cta} <span aria-hidden="true">&#8599;</span>

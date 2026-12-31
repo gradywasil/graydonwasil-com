@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useState } from 'react';
-import { ORBIT_ITEMS, type OrbitItem } from '../data/site';
+import { isComing, ORBIT_ITEMS, type OrbitItem } from '../data/site';
 import { GurpyFace } from './GurpyFace';
 import { HeroSky, type SkyLook } from './HeroSky';
 import { WatchIntro } from './IntroVideo';
@@ -31,6 +31,9 @@ function AppLinks({ apps }: { apps: OrbitItem[] }) {
 const STORE_APPS = ORBIT_ITEMS.filter((i) => i.ring === 'apps' && i.stores);
 const OUT = STORE_APPS.filter((a) => a.stores!.ios.state === 'live');
 const BETA = STORE_APPS.filter((a) => a.stores!.ios.state === 'beta');
+const SOON = STORE_APPS.filter(isComing);
+/** Small numbers read better as words. */
+const count = (n: number) => ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][n] ?? n;
 const HOME_LOOK: SkyLook = { accent: '#8f9cff', id: 'home' };
 
 export function Hero({ still, variant, onPickGame, onWatch, onStage }: {
@@ -41,7 +44,7 @@ export function Hero({ still, variant, onPickGame, onWatch, onStage }: {
   /** What is open in the phone (null when nothing is), so the top bar can light its tab. */
   onStage: (id: string | null) => void;
 }) {
-  const [selected, setSelected] = useState('morse');
+  const [selected, setSelected] = useState(ORBIT_ITEMS[0].id);
   const [touring, setTouring] = useState(!still);
   const [happy, setHappy] = useState(false);
   /** How the sky is dressed when the stage is not an orbit. */
@@ -112,9 +115,10 @@ export function Hero({ still, variant, onPickGame, onWatch, onStage }: {
           Apps for iPhone and Android, browser games, and the occasional weird experiment.{' '}
           <AppLinks apps={OUT} /> {OUT.length === 1 ? 'is' : 'are'} out now on the App&nbsp;Store
           {BETA.length > 0 && <>, and <AppLinks apps={BETA} /> {BETA.length === 1 ? 'is' : 'are'} in beta</>}.
+          {SOON.length > 0 && <>{' '}{count(SOON.length)} more {SOON.length === 1 ? 'is' : 'are'} on the way, and you can <a href={`#${SOON[0].section}`}>play with {SOON.length === 1 ? 'it' : 'them'} already</a>.</>}
         </p>
         <div className="hero-ctas">
-          <a className="chunky-btn chunky-ginger" href="#morse">Meet the apps <span aria-hidden="true">&darr;</span></a>
+          <a className="chunky-btn chunky-ginger" href={`#${ORBIT_ITEMS[0].section}`}>Meet the apps <span aria-hidden="true">&darr;</span></a>
           <a className="chunky-btn chunky-cream" href="#games">Play a game <span aria-hidden="true">&darr;</span></a>
         </div>
         <WatchIntro onWatch={onWatch} />

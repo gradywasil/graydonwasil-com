@@ -373,7 +373,9 @@ function ContactKey({ e, lit, hover }: { e: ContactLink; lit: boolean; hover: Re
 
 function AppCard({ e, lit, hover }: { e: AppLink; lit: boolean; hover: Record<string, unknown> }) {
   const s = e.stores;
-  const order: Array<'ios' | 'android'> = MINE === 'android' ? ['android', 'ios'] : ['ios', 'android'];
+  // A Google Play tester beta is left to the main page: here it is one button too many. A public listing shows by itself.
+  const order = (MINE === 'android' ? ['android', 'ios'] as const : ['ios', 'android'] as const)
+    .filter((p) => p === 'ios' || s?.android?.state !== 'beta');
   return (
     <article
       className="ln-card ln-app" data-world={e.id} data-key={e.id} data-lit={lit || undefined}
@@ -399,8 +401,8 @@ function AppCard({ e, lit, hover }: { e: AppLink; lit: boolean; hover: Record<st
         ) : (
           <>
             {s && order.map((p) => s[p] && <Store key={p} platform={p} link={s[p]!} app={e.name} />)}
-            <a className="ln-act" href={e.demo ?? e.href}>
-              {e.demo ? 'Try the demo' : 'See how it works'} <Glyph name="arrow" />
+            <a className="ln-act" href={e.demo}>
+              Try the demo <Glyph name="arrow" />
             </a>
           </>
         )}

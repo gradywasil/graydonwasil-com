@@ -88,7 +88,12 @@
   transition: scale 0.5s cubic-bezier(0.3, 0, 0.2, 1), opacity 0.3s;
 }
 .hs-grid, .hs-dock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
-/* The games are pages, swiped sideways the way a phone's home screen is, with dots to say which.
+/* An app that is not out yet says so on its corner. */
+.hs-soon {
+  position: absolute; z-index: 1; top: -1.8cqw; right: calc(50% - 14cqw); padding: 1cqw 1.8cqw; border-radius: 99px; pointer-events: none;
+  background: var(--ginger); color: #160b02; box-shadow: 0 0 0 0.7cqw #171b3c; font: 700 clamp(8px, 2.9cqw, 10px)/1 var(--body); font-style: normal;
+}
+/* The apps and games are on pages, swiped sideways the way a phone's home screen is, with dots to say which.
  * Every page keeps the same four rows of three, so the icons sit in the same places on each,
  * big enough to read and to hit; a page that is not full leaves its last rows empty. */
 .hs-pages {
@@ -105,14 +110,13 @@
 .hs-page-dot { width: 6cqw; height: 6cqw; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
 .hs-page-dot::before { content: ''; width: 1.9cqw; height: 1.9cqw; border-radius: 50%; background: rgb(255 255 255 / 0.32); transition: background-color 0.2s, scale 0.2s; }
 .hs-page-dot[aria-current]::before { background: #fff; scale: 1.15; }
-.hs-dock { margin: 0 4.5cqw; }
 .hs-grid .hs-tile { width: 22cqw; }
 .hs-dock {
-  padding: 3.6cqw 0 3cqw; border-radius: 9cqw;
+  margin: 0 4.5cqw; padding: 3.6cqw 1.6cqw 3cqw; border-radius: 9cqw;
   background: rgb(255 255 255 / 0.1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
 }
 .hs-icon {
-  display: grid; justify-items: center; gap: 1.7cqw; width: 100%; padding: 0;
+  position: relative; display: grid; justify-items: center; gap: 1.7cqw; width: 100%; padding: 0;
   background: none; border: 0; color: inherit; cursor: pointer; text-decoration: none;
   --spark: var(--accent);
 }
@@ -135,6 +139,9 @@
   max-width: 100%; padding: 0 0.6cqw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font: 600 clamp(10px, 3.5cqw, 12px)/1.1 var(--body);
 }
+/* Four across leaves less room for a name than the pages' three: "Watch Match" runs a little into the gap. */
+.hs-dock .hs-icon { grid-template-columns: 100%; }
+.hs-dock .hs-name { max-width: none; margin: 0 -2cqw; padding: 0; letter-spacing: -0.035em; }
 .hs-icon:hover .hs-tile, .hs-icon:focus-visible .hs-tile {
   scale: 1.12;
   box-shadow: 0 1.4cqw 2.6cqw rgb(0 0 0 / 0.38), inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 0 5cqw color-mix(in srgb, var(--accent) 75%, transparent);
@@ -651,21 +658,6 @@
  * its launch screen wiped away by its laser; then the app's color engine reads the four sample
  * fits (the same flat lay and tags as its section), says what it matched, and the Apple Watch it
  * pairs with hangs beside the handset wearing the match, its two colours named next to it. */
-/* Five apps share the dock, so its icons are a size smaller than the grid's. With six (Watch Match
- * on show) it is a size smaller again and its names tighter. */
-.hs-dock { grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0 3cqw; }
-.hs-dock .hs-tile { width: 14.5cqw; }
-.hs-dock .hs-name { font-size: clamp(7px, 2.75cqw, 11px); letter-spacing: -0.02em; padding: 0; }
-.hs-dock[data-apps='6'] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.hs-dock[data-apps='6'] .hs-tile { width: 12.4cqw; }
-.hs-dock[data-apps='6'] .hs-name { font-size: clamp(7px, 2.45cqw, 10px); }
-/* On a small handset six names do not fit under six icons: the dock goes without, as a real one does,
- * and its icons take the room. (Each one still says its name to a screen reader.) */
-@container (max-width: 290px) {
-  .hs-dock[data-apps='6'] .hs-name { display: none; }
-  .hs-dock[data-apps='6'] .hs-tile { width: 13.4cqw; }
-}
-
 .hs-wm { background: radial-gradient(90% 55% at 50% 30%, #121318, #000 70%); color: #faf9f6; font-family: var(--wm-sans); }
 .hs-wm-tag {
   position: absolute; left: 5cqw; top: 13cqw; display: flex; align-items: center; gap: 1.8cqw; margin: 0;

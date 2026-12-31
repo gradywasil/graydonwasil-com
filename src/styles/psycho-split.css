@@ -1,0 +1,135 @@
+/* ------------------------------------------------------------ psycho split
+ * Psycho Split's own world, or both of them, from psychosplit.arrangedgodly.com: a cream daylight side
+ * and a violet night side that change places when you blink. Abril Fatface for the big words, Gabarito
+ * for the rest, everything outlined in ink. `data-side` says which side the section is on. */
+
+.world-ps, .hs-ps {
+  --ps-ink: #140e28; --ps-cream: #fff5de; --ps-gold: #ffc23d; --ps-mint: #41edd0; --ps-coral: #ff685b; --ps-violet: #5122a8;
+  --ps-loud: 'Abril Fatface', 'Bodoni 72', Didot, serif;
+  --ps-sans: 'Gabarito', system-ui, sans-serif;
+}
+.world-ps[data-soon] {
+  --ps-paper: #fff3df; --ps-other: #160f38; --ps-ray: #ffe3c4;
+  --so-sans: var(--ps-sans); --so-ink: #5a1230; --so-dim: #7a3a4e; --so-hot: #d23a27; --so-line: rgb(90 18 48 / 0.3);
+  --store-flag: var(--ps-gold);
+  overflow: clip; overflow-clip-margin: 26px; isolation: isolate; background: var(--ps-paper);
+}
+.world-ps[data-side='dark'] {
+  --ps-paper: #160f38; --ps-other: #fff3df; --ps-ray: #21174f;
+  --so-ink: #ffe3f0; --so-dim: #c9b3dc; --so-hot: #ff7ab8; --so-line: rgb(255 227 240 / 0.3);
+}
+
+/* The lids, behind everything, in the colour of the side you are going to. Where they meet, you are there. */
+.world > .ps-lid { position: absolute; z-index: -1; left: -10%; right: -10%; height: 56%; max-width: none; margin: 0; background: var(--ps-other); visibility: hidden; }
+.ps-lid[data-lid='top'] { top: 0; border-radius: 0 0 50% 50% / 0 0 18% 18%; transform: translateY(-100%); }
+.ps-lid[data-lid='bottom'] { bottom: 0; border-radius: 50% 50% 0 0 / 18% 18% 0 0; transform: translateY(100%); }
+.world-ps[data-lids] .ps-lid { visibility: visible; transform: none; transition: transform var(--lid) ease-in; }
+
+/* The top edge: the eyes you collect, blinking in turn. */
+.ps-edge { position: absolute; z-index: 2; left: 0; right: 0; top: -22px; max-width: none; margin: 0; display: flex; justify-content: center; gap: 4px; }
+@media (max-width: 1640px) { .ps-edge .ps-eye:nth-child(n + 35) { display: none; } }
+.ps-edge .ps-eye { flex: none; width: 44px; height: 44px; }
+.ps-eye { display: block; overflow: visible; }
+
+.ps-grid { display: grid; grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr); gap: clamp(28px, 4vw, 60px); align-items: center; }
+
+.ps-title { margin: 20px 0 0; font: 400 clamp(54px, 7.2vw, 112px)/0.92 var(--ps-loud); letter-spacing: -0.02em; text-wrap: balance; }
+/* The word that does not manage it: torn across the middle, the lower half in the other side's colour. */
+.world-ps .so-lede { margin-top: 30px; }
+@media (max-width: 640px) { .world-ps .so-lede { margin-top: 22px; } }
+.ps-title em { position: relative; display: inline-block; font-style: normal; }
+.ps-title em i { font-style: normal; display: inline-block; clip-path: polygon(-5% -20%, 105% -20%, 105% 52%, 84% 58%, 68% 50%, 47% 60%, 30% 51%, 14% 60%, -5% 54%); }
+.ps-title em::after {
+  content: attr(data-word); position: absolute; left: 0; top: 0; color: var(--so-hot); translate: 0.09em 0.05em;
+  clip-path: polygon(-5% 54%, 14% 60%, 30% 51%, 47% 60%, 68% 50%, 84% 58%, 105% 52%, 105% 125%, -5% 125%);
+}
+
+/* --------------------------------------------------------------- the run */
+.ps-stage { position: relative; display: grid; grid-template-columns: minmax(0, clamp(240px, 38svh, 330px)) auto; justify-content: center; align-items: center; gap: clamp(20px, 3vw, 44px); }
+.ps-rays {
+  position: absolute; z-index: -1; left: 50%; top: 50%; width: 900px; height: 900px; margin: -450px; border-radius: 50%;
+  background: repeating-conic-gradient(var(--ps-ray) 0 9deg, transparent 0 18deg); -webkit-mask: radial-gradient(#000 40%, transparent 68%); mask: radial-gradient(#000 40%, transparent 68%);
+}
+.ps-phone { position: relative; padding: 9px; border-radius: 52px; background: var(--ps-ink); box-shadow: 0 0 0 3px var(--ps-cream), 0 0 0 7px var(--ps-ink), 14px 22px 0 7px var(--so-hot); }
+.ps-screen { position: relative; aspect-ratio: 640 / 1336; border-radius: 44px; overflow: hidden; background: #ff9d78 url('../assets/psycho-split/stairs.webp') 0 50% / auto 107%; font-family: var(--ps-sans); }
+.ps-screen canvas { display: block; width: 100%; height: 100%; }
+.ps-phone[data-mode='run'] .ps-screen { touch-action: none; user-select: none; -webkit-user-select: none; }
+.ps-run {
+  position: absolute; left: 50%; bottom: 7%; translate: -50% 0; min-width: 142px; min-height: 60px; padding: 0 26px 3px; border: 3px solid var(--ps-ink); border-radius: 999px; cursor: pointer;
+  background: var(--ps-gold); color: var(--ps-ink); font: 800 25px/1 var(--ps-sans); white-space: nowrap; box-shadow: 0 6px 0 var(--ps-ink); transition: transform 0.12s, box-shadow 0.12s;
+}
+.ps-run:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--ps-ink); }
+.ps-run:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ps-ink); }
+.ps-score { position: absolute; left: 0; right: 0; top: 34px; margin: 0; text-align: center; pointer-events: none; }
+.ps-score b { font: 800 30px/1 var(--ps-sans); color: var(--ps-cream); -webkit-text-stroke: 6px var(--ps-ink); paint-order: stroke fill; font-variant-numeric: tabular-nums; }
+.ps-tell { position: absolute; left: 50%; top: 82px; translate: -50% 0; width: max-content; max-width: 88%; margin: 0; padding: 10px 16px 12px; border: 3px solid var(--ps-ink); border-radius: 18px; background: var(--ps-cream); color: var(--ps-ink); font: 800 18px/1.1 var(--ps-sans); text-align: center; pointer-events: none; }
+.ps-leave { position: absolute; left: 14px; top: 22px; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; color: var(--ps-cream); font: 700 32px/1 var(--ps-sans); -webkit-text-stroke: 5px var(--ps-ink); paint-order: stroke fill; }
+.ps-over { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 8px; padding: 0 24px; background: rgb(20 14 40 / 0.72); color: var(--ps-cream); text-align: center; }
+.ps-over p { margin: 0; font: 500 18px/1.3 var(--ps-sans); }
+.ps-over strong { font: 400 64px/1 var(--ps-loud); color: var(--ps-gold); }
+.ps-over small { font: 600 15px/1 var(--ps-sans); }
+.ps-over .ps-run { position: relative; left: auto; bottom: auto; translate: none; margin-top: 16px; font-size: 22px; }
+
+.ps-pad { display: grid; justify-items: center; gap: 20px; }
+.ps-blink { display: grid; justify-items: center; gap: 8px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--so-ink); font: 800 24px/1 var(--ps-sans); touch-action: manipulation; }
+.ps-blink .ps-eye { width: clamp(104px, 10vw, 148px); height: auto; filter: drop-shadow(0 7px 0 var(--ps-ink)); transition: transform 0.25s cubic-bezier(0.2, 1.8, 0.4, 1); }
+.ps-blink:hover .ps-eye { transform: scale(1.06); }
+.ps-blink:active .ps-eye { transform: translateY(5px); }
+.ps-blink .ps-eye-open { transition: transform 0.13s; }
+.ps-blink:active .ps-eye-open, .world-ps[data-lids] .ps-blink .ps-eye-open { transform: scaleY(0.08); }
+.ps-arrows { display: flex; gap: 8px; }
+.ps-key { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 3px solid var(--ps-ink); border-radius: 16px; cursor: pointer; background: var(--ps-cream); color: var(--ps-ink); box-shadow: 0 5px 0 var(--ps-ink); touch-action: manipulation; transition: transform 0.1s, box-shadow 0.1s; }
+.ps-key:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ps-ink); }
+.ps-key svg { width: 24px; height: 24px; }
+.ps-how { margin: 0; max-width: 17ch; font: 500 15px/1.35 var(--ps-sans); color: var(--so-dim); text-align: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ps-rays { animation: ps-turn 90s linear infinite; }
+  .ps-edge .ps-eye-open { animation: ps-wink 6.8s calc(var(--i) * 0.2s) infinite; }
+  .ps-edge .ps-iris, .ps-blink .ps-iris { animation: ps-look 7s calc(var(--i, 0) * -0.4s) ease-in-out infinite; }
+  .ps-title em::after { animation: ps-drift 5s ease-in-out infinite; }
+  .ps-title[data-armed]:not([data-in]) { opacity: 0; }
+  .ps-title[data-in] { animation: ps-land 0.6s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+  .ps-title[data-in] em::after { animation: ps-tear 0.9s 0.35s cubic-bezier(0.2, 1.8, 0.4, 1) backwards, ps-drift 5s 1.3s ease-in-out infinite; }
+  .ps-tell { animation: ps-pop 0.3s cubic-bezier(0.2, 1.7, 0.4, 1); }
+}
+@keyframes ps-turn { to { rotate: 1turn; } }
+@keyframes ps-wink { 0%, 3.4%, 100% { transform: none; } 1.7% { transform: scaleY(0.08); } }
+@keyframes ps-look { 0%, 30% { transform: translateX(-9px); } 40%, 62% { transform: translate(10px, 3px); } 72%, 90% { transform: translate(2px, -7px); } 100% { transform: translateX(-9px); } }
+@keyframes ps-drift { 0%, 100% { translate: 0.09em 0.05em; } 50% { translate: 0.14em 0.07em; } }
+@keyframes ps-tear { from { translate: 0 0; } }
+@keyframes ps-land { from { opacity: 0; transform: translateY(24px) rotate(-2deg); } }
+@keyframes ps-pop { from { scale: 0.6; opacity: 0; } }
+
+@media (max-width: 960px) {
+  .ps-grid { grid-template-columns: minmax(0, 1fr); }
+  .ps-stage { margin-top: 12px; }
+}
+@media (max-width: 640px) {
+  .ps-edge { top: -15px; gap: 3px; }
+  .ps-edge .ps-eye { width: 30px; height: 30px; }
+  .ps-grid { gap: 22px; }
+  .ps-title { margin-top: 14px; font-size: clamp(50px, 15.4vw, 68px); }
+  /* The phone, and the controls beside it where the other thumb is. */
+  .ps-stage { grid-template-columns: minmax(0, 1fr) auto; gap: 18px; }
+  .ps-phone { padding: 6px; border-radius: 40px; box-shadow: 0 0 0 2px var(--ps-cream), 0 0 0 5px var(--ps-ink), 8px 14px 0 5px var(--so-hot); margin-left: 5px; }
+  .ps-screen { border-radius: 34px; }
+  .ps-run { min-height: 54px; min-width: 118px; font-size: 22px; }
+  .ps-pad { gap: 26px; }
+  .ps-blink .ps-eye { width: 84px; }
+  .ps-blink { font-size: 20px; }
+  .ps-arrows { display: grid; gap: 10px; }
+  .ps-key[data-way='up'] { order: -1; }
+}
+
+/* ---------------------------------------------- the top bar's chip
+ * The name, cut across the middle: the halves slide apart and snap back together. */
+.top-now[data-world='psycho-split'] { --tab: #140e28; --tab-bg: #fff3df; --spark: #ffc23d; box-shadow: inset 0 0 0 2px #140e28, inset 0 0 0 4px #ff685b; }
+.top-now[data-world='psycho-split'] .top-tick { font: 400 16px/1.2 'Abril Fatface', Didot, serif; }
+.top-ps { display: inline-grid; padding-right: 5px; }
+.top-ps b { grid-area: 1 / 1; font-weight: inherit; clip-path: inset(-6px -6px 50% -6px); }
+.top-ps b + b { clip-path: inset(50% -6px -6px -6px); translate: 4px 0; color: #d23a27; }
+@media (prefers-reduced-motion: no-preference) {
+  .top-slot[data-on] .top-ps b + b { animation: top-ps-split 2.8s cubic-bezier(0.2, 1.5, 0.4, 1) infinite; }
+}
+@keyframes top-ps-split { 0%, 45% { translate: 0; color: #140e28; } 55%, 85% { translate: 4px 0; color: #d23a27; } 95%, 100% { translate: 0; color: #140e28; } }

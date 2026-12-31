@@ -1,20 +1,25 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { gameById } from '../../data/games';
 import gurpySrc from '../../assets/fun/gurpy.png';
 import mimicArt from '../../assets/carts/mimic.png';
 import { COUCH } from '../../data/couch-os';
-import { GAME_HUBS, ORBIT_ITEMS, SHOW_WATCH_MATCH, type OrbitItem } from '../../data/site';
+import { GAME_HUBS, isComing, ORBIT_ITEMS, type OrbitItem } from '../../data/site';
 import type { SkyLook } from '../HeroSky';
 import type { Fit } from '../../vendor/watch-match/fitlab';
 import { Watch } from '../watch-match/Watch';
 import { clock as clStamp, EMERALD, STAGE_COLOR } from '../../data/cufflink';
 import { CopyIcon, CuffWatch, Mark } from '../cufflink/parts';
+import { Eye } from '../PsychoSplitLaunch';
+import { ROLL } from '../sortswiper/folders';
+import { FobGlyph } from '../wristfob/FobWatch';
+import { Foe, WristfobWatch, type Show } from './ComingApps';
 import { ItemActions } from './ItemActions';
 import { LiveApp, type RelayState } from './LiveApps';
 import { BARS } from './lyrics';
 
-/* The hero's stage: a phone whose home screen is the work. The four apps sit
- * in the dock and the games fill the grid. It boots when the page loads.
+/* The hero's stage: a phone whose home screen is the work. Four apps sit in the
+ * dock; the rest, the ones still coming first, share the pages with the games.
+ * It boots when the page loads.
  * Tapping an icon opens it the way a phone opens an app: the home screen
  * dives into the icon, the app grows out of it behind a launch screen of its
  * own, and then it runs (see LiveApps).
@@ -26,7 +31,9 @@ import { BARS } from './lyrics';
  * Watch Watch Match pairs with, wearing the match, the Apple Watch Cufflink is
  * listening on and the words being said into it (while the phone's own island
  * goes red, blue, then mint), BitBounce's pads playing its beat, the words
- * RhymePage is singing, a game's sprites.
+ * RhymePage is singing, a game's sprites. The coming apps do it too: Wristfob's watch
+ * showing the same code, SortSwiper's loose photos, whoever Dozer is fighting, and
+ * Psycho Split's eyes, whose sky changes sides with each blink.
  *
  * The phone leans toward the pointer (or a finger) and tips back as the page
  * scrolls. Until the visitor opens something, notifications drop in one at a
@@ -35,6 +42,9 @@ import { BARS } from './lyrics';
 
 const APPS = ORBIT_ITEMS.filter((i) => i.ring === 'apps');
 const GAMES = ORBIT_ITEMS.filter((i) => i.ring === 'games');
+/** The dock holds four, as a phone's does: the first four that are out on the App Store. */
+const DOCK = APPS.filter((i) => i.stores?.ios.state === 'live').slice(0, 4);
+const SHELVED = APPS.filter((i) => !DOCK.includes(i));
 const HUB = GAME_HUBS[0];
 
 /** A home screen page holds twelve icons, four rows of three, as a phone's does; the rest go on the next page. */
@@ -45,8 +55,8 @@ const SHORTCUTS: Array<{ id: string; name: string; label: string; href: string; 
   { id: 'couch', name: 'COUCH·OS', label: 'COUCH·OS, my living-room console: see it below', href: '#couch-os', icon: COUCH.icon, tile: 'couch' },
   { id: 'carts', name: 'Cartridges', label: 'Game Boy Color cartridges: play them below', href: '#carts', icon: mimicArt, px: true, tile: 'cart' },
 ];
-type Slot = { kind: 'game'; item: OrbitItem } | { kind: 'link'; link: (typeof SHORTCUTS)[number] };
-const SLOTS: Slot[] = [...GAMES.map((item) => ({ kind: 'game' as const, item })), ...SHORTCUTS.map((link) => ({ kind: 'link' as const, link }))];
+type Slot = { kind: 'item'; item: OrbitItem } | { kind: 'link'; link: (typeof SHORTCUTS)[number] };
+const SLOTS: Slot[] = [...[...SHELVED, ...GAMES].map((item) => ({ kind: 'item' as const, item })), ...SHORTCUTS.map((link) => ({ kind: 'link' as const, link }))];
 const PAGES: Slot[][] = Array.from({ length: Math.ceil(SLOTS.length / PER_PAGE) }, (_, p) => SLOTS.slice(p * PER_PAGE, (p + 1) * PER_PAGE));
 
 /* Where things sit around the handset: which side, how far off its edge and
@@ -71,6 +81,15 @@ const WORD_SPOTS: Array<[Side, number]> = [['r', 12], ['l', 22], ['r', 32], ['l'
 const SUNG = BARS.flat();
 /** The words that rhyme are marked, as the app marks them. */
 const RHYMES = new Set(['bars', 'reservoirs']);
+
+/** Things of a coming app's own that hang around the handset, one to a spot (SPOTS), left side and right in turn. */
+const LOOSE: Record<string, Array<{ node: ReactNode; w: number; r: number }>> = {
+  // (Only on the left: Wristfob's watch hangs on the right.)
+  wristfob: (['key', null, 'bell', null, 'door', 'vault'] as const).map((k, i) => ({ node: k && <i className="hs-wf-key" data-lit={i === 2 || undefined}><FobGlyph name={k} /></i>, w: 62, r: [-10, 0, 8, 0, -6, 9][i] })),
+  sortswiper: [7, 11, 3, 2, 9, 5].map((n, i) => ({ node: <img src={ROLL[n].src} alt="" draggable={false} />, w: [92, 104, 78, 84, 88, 76][i], r: [-12, 9, 7, -8, 10, -6][i] })),
+  sleepmaster: [0, 9, 17, 25, 33, 40].map((kind, i) => ({ node: <Foe kind={kind} />, w: 96, r: [-6, 5, 4, -5, 6, -4][i] })),
+  'psycho-split': ['#2f7bea', '#ff685b', '#41edd0', '#ffc23d', '#ff7ab8', '#2f7bea'].map((c, i) => ({ node: <Eye style={{ '--i': i * 5, '--ps-disc': c } as CSSProperties} />, w: [66, 78, 52, 58, 62, 48][i], r: [-14, 10, 8, -9, 12, -10][i] })),
+};
 
 const NOTE_FIRST_MS = 3600;
 const NOTE_GAP_MS = 1700;
@@ -104,7 +123,7 @@ function boxIn(el: HTMLElement, screen: HTMLElement): Box {
 const MATCH_SPOTS: Array<[Side, number, number]> = [['l', 4, 26], ['l', 9, 44]];
 
 /** How the sky dresses for an open item. */
-function lookFor(item: OrbitItem, palette: string[] | null, fit: Fit | null, relay: RelayState['stage'] | null): SkyLook {
+function lookFor(item: OrbitItem, palette: string[] | null, fit: Fit | null, relay: RelayState['stage'] | null, show: Show | null): SkyLook {
   const { id, accent } = item;
   // A game brings both its colours, and a pixel-art game a pixel sky.
   if (item.ring === 'games') return { id, accent, second: gameById(id).theme.b, pixel: item.pixel ? 0.5 : 0 };
@@ -114,6 +133,13 @@ function lookFor(item: OrbitItem, palette: string[] | null, fit: Fit | null, rel
   if (id === 'watch-match') return { id, accent: fit?.faces[0]?.hex ?? accent, second: fit?.faces[1]?.hex ?? '#7c93d1', scan: true };
   // Cufflink's island colours the sky, and a waveform in it talks while the watch listens.
   if (id === 'cufflink') return { id, accent: relay ? STAGE_COLOR[relay] : accent, second: EMERALD, wave: relay === 'rec' ? 1 : 0.3 };
+  // Wristfob's sky warms while a code is up.
+  if (id === 'wristfob') return { id, accent: show?.app === 'wristfob' && show.shown !== null ? '#ffb14a' : accent, second: '#34496c' };
+  if (id === 'sortswiper') return { id, accent, second: '#ff8cc4' };
+  // Pixels, as the game is: night blue while he sleeps, a meadow's sky when he is out.
+  if (id === 'sleepmaster') return show?.app === 'sleepmaster' && show.out ? { id, accent: '#7ac4ff', second: '#5fc46a', pixel: 0.5 } : { id, accent: '#5a4bb0', second: '#8fb2ff', pixel: 0.5 };
+  // Two worlds, and the sky changes sides with the runner.
+  if (id === 'psycho-split') return show?.app === 'psycho-split' && show.world ? { id, accent: '#7a3bff', second: '#41edd0' } : { id, accent, second: '#ffc23d' };
   if (id === 'bitbounce') return { id, accent, second: '#ffc400', grid: true };
   return { id, accent, second: '#1c8f7a', lines: true };
 }
@@ -127,12 +153,13 @@ function Icon({ item, index, onOpen }: { item: OrbitItem; index: number; onOpen:
         type="button"
         className="hs-icon"
         style={{ ['--accent' as string]: item.accent } as CSSProperties}
-        aria-label={`Open ${item.name}, ${item.status}`}
+        aria-label={`Open ${item.name}, ${item.status}${isComing(item) ? ', coming soon' : ''}`}
         onClick={(e) => onOpen(item, e.currentTarget)}
       >
         <span className="hs-tile" data-ring={item.ring}>
           <img src={item.icon} alt="" draggable={false} data-px={item.pixel || undefined} />
         </span>
+        {isComing(item) && <i className="hs-soon" aria-hidden="true">Soon</i>}
         <span className="hs-name" aria-hidden="true">{item.name}</span>
       </button>
     </li>
@@ -163,11 +190,13 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
   /** Where Cufflink's relay is, which the island, the watch beside the phone and the sky show. */
   const [relay, setRelay] = useState<RelayState | null>(null);
   const relayStage = relay?.stage ?? null;
+  /** What one of the coming apps is doing. */
+  const [show, setShow] = useState<Show | null>(null);
   const tiltRef = useRef<HTMLDivElement>(null);
   const phoneRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const homeRef = useRef<HTMLDivElement>(null);
-  /** The home screen's pages of games, swiped sideways, and the one showing. */
+  /** The home screen's pages, swiped sideways, and the one showing. */
   const pagerRef = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
   const onPages = () => {
@@ -268,8 +297,8 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
 
   // The sky dresses for whatever is open.
   useEffect(() => {
-    onLook(open ? lookFor(open, palette, fit, relayStage) : null);
-  }, [open, palette, fit, relayStage, onLook]);
+    onLook(open ? lookFor(open, palette, fit, relayStage, show) : null);
+  }, [open, palette, fit, relayStage, show, onLook]);
 
   const launch = (item: OrbitItem, from: HTMLElement) => {
     const screen = screenRef.current;
@@ -314,6 +343,7 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
       setPalette(null);
       setFit(null);
       setRelay(null);
+      setShow(null);
       onGlow(false);
       screen?.style.removeProperty('--away');
       landing.current = opener.current;
@@ -390,6 +420,7 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
   }, []);
 
   const floaters = open?.ring === 'games' ? gameById(open.id).floaters.slice(0, SPOTS.length) : [];
+  const loose = open ? LOOSE[open.id] ?? [] : [];
   const sound = open?.id === 'morse' || open?.id === 'bitbounce';
 
   return (
@@ -430,10 +461,10 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
               </div>
 
               <div className="hs-home" ref={homeRef} inert={!!open}>
-                <div className="hs-pages" ref={pagerRef} onScroll={onPages} aria-label="Games">
+                <div className="hs-pages" ref={pagerRef} onScroll={onPages} aria-label="Apps and games">
                   {PAGES.map((page, p) => (
                     <ul key={p} className="hs-grid" aria-label={`Page ${p + 1} of ${PAGES.length}`}>
-                      {page.map((slot, i) => slot.kind === 'game' ? (
+                      {page.map((slot, i) => slot.kind === 'item' ? (
                         <Icon key={slot.item.id} item={slot.item} index={i} onOpen={launch} />
                       ) : (
                         <li key={slot.link.id} style={{ ['--i' as string]: i } as CSSProperties}>
@@ -458,15 +489,15 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
                         key={p}
                         type="button"
                         className="hs-page-dot"
-                        aria-label={`Page ${p + 1} of the games`}
+                        aria-label={`Go to page ${p + 1}`}
                         aria-current={p === page ? 'true' : undefined}
                         onClick={() => toPage(p)}
                       />
                     ))}
                   </div>
                 )}
-                <ul className="hs-dock" data-apps={APPS.length} aria-label="Apps">
-                  {APPS.map((item, i) => <Icon key={item.id} item={item} index={i} onOpen={launch} />)}
+                <ul className="hs-dock" aria-label="Apps out now">
+                  {DOCK.map((item, i) => <Icon key={item.id} item={item} index={i} onOpen={launch} />)}
                 </ul>
               </div>
 
@@ -502,7 +533,7 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
                   data-kind={open.screen.kind}
                   style={{ ['--accent' as string]: open.accent } as CSSProperties}
                 >
-                  <LiveApp item={open} still={still} onGlow={lamp} onBeat={hit} onPalette={paint} onFit={matched} onRelay={relayed} />
+                  <LiveApp item={open} still={still} onGlow={lamp} onBeat={hit} onPalette={paint} onFit={matched} onRelay={relayed} onShow={setShow} />
                   {/* The launch screen: the app's colour, its icon, its name, and a bar that fills its own way. */}
                   <div className="hs-splash" aria-hidden="true">
                     <i className="hs-splash-ring" />
@@ -554,6 +585,21 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
                 <img src={f.src} alt="" draggable={false} />
               </span>
             ))}
+            {/* What comes loose from a coming app: its keys, its photos, its monsters, its eyes. */}
+            {loose.map(({ node, w, r }, i) => (
+              <span
+                key={`${open?.id}-${i}`}
+                className="hs-floater hs-loose"
+                data-of={open?.id}
+                data-side={SPOTS[i][0]}
+                style={{ ...spot(...SPOTS[i]), '--w': `${w}px`, '--r': `${r}deg`, '--depth': 0.5 + (i % 3) * 0.4, '--speed': `${5 + (i % 4)}s`, '--i': i } as CSSProperties}
+              >
+                {node}
+              </span>
+            ))}
+            {open?.id === 'wristfob' && show?.app === 'wristfob' && (
+              <span className="hs-wf-pair" data-side="r" style={spot('r', 4, 14) as CSSProperties}><WristfobWatch at={show.at} shown={show.shown} /></span>
+            )}
             {open?.id === 'morse' && pulses.map((p) => <i key={p.id} className="hs-pulse" data-long={p.long || undefined} />)}
             {open?.id === 'kilopixel' && palette && CHIPS.map(([side, gap, top, size, depth], i) => (
               <i
@@ -565,12 +611,12 @@ export function HomeScreen({ still, onPickGame, onLook, onGlow, onBeat }: {
               />
             ))}
             {/* Watch Match: the Apple Watch it pairs with, wearing the match, and the two colours by name. */}
-            {SHOW_WATCH_MATCH && open?.id === 'watch-match' && fit && (
+            {open?.id === 'watch-match' && fit && (
               <span className="hs-wm-pair" data-side="r" style={spot('r', 4, 14) as CSSProperties}>
                 <Watch face="dress" fit={fit} still={still} label="" className="hs-wm-watch" />
               </span>
             )}
-            {SHOW_WATCH_MATCH && open?.id === 'watch-match' && fit?.faces.slice(0, 2).map((f, i) => (
+            {open?.id === 'watch-match' && fit?.faces.slice(0, 2).map((f, i) => (
               <span
                 key={`${fit.id}-${i}`}
                 className="hs-wm-chip"

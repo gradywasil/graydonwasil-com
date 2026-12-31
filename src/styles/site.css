@@ -322,6 +322,13 @@ a.store-btn:hover {
 a.store-btn { translate: var(--lx, 0) var(--ly, 0); }
 a.store-btn:active { transform: translateY(1px) scale(0.98); }
 .store-btn[data-soon] { border-style: dashed; border-color: #8a8a8a; cursor: default; }
+a.store-btn[data-soon] { cursor: pointer; }
+/* Where a "Coming soon" goes: the app's own site. */
+.store-btn-go {
+  flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin-left: 4px; border-radius: 50%;
+  background: var(--store-flag, var(--ginger)); color: #160b02; font: 700 14px/1 var(--body); transition: rotate 0.3s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+a.store-btn:hover .store-btn-go { rotate: 45deg; }
 .store-logo { width: 28px; height: 28px; flex: none; }
 .store-ios .store-logo { width: 26px; height: 26px; margin-top: -3px; }
 .store-btn-text { display: grid; line-height: 1.05; }

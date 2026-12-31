@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import { ORBIT_ITEMS, type OrbitItem } from '../../data/site';
+import { isComing, ORBIT_ITEMS, type OrbitItem } from '../../data/site';
 import { StoreButtons } from '../StoreButtons';
 
 /* A hero without an orbit: five posters stacked like spines on a shelf, one
@@ -61,7 +61,7 @@ function Art({ world }: { world: World }): ReactNode {
     );
   }
   if (screen && 'src' in screen) return <img className="ws-phone" src={screen.src} alt="" width={screen.w} height={screen.h} draggable={false} />;
-  return null;
+  return world.item ? <img className="ws-phone" src={world.item.icon} alt="" width="256" height="256" draggable={false} /> : null;
 }
 
 export function WorldStack({ still, onLight }: { still: boolean; onLight: (accent: string, id: string) => void }) {
@@ -111,7 +111,7 @@ export function WorldStack({ still, onLight }: { still: boolean; onLight: (accen
             <div className="ws-body" id={`ws-${world.id}`} inert={!on}>
               <p className="ws-line">{world.line}</p>
               <div className="ws-actions">
-                {item?.stores && <StoreButtons stores={item.stores} app={item.name} pill />}
+                {item?.stores && <StoreButtons stores={item.stores} app={item.name} site={isComing(item) ? item.site : undefined} pill />}
                 {item && !item.stores && (
                   <a className="ws-go" href={item.href} target="_blank" rel="noopener noreferrer">{item.cta} <span aria-hidden="true">&#8599;</span></a>
                 )}

@@ -10,7 +10,8 @@ import appPocket from '../assets/kilopixel/app-pocket.webp';
 import appArcade from '../assets/kilopixel/app-arcade.webp';
 import appTerminal from '../assets/kilopixel/app-terminal.webp';
 import appCandy from '../assets/kilopixel/app-candy.webp';
-import { KILOPIXEL } from '../data/site';
+import { KILOPIXEL, appNumber } from '../data/site';
+import { useInView } from '../lib/useInView';
 import { useReveal } from '../lib/useReveal';
 import type { Renderer, Settings } from '../vendor/kilopixel/renderer';
 import type { LookTheme, StarterPreset } from '../vendor/kilopixel/looks';
@@ -87,19 +88,6 @@ interface Engine {
 
 const scaled = (s: Settings, width: number): Settings =>
   ({ ...s, palette: [...s.palette], pixelSize: Math.max(2, Math.round((s.pixelSize * width) / 480)) });
-
-function useInView<T extends Element>(margin: string) {
-  const ref = useRef<T>(null);
-  const [inView, setInView] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver((es) => setInView(es[es.length - 1].isIntersecting), { rootMargin: margin });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [margin]);
-  return [ref, inView] as const;
-}
 
 export function KilopixelLaunch({ still }: { still: boolean }) {
   const titleRef = useReveal<HTMLHeadingElement>();
@@ -390,7 +378,7 @@ export function KilopixelLaunch({ still }: { still: boolean }) {
           <p className="kicker kp-kicker">
             <AppleLogo className="kicker-logo" />
             <AndroidLogo className="kicker-logo" />
-            App #2 &middot; iPhone &amp; Android
+            App #{appNumber('kilopixel')} &middot; iPhone &amp; Android
           </p>
           <p className="kp-brand">
             <img src={KILOPIXEL.icon} alt="" width="48" height="48" />

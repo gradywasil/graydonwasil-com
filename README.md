@@ -11,9 +11,15 @@ This repository powers [graydonwasil.com](https://graydonwasil.com): one scrolli
 | Section | What it does |
 |---|---|
 | **Hero** (`#top`) | Headline, "Meet the apps" and "Play a game", a "Who is Grady?" thumbnail that plays the intro reel, a "Ships to iPhone, Android, Web" label, and Gurpy with the apps on an inner ring and the games on an outer ring, orbiting around him. Pick anything in orbit and the card below shows it: apps get an App Store and a Google Play pill; for games, "See it below" opens that game's splash. Until you pick something, it gives a slow guided tour. Gurpy's eyes follow the pointer and he comments on each pick. |
-| **Morse** (`#morse`) | App #1, for iPhone and Android. Type a message and two phones run the real Morse interface (its own markup and stylesheet) at the app's Standard speed, 8 WPM: the sender's Broadcast screen scrolls its paper tape while the flashlight in its top-right corner fires, and the receiver, turned toward it, shows its camera seeing the light, punches its own tape, and decodes the message letter by letter. Optional sound. App Store and Google Play buttons, the testers group, and the web app. |
-| **Kilopixel** (`#kilopixel`) | App #2, for iPhone and Android, in its own world. A viewfinder runs Kilopixel's real engine on two sample photos: all 49 built-in looks in a filterable rail, a die to roll one, an auto-tour for passive visitors, and a lens that shows the original photo. Below: the real app in its six themes, a GIF it exported, and the feature list. On phones those three tiles swipe sideways. |
-| **BitBounce** (`#bitbounce`) | App #3, a music studio in a TestFlight beta for iPhone and iPad, Android to follow, styled like bitbounce.app. The real app on an iPhone and iPad, TestFlight and Google Play buttons, and a one-bar, four-lane groovebox: tap steps, press play. |
+| **Cufflink** (`#cufflink`) | App #1, for iPhone and Apple Watch. Talk to the watch, and the text lands on the iPhone ready to copy. |
+| **Watch Match** (`#watch-match`) | App #2, for iPhone and Apple Watch. Scan an outfit, get the Apple Watch colours that match it. |
+| **Kilopixel** (`#kilopixel`) | App #3, for iPhone and Android, in its own world. A viewfinder runs Kilopixel's real engine on two sample photos: all 49 built-in looks in a filterable rail, a die to roll one, an auto-tour for passive visitors, and a lens that shows the original photo. Below: the real app in its six themes, a GIF it exported, and the feature list. On phones those three tiles swipe sideways. |
+| **Morse** (`#morse`) | App #4, for iPhone and Android. Type a message and two phones run the real Morse interface (its own markup and stylesheet) at the app's Standard speed, 8 WPM: the sender's Broadcast screen scrolls its paper tape while the flashlight in its top-right corner fires, and the receiver, turned toward it, shows its camera seeing the light, punches its own tape, and decodes the message letter by letter. Optional sound. App Store and Google Play buttons, the testers group, and the web app. |
+| **Wristfob** (`#wristfob`) | Coming soon. A locked door, a keypad, and the code on your watch. |
+| **SortSwiper** (`#sortswiper`) | Coming soon. A messy camera roll to drag into folders. |
+| **Sleepmaster** (`#sleepmaster`) | Coming soon. The real game: pick or draw a night's sleep and watch the hero fight on it. |
+| **Psycho Split** (`#psycho-split`) | Coming soon. Run the stairs, blink between two worlds. |
+| **BitBounce** (`#bitbounce`) | App #9, a music studio in a TestFlight beta for iPhone and iPad, Android to follow, styled like bitbounce.app. The real app on an iPhone and iPad, TestFlight and Google Play buttons, and a one-bar, four-lane groovebox: tap steps, press play. |
 | **RhymePage** (`#rhymepage`) | A slim band for the web app, with a rehearse-in-time lyric toy. |
 | **Games** (`#games`) | A splash card that takes on the selected game's branding from Gurpy Games (colours, logo, tagline, screen, and floating sprites that drift on their own and lean toward the pointer), a reel of all eleven games to pick from or spin, and links to the Gurpy Games and Infinite Monkey Industries hubs. |
 | **More** (`#more`) | VOXCHAIN and CarsDB as logo tiles, Arranged Godly as its dream-device console, plus a drawer holding the 16 browser experiments. |
@@ -33,11 +39,12 @@ A small Gurpy follows you into the corner once the hero scrolls away and comment
 
 ## Store status
 
-Kilopixel and Morse are both on the App Store. Both are in Google Play closed testing. Every store button comes from one place: the `stores` field of `MORSE` and `KILOPIXEL` in `src/data/site.ts`. Each platform has a state:
+Cufflink, Watch Match, Kilopixel and Morse are on the App Store; Kilopixel and Morse are in Google Play closed testing. Every store button comes from one place: the `stores` field of each app in `src/data/site.ts`. Changing an app's state there changes its section, its phone sheet and its /links card. (/links leaves out a Google Play beta; a `live` listing shows there.) Each platform has a state:
 
 | State | Button |
 |---|---|
 | `review` | "Coming soon to the App Store", dashed, with an "In review" flag. Not a link. |
+| `soon` | "Coming soon to the App Store", dashed. When the app is in no store at all, it links to the app's own site. |
 | `beta` | "Join the beta on Google Play" (or "Test it on TestFlight" for iOS), linking to the tester opt-in. |
 | `live` | "Download on the App Store" / "Get it on Google Play", linking to the listing. |
 
@@ -67,6 +74,7 @@ npm run dev
 |---|---|
 | `src/data/site.ts` | App store states and links, orbit items, game hubs, side projects |
 | `src/data/games.json` + `src/assets/games/` | Generated game branding (per-game floater fixes for this site live in `FLOATER_FIX` in `src/data/games.ts`, so a re-sync keeps them). Run `python scripts/sync-games.py` (needs Pillow and the `arcade-ad` repo beside this one) after Gurpy Games changes |
+| `scripts/sync-coming-apps.py` | Copies the art, data and engine for the Wristfob, SortSwiper, Sleepmaster and Psycho Split sections from those apps' folders |
 | `src/data/experiments.ts` | The 16 experiments |
 | `src/components/` | One component per section, plus `GurpyFace` (the canvas mascot), `Orbit` (the hero rings), and `StoreButtons` (the App Store and Google Play pair) |
 | `src/styles/morse-app.css` + `src/components/MorsePhones.tsx` | The Morse app's own stylesheet, scoped under `.mapp` and limited to its phone layout, and the app's markup for the two demo phones. Regenerate the CSS with `python scripts/sync-morse-ui.py [path/to/morse-code/native-web]` after the app's look changes; demo-only tweaks live in `site.css` under `.mapp`. |

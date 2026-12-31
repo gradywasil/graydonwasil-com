@@ -6,6 +6,7 @@ import type { AppStores, StoreLink } from '../data/site';
  *   review  "Coming soon to the App Store", not a link
  *   beta    "Join the beta on Google Play" / "Test it on TestFlight"
  *   live    "Download on the App Store" / "Get it on Google Play"
+ * With the app's own `site`, a button for a store it is not in yet goes there instead of nowhere.
  * An app with no Android version (no `android` in its stores) gets the App
  * Store alone. These are drawn to sit together as a pair. When a listing goes public it
  * is fine to keep them, or to swap in Apple's and Google's official badges. */
@@ -58,7 +59,7 @@ const SHORT: Record<StoreLink['state'], string> = { soon: 'Soon', review: 'In re
 const storeName = (platform: Platform, link: StoreLink) =>
   platform === 'android' ? 'Google Play' : link.state === 'beta' ? 'TestFlight' : 'App Store';
 
-export function StoreButton({ platform, link, pill }: { platform: Platform; link: StoreLink; pill?: boolean }) {
+export function StoreButton({ platform, link, pill, site }: { platform: Platform; link: StoreLink; pill?: boolean; site?: string }) {
   const name = storeName(platform, link);
   const Logo = platform === 'ios' ? AppleLogo : PlayLogo;
   const soon = link.state === 'review' || link.state === 'soon' || !link.url;
@@ -82,6 +83,15 @@ export function StoreButton({ platform, link, pill }: { platform: Platform; link
     </>
   );
 
+  if (soon && site) {
+    return (
+      <a className={cls} data-soon="" href={site} target="_blank" rel="noopener noreferrer">
+        {body}
+        {!pill && <span className="store-btn-go" aria-hidden="true">&#8599;</span>}
+        <span className="sr-only"> (not out yet: opens the app&rsquo;s own site in a new tab)</span>
+      </a>
+    );
+  }
   if (soon) {
     return (
       <span className={cls} data-soon="">
@@ -99,16 +109,18 @@ export function StoreButton({ platform, link, pill }: { platform: Platform; link
   );
 }
 
-export function StoreButtons({ stores, app, pill, className }: {
+export function StoreButtons({ stores, app, pill, site, className }: {
   stores: AppStores;
   app: string;
   pill?: boolean;
+  /** The app's own site, for an app that is not out yet: its "Coming soon" goes there. */
+  site?: string;
   className?: string;
 }) {
   return (
     <div className={`store-row ${className ?? ''}`} role="group" aria-label={`Get ${app}`}>
-      <StoreButton platform="ios" link={stores.ios} pill={pill} />
-      {stores.android && <StoreButton platform="android" link={stores.android} pill={pill} />}
+      <StoreButton platform="ios" link={stores.ios} pill={pill} site={site} />
+      {stores.android && <StoreButton platform="android" link={stores.android} pill={pill} site={site} />}
     </div>
   );
 }

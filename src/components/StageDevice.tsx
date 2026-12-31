@@ -28,7 +28,7 @@ export function MorseScreen() {
   return <SenderScreen v={view} />;
 }
 
-function StageDevice({ screen, accent, leaving }: { screen: StageScreen; accent: string; leaving?: boolean }) {
+function StageDevice({ screen, icon, accent, leaving }: { screen: StageScreen; icon: string; accent: string; leaving?: boolean }) {
   const shared = { 'data-leaving': leaving || undefined, style: { ['--accent' as string]: accent } };
   if (screen.kind === 'browser') {
     return (
@@ -44,6 +44,9 @@ function StageDevice({ screen, accent, leaving }: { screen: StageScreen; accent:
         <img src={screen.src} alt="" width={screen.w} height={screen.h} draggable={false} />
       </figure>
     );
+  }
+  if (screen.kind === 'live') {
+    return <figure className="stage-device stage-phone stage-icon" {...shared}><img src={icon} alt="" width="256" height="256" draggable={false} /></figure>;
   }
   if (screen.kind === 'morse') {
     return <div className="stage-device stage-phone stage-morse" {...shared}><MorseScreen /></div>;
@@ -73,8 +76,8 @@ export function StageCentre({ item }: { item: OrbitItem }) {
 
   return (
     <>
-      {leaving && <StageDevice key={`out-${leaving.id}`} screen={leaving.screen} accent={leaving.accent} leaving />}
-      <StageDevice key={shown.id} screen={shown.screen} accent={shown.accent} />
+      {leaving && <StageDevice key={`out-${leaving.id}`} screen={leaving.screen} icon={leaving.icon} accent={leaving.accent} leaving />}
+      <StageDevice key={shown.id} screen={shown.screen} icon={shown.icon} accent={shown.accent} />
     </>
   );
 }

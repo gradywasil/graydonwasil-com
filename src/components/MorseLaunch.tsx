@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createAudioContext, unmuteOnIOS } from '../lib/audio';
-import { MORSE } from '../data/site';
+import { MORSE, appNumber } from '../data/site';
 import { clean, letters, schedule } from '../lib/morse';
 import { tapeGroups } from '../lib/morse-tape';
 import { useReveal } from '../lib/useReveal';
@@ -140,7 +140,7 @@ export function MorseLaunch() {
           <p className="kicker morse-kicker">
             <AppleLogo className="kicker-logo" />
             <AndroidLogo className="kicker-logo" />
-            App #1 &middot; iPhone &amp; Android
+            App #{appNumber('morse')} &middot; iPhone &amp; Android
           </p>
           <h2 className="morse-title" id="morse-title" ref={title}>
             <span className="sr-only">My first app is finally in your pocket.</span>

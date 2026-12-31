@@ -30,7 +30,9 @@ import { GAMES } from './games';
  * The URL is https://apps.apple.com/app/id<Apple ID>, where the Apple ID is
  * the number under App Information in App Store Connect.
  * An app with no Android version at all (Watch Match and Cufflink need an
- * Apple Watch) leaves `android` out: it shows the App Store alone and says why. */
+ * Apple Watch) leaves `android` out: it shows the App Store alone and says why.
+ * An app that is not out yet has a "Coming soon" button that goes to its own
+ * site, here and on /links. Putting its App Store link in is all a release takes. */
 export type StoreState = 'soon' | 'review' | 'beta' | 'live';
 export interface StoreLink { state: StoreState; url?: string }
 export interface AppStores { ios: StoreLink; android?: StoreLink }
@@ -60,11 +62,6 @@ export const KILOPIXEL = {
   }),
 };
 
-/** Watch Match is not out yet. It has a "Coming soon" card on /links; false keeps it off the main site
- *  (its section, icon, chip and mentions). Some of its unused code still ships in the bundle.
- *  Set it to true to bring the main site's part back. */
-export const SHOW_WATCH_MATCH = false;
-
 /** Watch Match: scan your outfit, get the Apple Watch colors that match it, and a live face to wear them on.
  *  iPhone and Apple Watch only, so there is no Android listing. */
 export const WATCH_MATCH = {
@@ -73,8 +70,8 @@ export const WATCH_MATCH = {
   /** What it needs, said wherever its store button is, since there is no Google Play button beside it. */
   needs: 'iPhone + Apple Watch',
   stores: stores({
-    // Once Apple approves it: { state: 'live', url: 'https://apps.apple.com/us/app/watch-match/id<Apple ID>' }
-    ios: { state: 'soon' },
+    // Out since 2026-12-31, as "Watch Match: Outfit Colors".
+    ios: { state: 'live', url: 'https://apps.apple.com/us/app/watch-match-outfit-colors/id6847950371' },
   }),
 };
 
@@ -91,71 +88,49 @@ export const CUFFLINK = {
   }),
 };
 
-/** SortSwiper is not out yet: its card on /links says "Coming soon" and goes to its own site. It has no section,
- *  dock icon or chip on the main site yet. false takes it off the page and out of what ships.
- *  To release it: put its App Store link in `ios` below. */
-export const SHOW_SORTSWIPER = true;
-
-/** SortSwiper: swipe through photos and files, and drag each one, or a stack of them, into a folder.
- *  iPhone and iPad only, so there is no Android listing. (Nothing at all while it is hidden, so its
- *  name, icon and address stay out of the bundle.) */
-export const SORTSWIPER = SHOW_SORTSWIPER ? {
+/** SortSwiper: swipe through photos and files, and drag each one, or a stack of them, into a folder. */
+export const SORTSWIPER = {
   site: 'https://sortswiper.arrangedgodly.com/',
   icon: sortswiperIcon,
+  needs: 'iPhone & iPad',
   stores: stores({
     // Once Apple approves it: { state: 'live', url: 'https://apps.apple.com/us/app/<name>/id<Apple ID>' }
     ios: { state: 'soon' },
   }),
-} : null;
+};
 
-/** Wristfob is not out yet: its card on /links says "Coming soon" and goes to its own site. It has no section,
- *  dock icon or chip on the main site yet. false takes it off the page and out of what ships.
- *  To release it: put its App Store link in `ios` below. */
-export const SHOW_WRISTFOB = true;
-
-/** Wristfob: the codes you need for a second, on your wrist: tap a button, see the code, and it hides again.
- *  iPhone and Apple Watch only, so there is no Android listing. (Nothing at all while it is hidden, so its
- *  name, icon and address stay out of the bundle.) */
-export const WRISTFOB = SHOW_WRISTFOB ? {
+/** Wristfob: the codes you need for a second, on your wrist: tap a button, see the code, and it hides again. */
+export const WRISTFOB = {
   site: 'https://wristfob.arrangedgodly.com/',
   icon: wristfobIcon,
+  needs: 'iPhone + Apple Watch',
   stores: stores({
     // Once Apple approves it: { state: 'live', url: 'https://apps.apple.com/us/app/<name>/id<Apple ID>' }
     ios: { state: 'soon' },
   }),
-} : null;
+};
 
-/** Psycho Split is not out yet: its card on /links says "Coming soon" and goes to its own site. It has no section,
- *  dock icon or chip on the main site yet. false takes it off the page and out of what ships.
- *  To release it: put its App Store link in `ios` below. */
-export const SHOW_PSYCHO_SPLIT = true;
-
-/** Psycho Split: an endless runner on impossible stairs, for iPhone. (Nothing at all while it is hidden, so
- *  its name, icon and address stay out of the bundle.) */
-export const PSYCHO_SPLIT = SHOW_PSYCHO_SPLIT ? {
+/** Psycho Split: an endless runner on impossible stairs, with two worlds you blink between. */
+export const PSYCHO_SPLIT = {
   site: 'https://psychosplit.arrangedgodly.com/',
   icon: psychoSplitIcon,
+  needs: 'iPhone',
   stores: stores({
     // Once Apple approves it: { state: 'live', url: 'https://apps.apple.com/us/app/<name>/id<Apple ID>' }
     ios: { state: 'soon' },
   }),
-} : null;
+};
 
-/** Sleepmaster is not out yet: its card on /links says "Coming soon" and goes to its own site. It has no section,
- *  dock icon or chip on the main site yet. false takes it off the page and out of what ships.
- *  To release it: put its App Store link in `ios` below. */
-export const SHOW_SLEEPMASTER = true;
-
-/** Sleepmaster: a sleep game for iPhone and Apple Watch, whose hero fights on the sleep you get. (Nothing at
- *  all while it is hidden, so its name, icon and address stay out of the bundle.) */
-export const SLEEPMASTER = SHOW_SLEEPMASTER ? {
+/** Sleepmaster: a sleep game, whose hero fights on the sleep you get. */
+export const SLEEPMASTER = {
   site: 'https://sleepmaster.arrangedgodly.com/',
   icon: sleepmasterIcon,
+  needs: 'iPhone + Apple Watch',
   stores: stores({
     // Once Apple approves it: { state: 'live', url: 'https://apps.apple.com/us/app/<name>/id<Apple ID>' }
     ios: { state: 'soon' },
   }),
-} : null;
+};
 
 export const BITBOUNCE = {
   site: 'https://bitbounce.app/',
@@ -190,7 +165,9 @@ export type StageScreen =
   | { kind: 'phone'; src: string; w: number; h: number }
   | { kind: 'browser'; src: string; w: number; h: number; host: string }
   | { kind: 'morse' }
-  | { kind: 'lyrics' };
+  | { kind: 'lyrics' }
+  /** An app that only runs live, with no screenshot to stand in for it. */
+  | { kind: 'live' };
 
 export interface OrbitItem {
   id: string;
@@ -202,6 +179,8 @@ export interface OrbitItem {
   line: string;
   /** Apps with store listings show a button per store instead of href/cta. */
   stores?: AppStores;
+  /** The app's own site. While the app is not out yet, its "Coming soon" button goes there. */
+  site?: string;
   href?: string;
   cta?: string;
   section: string;
@@ -209,50 +188,79 @@ export interface OrbitItem {
   screen: StageScreen;
 }
 
+/** The apps in their running order, for the whole site: the sections down the page, the hero's phone, the top bar's
+ *  folder, "App #3", and the cards on /links. What is out on the App Store, then what is coming, then the rest. */
 const APP_ITEMS: OrbitItem[] = [
-  {
-    id: 'morse', ring: 'apps', name: 'Morse', icon: morseIcon, status: 'iPhone & Android',
-    line: 'Send a message with light and sound. Another phone reads it back.',
-    stores: MORSE.stores, section: 'morse',
-    accent: '#f7b24c', screen: { kind: 'morse' },
-  },
-  {
-    id: 'kilopixel', ring: 'apps', name: 'Kilopixel', icon: kilopixelIcon, status: 'iPhone & Android',
-    line: 'A live pixel camera for photos, video and GIFs. One camera, 49 looks.',
-    stores: KILOPIXEL.stores, section: 'kilopixel',
-    accent: '#ff6a1f',
-    screen: { kind: 'phone', src: kilopixelScreen, w: 540, h: 1169 },
-  },
-  ...(SHOW_WATCH_MATCH ? [{
-    id: 'watch-match', ring: 'apps', name: 'Watch Match', icon: watchMatchIcon, status: 'iPhone & Apple Watch',
-    line: 'Scan your outfit. Get the Apple Watch colors that match it, by name, on a live face.',
-    stores: WATCH_MATCH.stores, section: 'watch-match',
-    // The laser that reads the outfit: the oranges are Kilopixel's and BitBounce's.
-    accent: '#b3e5ff',
-    screen: { kind: 'phone', src: watchMatchFace, w: 410, h: 502 },
-  } satisfies OrbitItem] : []),
   {
     id: 'cufflink', ring: 'apps', name: 'Cufflink', icon: cufflinkIcon, status: 'iPhone & Apple Watch',
     line: 'Talk into your Apple Watch. The words land on your iPhone as text, ready to paste.',
-    stores: CUFFLINK.stores, section: 'cufflink',
+    stores: CUFFLINK.stores, site: CUFFLINK.site, section: 'cufflink',
     // The app's mint: what glows when the text is ready to copy.
     accent: '#3cf2a8',
     screen: { kind: 'phone', src: cufflinkScreen, w: 540, h: 1169 },
   },
   {
+    id: 'watch-match', ring: 'apps', name: 'Watch Match', icon: watchMatchIcon, status: 'iPhone & Apple Watch',
+    line: 'Scan your outfit. Get the Apple Watch colors that match it, by name, on a live face.',
+    stores: WATCH_MATCH.stores, site: WATCH_MATCH.site, section: 'watch-match',
+    // The laser that reads the outfit: the oranges are Kilopixel's and BitBounce's.
+    accent: '#b3e5ff',
+    screen: { kind: 'phone', src: watchMatchFace, w: 410, h: 502 },
+  },
+  {
+    id: 'kilopixel', ring: 'apps', name: 'Kilopixel', icon: kilopixelIcon, status: 'iPhone & Android',
+    line: 'A live pixel camera for photos, video and GIFs. One camera, 49 looks.',
+    stores: KILOPIXEL.stores, site: KILOPIXEL.site, section: 'kilopixel',
+    accent: '#ff6a1f',
+    screen: { kind: 'phone', src: kilopixelScreen, w: 540, h: 1169 },
+  },
+  {
+    id: 'morse', ring: 'apps', name: 'Morse', icon: morseIcon, status: 'iPhone & Android',
+    line: 'Send a message with light and sound. Another phone reads it back.',
+    stores: MORSE.stores, site: MORSE.site, section: 'morse',
+    accent: '#f7b24c', screen: { kind: 'morse' },
+  },
+  {
+    id: 'wristfob', ring: 'apps', name: 'Wristfob', icon: wristfobIcon, status: 'iPhone & Apple Watch',
+    line: 'Tap a button, see the code, watch it hide again.',
+    stores: WRISTFOB.stores, site: WRISTFOB.site, section: 'wristfob',
+    accent: '#ff745e', screen: { kind: 'live' },
+  },
+  {
+    id: 'sortswiper', ring: 'apps', name: 'SortSwiper', icon: sortswiperIcon, status: 'iPhone & iPad',
+    line: 'Swipe through the mess. Drag it where it belongs.',
+    stores: SORTSWIPER.stores, site: SORTSWIPER.site, section: 'sortswiper',
+    accent: '#9162ff', screen: { kind: 'live' },
+  },
+  {
+    id: 'sleepmaster', ring: 'apps', name: 'Sleepmaster', icon: sleepmasterIcon, status: 'iPhone & Apple Watch',
+    line: 'Your sleep powers a tiny hero. Rest up, then watch him fight.',
+    stores: SLEEPMASTER.stores, site: SLEEPMASTER.site, section: 'sleepmaster',
+    accent: '#8fb2ff', screen: { kind: 'live' },
+  },
+  {
+    id: 'psycho-split', ring: 'apps', name: 'Psycho Split', icon: psychoSplitIcon, status: 'iPhone',
+    line: 'Run the stairs. Blink to the other side. Try to stay in one piece.',
+    stores: PSYCHO_SPLIT.stores, site: PSYCHO_SPLIT.site, section: 'psycho-split',
+    accent: '#ff685b', screen: { kind: 'live' },
+  },
+  {
     id: 'bitbounce', ring: 'apps', name: 'BitBounce', icon: bitbounceIcon, status: 'iPhone & iPad beta',
     line: 'Make the beat, then make it a song. A music studio built like a toy groovebox.',
-    stores: BITBOUNCE.stores, section: 'bitbounce',
+    stores: BITBOUNCE.stores, site: BITBOUNCE.site, section: 'bitbounce',
     accent: '#ff5a1f',
     screen: { kind: 'phone', src: bitbounceScreen, w: 720, h: 1565 },
   },
   {
     id: 'rhymepage', ring: 'apps', name: 'RhymePage', icon: rhymepageIcon, status: 'Web app',
     line: 'Write lyrics, sync them to a track, rehearse in time.',
-    href: RHYMEPAGE.site, cta: 'Open RhymePage', section: 'rhymepage',
+    href: RHYMEPAGE.site, cta: 'Open RhymePage', site: RHYMEPAGE.site, section: 'rhymepage',
     accent: '#4be38f', screen: { kind: 'lyrics' },
   },
 ];
+
+/** Not in any store yet, not even in beta: all its button can do is send you to its site. */
+export const isComing = (a: Pick<OrbitItem, 'stores'>) => !!a.stores && !a.stores.ios.url && !a.stores.android?.url;
 
 // Every game, ordered so neighbouring sprites look different from each other.
 const ORBIT_GAMES = ['brain-splitter', 'imu', 'numdrop', 'magic-gunden', 'imi', 'dungeon-groove', 'imw', 'imt', 'im-merger', 'im-shred', 'ims', 'imv'];
@@ -271,7 +279,7 @@ const GAME_ITEMS: OrbitItem[] = ORBIT_GAMES.map((id) => {
 
 export const ORBIT_ITEMS = [...APP_ITEMS, ...GAME_ITEMS];
 
-/** "App #3": where an app comes in the running order, counting only the ones on show. */
+/** "App #3": where an app comes in the running order. */
 export const appNumber = (id: string) => APP_ITEMS.findIndex((a) => a.id === id) + 1;
 
 export const GAME_HUBS = [

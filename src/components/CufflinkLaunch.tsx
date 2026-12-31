@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { PHRASES, STAGE_COLOR, STYLES, type CleanupStyle } from '../data/cufflink';
 import { appNumber, CUFFLINK } from '../data/site';
+import { useInView } from '../lib/useInView';
 import { useReveal } from '../lib/useReveal';
 import { History } from './cufflink/History';
 import { CuffWatch, Island, MicIcon } from './cufflink/parts';
@@ -36,19 +37,6 @@ const Speech: RecognitionCtor | undefined = typeof window === 'undefined'
   ? undefined
   : (window as unknown as { SpeechRecognition?: RecognitionCtor; webkitSpeechRecognition?: RecognitionCtor }).SpeechRecognition
     ?? (window as unknown as { webkitSpeechRecognition?: RecognitionCtor }).webkitSpeechRecognition;
-
-function useInView<T extends Element>() {
-  const ref = useRef<T>(null);
-  const [inView, setInView] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver((es) => setInView(es[es.length - 1].isIntersecting));
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return [ref, inView] as const;
-}
 
 /** The waveform along the section's top edge: one bar each, its own height and pace. */
 const EDGE = Array.from({ length: 72 }, (_, i) => ({ h: 0.25 + 0.75 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.43)), d: (i * 37) % 23 }));

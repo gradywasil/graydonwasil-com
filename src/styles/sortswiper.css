@@ -1,0 +1,142 @@
+/* ------------------------------------------------------------- sortswiper
+ * SortSwiper's own world, from sortswiper.arrangedgodly.com: a violet desk covered in photos and a
+ * drawer of candy-coloured folders. Anybody does the shouting, Figtree the talking. */
+
+.world-ss, .hs-ss {
+  --ss-violet: #6632ef; --ss-deep: #4a1bc4; --ss-ink: #1b1330; --ss-paper: #fffaff; --ss-glow: #8ff7e2;
+  --ss-loud: 'Anybody', 'Arial Black', system-ui, sans-serif;
+  --ss-sans: 'Figtree', system-ui, -apple-system, sans-serif;
+  --ss-pop: cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.world-ss[data-soon] {
+  --so-sans: var(--ss-sans); --so-ink: var(--ss-paper); --so-dim: rgb(255 250 255 / 0.86); --so-hot: var(--ss-glow); --so-line: rgb(255 250 255 / 0.34);
+  overflow: clip; overflow-clip-margin: 40px;
+  background: radial-gradient(60% 70% at 26% 40%, #7d4bff, transparent 70%), var(--ss-violet);
+}
+.world-ss .so-lede b { color: var(--ss-paper); }
+
+/* The top edge: folder tabs sticking up out of the drawer. */
+.ss-edge { position: absolute; left: 0; right: 0; bottom: 100%; max-width: none; margin: 0; height: 30px; display: flex; padding: 0 10px; overflow: clip; }
+.ss-edge i {
+  flex: 1 0 118px; margin-left: -12px; padding: 9px 0 0; border-radius: 16px 26px 0 0; background: var(--c); color: var(--ss-ink);
+  font: 900 14px/1 var(--ss-loud); font-style: normal; letter-spacing: -0.01em; text-align: center; box-shadow: -3px 0 8px rgb(27 19 48 / 0.24);
+}
+
+.ss-grid { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr); gap: clamp(28px, 4.4vw, 68px); align-items: center; }
+
+.ss-title { margin: 18px 0 0; font: 900 clamp(42px, 4.9vw, 63px)/0.94 var(--ss-loud); letter-spacing: -0.035em; }
+.ss-title > * { display: block; width: max-content; max-width: 100%; transform-origin: 0 100%; font-style: normal; transition: transform 0.45s var(--ss-pop); }
+.ss-title em { color: var(--ss-glow); }
+@media (hover: hover) { .ss-title > :hover { transform: scale(1.05, 0.84); } }
+
+/* --------------------------------------------------------------- the desk */
+.ss-table { position: relative; min-width: 0; user-select: none; -webkit-user-select: none; }
+.ss-pile { position: relative; aspect-ratio: 1.42; container-type: inline-size; }
+.ss-photo {
+  position: absolute; width: calc(21cqw * var(--w)); aspect-ratio: var(--r); translate: 0 0; margin: calc(-10.5cqw / var(--w)) 0 0 calc(-10.5cqw * var(--w));
+  padding: 0; border: 0; border-radius: 14px; background: none; rotate: var(--turn); cursor: grab; touch-action: pan-y; -webkit-touch-callout: none;
+  box-shadow: 0 0 0 4px #fff, 0 9px 18px -3px rgb(27 10 70 / 0.5); transition: scale 0.28s var(--ss-pop), rotate 0.28s var(--ss-pop), box-shadow 0.2s;
+}
+.ss-photo img { width: 100%; height: 100%; border-radius: 12px; pointer-events: none; }
+@media (hover: hover) { .ss-photo:hover { scale: 1.06; } }
+.ss-photo[data-held] { scale: 1.12; rotate: calc(var(--turn) * -0.4); cursor: grabbing; box-shadow: 0 0 0 4px #fff, 0 26px 40px -6px rgb(27 10 70 / 0.62); }
+.ss-photo[aria-pressed='true'] { scale: 1.1; box-shadow: 0 0 0 4px #fff, 0 0 0 9px var(--ss-glow), 0 18px 30px -6px rgb(27 10 70 / 0.6); }
+.ss-done { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 22px; }
+.ss-done strong { font: 900 clamp(64px, 17cqw, 130px)/0.9 var(--ss-loud); letter-spacing: -0.045em; color: var(--ss-paper); }
+.ss-btn { min-height: 52px; padding: 0 24px; border: 0; border-radius: 16px; cursor: pointer; background: var(--ss-glow); color: var(--ss-ink); font: 800 17px/1 var(--ss-sans); box-shadow: 0 6px 0 #35ab94; transition: transform 0.15s, box-shadow 0.15s; }
+.ss-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 #35ab94; }
+
+/* The folders: a back with its tab, the pictures in it, and a front that tips open. */
+.ss-dock { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(6px, 0.9vw, 12px); margin-top: 18px; }
+.ss-folder {
+  position: relative; z-index: 1; display: block; width: 100%; aspect-ratio: 1.12; min-width: 0; padding: 0; border: 0; background: none; color: var(--ss-ink); cursor: pointer;
+  transform-origin: 50% 100%; container-type: size; touch-action: manipulation;
+}
+.ss-back { position: absolute; inset: 0 1.5%; --b: color-mix(in srgb, var(--c), #000 20%); }
+.ss-back::before, .ss-back::after { content: ''; position: absolute; background: var(--b); }
+.ss-back::before { left: 0; top: 0; width: 42%; height: 40%; border-radius: 16cqh 24cqh 0 0; }
+.ss-back::after { inset: 14% 0 0; border-radius: 0 14cqh 14cqh; }
+.ss-papers { position: absolute; inset: 0; }
+.ss-papers img { position: absolute; left: calc(12% + var(--i) * 22%); top: calc(-4% + var(--i) * 3%); width: 34%; aspect-ratio: 0.86; object-fit: cover; border: 2px solid #fff; border-radius: 6px; rotate: calc((var(--i) - 1) * 9deg); }
+.ss-front {
+  position: absolute; inset: 29% 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 16cqh;
+  background: linear-gradient(rgb(255 255 255 / 0.34), transparent 70%) var(--c); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.45), 0 -2px 8px rgb(27 19 48 / 0.16);
+  transform-origin: 50% 100%; transition: transform 0.38s var(--ss-pop);
+}
+.ss-front svg { width: 26cqh; height: 26cqh; }
+.ss-front b { font: 900 min(16cqh, 17cqw)/1.1 var(--ss-loud); letter-spacing: -0.02em; }
+.ss-count { position: absolute; right: -5px; top: -10px; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px; background: var(--ss-ink); color: #fff; font: 800 14px/26px var(--ss-sans); font-style: normal; text-align: center; }
+.ss-folder[data-over] { z-index: 3; }
+.ss-folder[data-over] .ss-front { transform: perspective(420px) rotateX(-30deg) scaleY(0.94); }
+@media (hover: hover) { button.ss-folder:hover .ss-front { transform: perspective(420px) rotateX(-16deg); } }
+.ss-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px; min-height: 44px; }
+.ss-say { min-width: 0; font: 600 16px/1.35 var(--ss-sans); color: var(--ss-paper); }
+.ss-undo { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 14px; cursor: pointer; background: rgb(255 250 255 / 0.16); color: var(--ss-paper); font: 700 15px/1 var(--ss-sans); transition: opacity 0.2s, background 0.2s; }
+.ss-undo:hover { background: rgb(255 250 255 / 0.26); }
+.ss-undo:disabled { opacity: 0; }
+.ss-undo svg { width: 18px; height: 18px; }
+.ss-thumb {
+  position: absolute; left: -24px; top: -24px; z-index: 50; width: 48px; height: 48px; border-radius: 50%; background: rgb(255 255 255 / 0.34); border: 2.500px solid #fff; box-shadow: 0 6px 16px rgb(27 10 70 / 0.4);
+  opacity: 0; pointer-events: none; transition: translate 0.36s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s, scale 0.18s;
+}
+.ss-thumb[data-show] { opacity: 1; }
+.ss-thumb[data-press] { scale: 0.8; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ss-edge i { animation: ss-peek 5.2s calc(var(--i) * 0.16s) cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+  .ss-photo { animation: ss-toss 0.6s calc(var(--i) * 34ms) cubic-bezier(0.2, 1.1, 0.3, 1) backwards; }
+  .ss-done strong { animation: ss-squash 0.8s cubic-bezier(0.2, 1, 0.3, 1) both; }
+  .ss-count { animation: ss-count 0.35s var(--ss-pop); }
+  .ss-papers img { animation: ss-tuck 0.4s var(--ss-pop) backwards; }
+  .ss-say { animation: ss-rise 0.3s cubic-bezier(0.2, 1.3, 0.4, 1); }
+  .ss-title[data-armed]:not([data-in]) > * { opacity: 0; }
+  .ss-title[data-in] > * { animation: ss-squash 0.8s cubic-bezier(0.2, 1, 0.3, 1) both; }
+  .ss-title[data-in] > :nth-child(2) { animation-delay: 0.1s; }
+  .ss-title[data-in] > :nth-child(3) { animation-delay: 0.22s; }
+}
+@keyframes ss-peek { 0%, 12%, 100% { transform: translateY(7px); } 6% { transform: none; } }
+@keyframes ss-toss { from { opacity: 0; translate: 0 -46cqw; rotate: calc(var(--turn) * -5); } }
+@keyframes ss-squash { 0% { opacity: 0; transform: translateY(-60%) scale(0.86, 1.2); } 38% { opacity: 1; transform: scale(1.12, 0.62); } 62% { transform: scale(0.96, 1.1); } 82% { transform: scale(1.02, 0.96); } 100% { opacity: 1; transform: none; } }
+@keyframes ss-count { from { scale: 0; } }
+@keyframes ss-tuck { from { transform: translateY(-40%); } }
+@keyframes ss-rise { from { opacity: 0; transform: translateY(8px); } }
+
+@media (max-width: 960px) {
+  .ss-grid { grid-template-columns: minmax(0, 1fr); }
+  .ss-grid .so-copy { order: -1; }
+  .ss-table { width: 100%; max-width: 680px; margin: 0 auto; }
+}
+@media (max-width: 640px) {
+  .ss-edge { height: 24px; }
+  .ss-edge i { flex-basis: 88px; padding-top: 7px; font-size: 12px; border-radius: 12px 20px 0 0; }
+  .ss-grid { gap: 14px; }
+  .ss-title { margin-top: 14px; font-size: clamp(38px, 11.6vw, 52px); }
+  .ss-pile { aspect-ratio: 1.08; }
+  .ss-photo { width: calc(25cqw * var(--w)); margin: calc(-12.5cqw / var(--w)) 0 0 calc(-12.5cqw * var(--w)); border-radius: 11px; box-shadow: 0 0 0 3px #fff, 0 7px 14px -3px rgb(27 10 70 / 0.5); }
+  .ss-photo img { border-radius: 9px; }
+  .ss-dock { gap: 5px; margin-top: 10px; }
+  .ss-folder { aspect-ratio: 0.92; }
+  .ss-count { min-width: 22px; height: 22px; font-size: 12px; line-height: 22px; padding: 0 5px; }
+  .ss-foot { margin-top: 8px; }
+  .ss-say { font-size: 15px; }
+}
+
+/* ---------------------------------------------- the top bar's chip
+ * The app's violet, its five folders under the name, hopping as something is dropped in each. */
+.top-now[data-world='sortswiper'] { --tab: #fffaff; --tab-bg: #6632ef; --spark: #8ff7e2; box-shadow: inset 0 0 0 1.5px rgb(255 250 255 / 0.32); }
+.top-now[data-world='sortswiper'] .top-icon { border-radius: 23%; }
+.top-now[data-world='sortswiper'] .top-tick { font: 900 13px/1 'Anybody', 'Arial Black', var(--body); letter-spacing: -0.02em; }
+.top-ss { display: flex; gap: 2px; height: 6px; margin-top: 4px; }
+.top-ss i { flex: 1; max-width: 16px; border-radius: 1px 4px 1.5px 1.5px; background: #b9a7ff; }
+.top-ss i:nth-child(2) { background: #ff8fc4; }
+.top-ss i:nth-child(3) { background: #4fe0c0; }
+.top-ss i:nth-child(4) { background: #ffb938; }
+.top-ss i:nth-child(5) { background: #ff6f73; }
+@media (prefers-reduced-motion: no-preference) {
+  .top-slot[data-on] .top-ss i { animation: top-ss-hop 2.5s ease-out infinite; }
+  .top-ss i:nth-child(4) { animation-delay: 0.5s !important; }
+  .top-ss i:nth-child(1) { animation-delay: 1s !important; }
+  .top-ss i:nth-child(5) { animation-delay: 1.5s !important; }
+  .top-ss i:nth-child(3) { animation-delay: 2s !important; }
+}
+@keyframes top-ss-hop { 5% { scale: 1.15 0.5; } 12% { translate: 0 -3px; scale: 0.95 1.2; } 20% { translate: 0; scale: 1; } }

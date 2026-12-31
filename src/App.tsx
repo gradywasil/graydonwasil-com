@@ -17,9 +17,13 @@ import { RhymePageCard } from './components/RhymePageCard';
 import { TopBar } from './components/TopBar';
 import { WatchMatchLaunch } from './components/WatchMatchLaunch';
 import { CufflinkLaunch } from './components/CufflinkLaunch';
+import { PsychoSplitLaunch } from './components/PsychoSplitLaunch';
+import { SleepmasterLaunch } from './components/SleepmasterLaunch';
+import { SortSwiperLaunch } from './components/SortSwiperLaunch';
+import { WristfobLaunch } from './components/WristfobLaunch';
 import { CARTRIDGES } from './data/cartridges';
 import { GAMES } from './data/games';
-import { GITHUB, EMAIL, SHOW_WATCH_MATCH } from './data/site';
+import { GITHUB, EMAIL } from './data/site';
 import { initJuice } from './lib/juice';
 import { usePrefersReducedMotion } from './lib/usePrefersReducedMotion';
 
@@ -128,15 +132,20 @@ function App() {
 
   return (
     <>
-      <a className="skip" href="#morse">Skip to the apps</a>
+      <a className="skip" href="#cufflink">Skip to the apps</a>
       <TopBar still={still} here={here} staged={hero === 'home' ? staged : null} gameId={gameId} cartId={cartId} />
 
       <main>
         <Hero still={still} variant={hero} onPickGame={setGameId} onWatch={watch} onStage={setStaged} />
-        <MorseLaunch />
-        <KilopixelLaunch still={still} />
-        {SHOW_WATCH_MATCH && <WatchMatchLaunch still={still} />}
+        {/* The apps in their running order (APP_ITEMS in src/data/site.ts). */}
         <CufflinkLaunch still={still} />
+        <WatchMatchLaunch still={still} />
+        <KilopixelLaunch still={still} />
+        <MorseLaunch />
+        <WristfobLaunch still={still} />
+        <SortSwiperLaunch still={still} />
+        <SleepmasterLaunch still={still} />
+        <PsychoSplitLaunch still={still} />
         <BitBounceLaunch />
         <section className="world world-rp" id="rhymepage" aria-labelledby="rp-title">
           <RhymePageCard />
