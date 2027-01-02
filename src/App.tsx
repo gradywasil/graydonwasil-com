@@ -132,14 +132,14 @@ function App() {
 
   return (
     <>
-      <a className="skip" href="#cufflink">Skip to the apps</a>
+      <a className="skip" href="#watch-match">Skip to the apps</a>
       <TopBar still={still} here={here} staged={hero === 'home' ? staged : null} gameId={gameId} cartId={cartId} />
 
       <main>
         <Hero still={still} variant={hero} onPickGame={setGameId} onWatch={watch} onStage={setStaged} />
         {/* The apps in their running order (APP_ITEMS in src/data/site.ts). */}
-        <CufflinkLaunch still={still} />
         <WatchMatchLaunch still={still} />
+        <CufflinkLaunch still={still} />
         <KilopixelLaunch still={still} />
         <MorseLaunch />
         <WristfobLaunch still={still} />
