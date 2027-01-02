@@ -7,7 +7,6 @@ import loomThumbnail from '../assets/experiments/loom.webp';
 import messageBoardThumbnail from '../assets/experiments/message-board.webp';
 import morseCodeThumbnail from '../assets/experiments/morse-code.webp';
 import readPacerThumbnail from '../assets/experiments/read-pacer.webp';
-import terrariumThumbnail from '../assets/experiments/terrarium.webp';
 import threadArtThumbnail from '../assets/experiments/thread-art.webp';
 import trafficThumbnail from '../assets/experiments/traffic.webp';
 import typographyMatcherThumbnail from '../assets/experiments/typography-matcher.webp';
@@ -72,17 +71,6 @@ export const EXPERIMENTS: Experiment[] = [
     tags: ['Simulation', 'Interactive'],
     createdAt: '2026-08-28T03:10:52Z',
     thumbnail: trafficThumbnail,
-  },
-  {
-    collection: 'experiment',
-    id: 'terrarium',
-    title: 'Terrarium',
-    url: 'https://terrarium.arrangedgodly.com/',
-    sourceUrl: 'https://github.com/arrangedgodly/terrarium',
-    description: 'Shows how growing conditions change a terrarium.',
-    tags: ['Simulation', 'Procedural'],
-    createdAt: '2026-08-29T06:00:26Z',
-    thumbnail: terrariumThumbnail,
   },
   {
     collection: 'experiment',

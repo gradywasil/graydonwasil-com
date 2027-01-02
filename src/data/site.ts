@@ -192,20 +192,20 @@ export interface OrbitItem {
  *  folder, "App #3", and the cards on /links. What is out on the App Store, then what is coming, then the rest. */
 const APP_ITEMS: OrbitItem[] = [
   {
-    id: 'cufflink', ring: 'apps', name: 'Cufflink', icon: cufflinkIcon, status: 'iPhone & Apple Watch',
-    line: 'Talk into your Apple Watch. The words land on your iPhone as text, ready to paste.',
-    stores: CUFFLINK.stores, site: CUFFLINK.site, section: 'cufflink',
-    // The app's mint: what glows when the text is ready to copy.
-    accent: '#3cf2a8',
-    screen: { kind: 'phone', src: cufflinkScreen, w: 540, h: 1169 },
-  },
-  {
     id: 'watch-match', ring: 'apps', name: 'Watch Match', icon: watchMatchIcon, status: 'iPhone & Apple Watch',
     line: 'Scan your outfit. Get the Apple Watch colors that match it, by name, on a live face.',
     stores: WATCH_MATCH.stores, site: WATCH_MATCH.site, section: 'watch-match',
     // The laser that reads the outfit: the oranges are Kilopixel's and BitBounce's.
     accent: '#b3e5ff',
     screen: { kind: 'phone', src: watchMatchFace, w: 410, h: 502 },
+  },
+  {
+    id: 'cufflink', ring: 'apps', name: 'Cufflink', icon: cufflinkIcon, status: 'iPhone & Apple Watch',
+    line: 'Talk into your Apple Watch. The words land on your iPhone as text, ready to paste.',
+    stores: CUFFLINK.stores, site: CUFFLINK.site, section: 'cufflink',
+    // The app's mint: what glows when the text is ready to copy.
+    accent: '#3cf2a8',
+    screen: { kind: 'phone', src: cufflinkScreen, w: 540, h: 1169 },
   },
   {
     id: 'kilopixel', ring: 'apps', name: 'Kilopixel', icon: kilopixelIcon, status: 'iPhone & Android',
